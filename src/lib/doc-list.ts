@@ -2,7 +2,7 @@
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { docDate, fromYmd, type DocTypeT } from "@/lib/doc-calc";
-import { QUICK_LABEL, matchQuick } from "@/lib/date-ranges";
+import { QUICK_LABEL, isQuickKey, matchQuick } from "@/lib/date-ranges";
 import { DOC_TABS, type DocSt } from "@/lib/doc-render";
 import { LINKED_WHERE, statusWhere } from "@/lib/docs";
 import { WORK_FILTERS, parseWorkFilter, workWhere, type WorkFilter } from "@/lib/doc-work";
@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const ymdRe = /^\d{4}-\d{2}-\d{2}$/;
 /** work = สถานะงานภายในร้าน (ตัวกรองแยกจากแท็บสถานะเอกสาร ใช้ร่วมกันได้) */
-export type DocFilter = { tab: DocSt | "all"; work: WorkFilter; q: string; from: string; to: string; page: number; per: number; showVoid: boolean };
+export type DocFilter = { tab: DocSt | "all"; work: WorkFilter; q: string; from: string; to: string; page: number; per: number; showVoid: boolean; /** ปุ่มช่วงเวลาด่วนที่กดมา (?rq=) */ rq?: string };
 
 /** คุกกี้จำค่า "แสดงใบที่ยกเลิก" (ต่อเบราว์เซอร์ ใช้ทุกประเภทเอกสาร) · ?void=show|hide ใน URL ชนะคุกกี้ */
 export const DOC_VOID_COOKIE = "mdw_doc_void";
@@ -31,6 +31,7 @@ export function parseDocFilter(type: DocTypeT, sp: Record<string, string | strin
     q: one(sp.q).trim().slice(0, 80),
     from: ymdRe.test(one(sp.from)) ? one(sp.from) : "",
     to: ymdRe.test(one(sp.to)) ? one(sp.to) : "",
+    rq: isQuickKey(one(sp.rq)) ? one(sp.rq) : "",
     page: Math.max(1, Number(one(sp.page)) || 1),
     per: [10, 20, 30, 50, 100].includes(Number(one(sp.per))) ? Number(one(sp.per)) : 20,
   };
@@ -107,7 +108,7 @@ export async function docTotals(type: DocTypeT, f: DocFilter): Promise<DocTotals
 
 /** ป้ายบอกตัวกรองที่ใช้อยู่ (ใช้ทั้งการ์ดยอดรวมและหัวไฟล์ CSV) — คำค้นอยู่ท้ายสุดเสมอ */
 export function docFilterChips(type: DocTypeT, f: DocFilter, today: string, era: "AD" | "BE", fullSearch = false): string[] {
-  const quick = f.from && f.to ? matchQuick(f.from, f.to, today) : null;
+  const quick = f.from && f.to ? matchQuick(f.from, f.to, today, f.rq) : null;
   return [
     f.tab !== "all" ? DOC_TABS[type].find(([k]) => k === f.tab)?.[1] : "",
     f.work ? WORK_FILTERS.find(([k]) => k === f.work)?.[1] : "",

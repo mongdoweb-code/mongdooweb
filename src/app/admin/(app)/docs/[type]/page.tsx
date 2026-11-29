@@ -95,9 +95,9 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
   }
 
   // ยอดรวมตามตัวกรอง (การ์ดมุมขวาบน + แถวท้ายตาราง) · ช่วงเวลาด่วน · เทียบช่วงก่อนหน้า (เมื่อเลือกช่วงวันที่ครบ)
-  const quick = f.from && f.to ? matchQuick(f.from, f.to, today) : null;
+  const quick = f.from && f.to ? matchQuick(f.from, f.to, today, f.rq) : null;
   const rangeKey = quick ?? (f.from || f.to ? "custom" : "all");
-  const prev = f.from && f.to ? prevSpan({ from: f.from, to: f.to }, today) : null;
+  const prev = f.from && f.to ? prevSpan({ from: f.from, to: f.to }, today, f.rq) : null;
   const prevTot = prev ? await docTotals(type, { ...f, from: prev.from, to: prev.to }) : null;
   const chips = docFilterChips(type, f, today, era);
   const sv = sumView(type, totals, chips, f.work, !!f.q, prev && prevTot ? change(totals.grand, prevTot.grand, prev.label) : null); // คำค้นอยู่ท้าย chips เสมอ
@@ -106,7 +106,7 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
   const pageSum = pages > 1 ? { count: live.length, amount: `${type === "CREDIT_NOTE" && f.tab !== "void" && liveSum > 0 ? "−" : ""}${money(liveSum)}`, note: f.tab === "void" ? "" : "ไม่รวมใบที่ยกเลิก" } : null;
 
   const qs = (patch: Record<string, string | number>) => {
-    const v = new URLSearchParams(Object.entries({ tab: f.tab === "all" ? "" : f.tab, work: f.work, q: f.q, from: f.from, to: f.to, per: f.per === 20 ? "" : f.per, page: "", ...patch }).map(([k, x]) => [k, String(x)]).filter(([, x]) => x));
+    const v = new URLSearchParams(Object.entries({ tab: f.tab === "all" ? "" : f.tab, work: f.work, q: f.q, from: f.from, to: f.to, rq: quick ?? "", per: f.per === 20 ? "" : f.per, page: "", ...patch }).map(([k, x]) => [k, String(x)]).filter(([, x]) => x));
     const s = v.toString();
     return s ? `?${s}` : "";
   };
@@ -164,7 +164,7 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
         </div>
         <QuickRanges
           active={rangeKey}
-          href={(k) => { const r = k === "all" ? { from: "", to: "" } : quickSpan(k, today); return `${base}${qs({ from: r.from, to: r.to })}`; }}
+          href={(k) => { const r = k === "all" ? { from: "", to: "" } : quickSpan(k, today); return `${base}${qs({ from: r.from, to: r.to, rq: k === "all" ? "" : k })}`; }}
           shown={f.from || f.to ? `${f.from ? docDate(f.from, era) : "…"} – ${f.to ? docDate(f.to, era) : "…"}` : undefined}
         />
         <form className="toolbar2 doc-filter" action={base}>

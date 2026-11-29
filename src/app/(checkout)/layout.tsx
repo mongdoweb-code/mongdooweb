@@ -13,6 +13,7 @@ export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
     <>
       <script dangerouslySetInnerHTML={{ __html: SHOP_THEME_BOOT }} />
       <TypographyStyle css={extras.typoCss} url={extras.typoUrl} />
+      {extras.gradCss && <style data-gradient>{extras.gradCss}</style>}
       {children}
     </>
   );

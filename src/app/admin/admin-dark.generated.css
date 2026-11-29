@@ -4099,6 +4099,76 @@ html[data-adm-theme="dark"] .ty-unsaved {
     color: #F18355;
     background: #261912
 }
+/*  src/app/admin/(app)/settings/gradient/gradient.css  */
+html[data-adm-theme="dark"] .gr-fs {
+    border: 0
+}
+html[data-adm-theme="dark"] .gr-lbl {
+    color: #BCB8B2
+}
+html[data-adm-theme="dark"] .gr-presets button {
+    border: 1px solid #2A2E36;
+    background: #1E2127;
+    color: #E0DEDA
+}
+html[data-adm-theme="dark"] .gr-presets button.on {
+    border-color: #E8461F
+}
+html[data-adm-theme="dark"] .gr-presets button:hover {
+    border-color: #383632
+}
+html[data-adm-theme="dark"] .gr-stop {
+    border: 1px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .gr-stop input[type=color] {
+    border: 0;
+    background: none
+}
+html[data-adm-theme="dark"] .gr-stop code {
+    color: #BCB8B2
+}
+html[data-adm-theme="dark"] .gr-x {
+    border: 0;
+    background: none;
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .gr-x:hover {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .gr-angles {
+    border: 1px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .gr-angles button {
+    border: 0;
+    border-right: 1px solid #2A2E36;
+    background: none;
+    color: #E0DEDA
+}
+html[data-adm-theme="dark"] .gr-angles button:last-child {
+    border-right: 0
+}
+html[data-adm-theme="dark"] .gr-angles button.on {
+    background: #20140F;
+    color: #E68560
+}
+html[data-adm-theme="dark"] .gr-note {
+    color: #9ABE88
+}
+html[data-adm-theme="dark"] .gr-note.warn {
+    color: #F1BB55
+}
+html[data-adm-theme="dark"] .gr-good {
+    color: #7FC77F
+}
+html[data-adm-theme="dark"] .gr-bad {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .gr-unsaved {
+    color: #F1BB55;
+    background: #1E1A0E
+}
 /*  src/app/admin/(app)/products/gallery-editor.css  */
 html[data-adm-theme="dark"] .gle-hint {
     color: var(--c-muted)
