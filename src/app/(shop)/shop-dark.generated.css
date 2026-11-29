@@ -1058,7 +1058,11 @@ html[data-theme="dark"] .lst-count b {
     color: var(--c-ink)
 }
 html[data-theme="dark"] .lst-toggle {
-    border: 1.5px solid var(--c-line)
+    border: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .lst-toggle:hover,
+html[data-theme="dark"] .lst-toggle:focus-visible {
+    border-color: var(--c-orange)
 }
 html[data-theme="dark"] .lst-badge {
     background: var(--c-orange);
@@ -1315,10 +1319,10 @@ html[data-theme="dark"] .lst-panel {
     border-top: 1px solid var(--c-line)
 }
 html[data-theme="dark"] .prod-card {
-    border: 1px solid var(--c-line)
+    border: 0
 }
-html[data-theme="dark"] .prod-card:hover {
-    border-color: var(--c-orange)
+html[data-theme="dark"] .prod-card::after {
+    border: 1px solid var(--card-line)
 }
 html[data-theme="dark"] .add-ic {
     fill: none;

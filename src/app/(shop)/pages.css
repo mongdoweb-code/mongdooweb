@@ -150,7 +150,8 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .lst-count b{color:var(--c-ink)}
 .lst-bar > .stb{order:2}
 .lst-filters{display:contents}
-.lst-toggle{display:none;order:2;align-items:center;gap:8px;height:44px;padding:0 16px;border:1.5px solid var(--c-line);font-weight:600;font-size:15px}
+.lst-toggle{display:none;order:2;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--c-line);border-radius:6px;font-weight:600;font-size:15px;transition:border-color .2s,background .2s}
+.lst-toggle:hover,.lst-toggle:focus-visible{border-color:var(--c-orange)}
 .lst-toggle svg{width:18px;height:18px}
 .lst-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--c-orange);color:#fff;font-size:12px}
 .lst-panel{order:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:16px 36px}
@@ -363,7 +364,7 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .cart-recent .nm{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
 
 /* --- เลือกซื้อตามหมวดหมู่ (รูปวงกลม เลื่อนซ้าย/ขวา) --- */
-.ccar{background:#F5F5F6;padding:22px 0 18px;margin-bottom:24px;min-width:0;max-width:100%;overflow:hidden}
+.ccar{background:#F5F5F6;padding:22px 0 18px;margin-bottom:24px;min-width:0;max-width:100%;overflow:hidden;border-radius:6px}
 .ccar-h{font-size:22px;font-weight:700;margin:0 0 14px;padding:0 24px}
 .ccar-wrap{position:relative;display:flex;align-items:center;gap:4px}
 .ccar-track{position:relative;list-style:none;margin:0;padding:4px 8px;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-width:0;scroll-padding:0 8px}
@@ -398,8 +399,10 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .lst-filters[data-open] .lst-panel{display:flex}
 
 /* --- การ์ดสินค้า (ทุกหน้า): กรอบมนแบบเดียวกับแถบ "เรียงตาม" · ชี้แล้วกรอบส้ม + รูปเด่นขึ้น · ปุ่มมีไอคอนรถเข็น --- */
-.prod-card{border:1px solid var(--c-line);border-radius:6px;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
-.prod-card:hover{border-color:var(--c-orange);box-shadow:0 14px 32px rgba(20,20,20,.10)}
+/* กรอบวาดเป็นชั้น ::after ใต้ป้าย (ไม่ใช่ border จริง) — ป้ายชิดมุมจึงเต็มโค้งมุมการ์ด ไม่มีเส้นขอบ/ขอบขาวแทรกที่มุม */
+.prod-card{--card-line:var(--c-line);border:0;border-radius:6px;overflow:hidden;isolation:isolate;transition:transform .25s,box-shadow .25s}
+.prod-card::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--card-line);border-radius:inherit;pointer-events:none;transition:border-color .25s}
+.prod-card:hover{--card-line:var(--c-orange);box-shadow:0 14px 32px rgba(20,20,20,.10)}
 .prod-card .prod-badge{border-radius:4px}
 .prod-card:hover .prod-img img{transform:scale(1.06)}
 .add-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -415,6 +418,8 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .pi-count{position:absolute;right:8px;bottom:8px;z-index:2;padding:2px 8px;border-radius:999px;background:rgba(20,20,20,.68);color:#fff;font-size:11.5px;font-weight:600;line-height:1.6;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
 .pi-play .pi-count{opacity:1;transform:none}
 .prod-img .prod-badge,.prod-img .stock-out{z-index:3}
+/* .prod-img ไม่สร้าง stacking context ของตัวเอง → ป้าย (z 3) อยู่เหนือเส้นกรอบ ::after (z 2) ของการ์ด */
+.prod-card .prod-img{z-index:auto}
 @media (prefers-reduced-motion:reduce){
   .pi-slides img,.pi-slides img.off,.prod-card:hover .pi-slides img.on,.prod-card:hover .prod-img img{transform:none}
 }
