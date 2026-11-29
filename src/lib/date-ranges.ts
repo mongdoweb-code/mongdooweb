@@ -43,18 +43,25 @@ export function quickSpan(k: QuickKey, today: string): Span {
   }
 }
 
-/** ช่วงวันที่ตรงกับปุ่มด่วนไหน (ไม่ตรง = null) */
-export function matchQuick(from: string, to: string, today: string): QuickKey | null {
+/** ลำดับเมื่อหลายปุ่มได้ช่วงเดียวกัน (เช่น วันสุดท้ายของเดือน 30 วัน: เดือนนี้ = 30 วันล่าสุด · วันที่ 1: วันนี้ = เดือนนี้) — ปุ่มตามปฏิทินมาก่อน */
+const MATCH_ORDER: QuickKey[] = ["today", "yest", "month", "last", "year", "d7", "d30"];
+const spanIs = (k: QuickKey, from: string, to: string, today: string) => { const s = quickSpan(k, today); return s.from === from && s.to === to; };
+/**
+ * ช่วงวันที่ตรงกับปุ่มด่วนไหน (ไม่ตรง = null)
+ * hint = ปุ่มที่กดมา (?rq=) — ใช้ก่อนถ้ายังตรงกับช่วงวันที่ จึงไฮไลต์/เทียบได้ถูกปุ่มแม้หลายปุ่มได้ช่วงเดียวกัน
+ */
+export function matchQuick(from: string, to: string, today: string, hint?: string | null): QuickKey | null {
   if (!from || !to) return null;
-  return QUICK_RANGES.find(([k]) => { const s = quickSpan(k, today); return s.from === from && s.to === to; })?.[0] ?? null;
+  if (hint && isQuickKey(hint) && spanIs(hint, from, to, today)) return hint;
+  return MATCH_ORDER.find((k) => spanIs(k, from, to, today)) ?? null;
 }
 
 /**
  * ช่วงก่อนหน้าที่เทียบกันได้ (ยาวเท่ากัน):
  * เดือนนี้ → เดือนก่อน ณ วันที่เดียวกัน · เดือนก่อน → เดือนก่อนหน้านั้นทั้งเดือน · ปีนี้ → ปีก่อนช่วงเดียวกัน · อื่นๆ → ช่วงยาวเท่ากันที่อยู่ติดกันก่อนหน้า
  */
-export function prevSpan(s: Span, today: string): Span & { label: string } {
-  const k = matchQuick(s.from, s.to, today);
+export function prevSpan(s: Span, today: string, hint?: string | null): Span & { label: string } {
+  const k = matchQuick(s.from, s.to, today, hint);
   if (k === "month") return { from: shiftMonth(s.from, -1), to: shiftMonth(s.to, -1), label: "เดือนก่อน" };
   if (k === "last") { const p = shiftMonth(s.from, -1); return { from: p, to: monthEnd(p), label: "เดือนก่อนหน้า" }; }
   if (k === "year") return { from: shiftMonth(s.from, -12), to: shiftMonth(s.to, -12), label: "ปีก่อน" };

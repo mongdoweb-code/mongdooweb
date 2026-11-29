@@ -104,9 +104,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
   const bulk = f.tab === "PAID";
   const today = bkkToday();
   const span = orderSpan(f, today);
-  const prev = span ? prevSpan(span, today) : null;
-  const [list, stats, totals, prevTot] = await Promise.all([listOrders(f), orderStats(), orderTotals(f), prev ? orderTotals(f, prev) : Promise.resolve(null)]);
   const quick = f.range in RANGE_QUICK ? RANGE_QUICK[f.range as keyof typeof RANGE_QUICK] : null;
+  // ปุ่มที่กด (range) บอกการเทียบ — วันสุดท้ายของเดือน 30 วัน "เดือนนี้" ต้องเทียบเดือนก่อน ไม่ใช่ 30 วันก่อนหน้า
+  const prev = span ? prevSpan(span, today, quick) : null;
+  const [list, stats, totals, prevTot] = await Promise.all([listOrders(f), orderStats(), orderTotals(f), prev ? orderTotals(f, prev) : Promise.resolve(null)]);
   const rangeChip = quick ? QUICK_LABEL[quick] : span ? `${dmy(span.from)} – ${dmy(span.to)}` : f.range === "custom" && (f.from || f.to) ? `${f.from ? dmy(f.from) : "…"} – ${f.to ? dmy(f.to) : "…"}` : "";
   const sv = orderSumView(f.tab, totals, [TABS.find(([k]) => k === f.tab)![1], rangeChip, f.q ? `ค้นหา “${f.q.length > 18 ? `${f.q.slice(0, 18)}…` : f.q}”` : ""].filter(Boolean), !!f.q, prev && prevTot ? change(totals.total, prevTot.total, prev.label) : null);
   const liveRows = list.rows.filter((o) => o.status !== "CANCELLED");
