@@ -40,6 +40,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
       <script dangerouslySetInnerHTML={{ __html: `(function(d){d.dataset.badge=${JSON.stringify(extras.badge)};d.dataset.badgeLayout=${JSON.stringify(extras.badgeLayout)};d.style.setProperty("--bo",${JSON.stringify(String(extras.badgeOpacity))})})(document.documentElement)` }} />
       {!extras.announcement && <style>{":root{--tb-h:0px}"}</style>}
       <TypographyStyle css={extras.typoCss} url={extras.typoUrl} />
+      {extras.gradCss && <style data-gradient>{extras.gradCss}</style>}
       {/* display: contents → wrapper ไม่สร้างกล่อง ทำให้ header ยัง sticky ตาม body เหมือนต้นแบบ */}
       <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderShellTop({ announcement: extras.announcement, freeShipMinBaht, hasFaq, productCount, nav: extras.nav }) }} />
       {children}
