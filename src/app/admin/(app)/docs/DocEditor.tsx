@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { bahtText, calcTotals, lineSatang, money, type DocTypeT, type VatModeT } from "@/lib/doc-calc";
 import type { CustSnap, DocView, ShopHead } from "@/lib/doc-render";
+import { applyIssuer, type Issuer, type SavedIssuer } from "@/lib/doc-issuer";
+import { IssuerBox } from "./IssuerBox";
 import { isValidThaiTaxId } from "@/lib/format";
 import { unitPriceSatang, type Tier } from "@/lib/pricing";
 import { DocSheets } from "../../_components/DocSheets";
@@ -34,6 +36,8 @@ export type EditorInit = {
   docNo?: string;
   /** ฉบับร่างแก้ไขที่บันทึกทับใบเดิมได้: เลขที่ของใบเดิม */
   overwriteNo?: string;
+  /** ผู้ออกเอกสาร (null = ข้อมูลร้าน) */
+  issuer: Issuer | null;
 };
 type Cust = { id: string; snap: CustSnap };
 /** price = ราคาขายจริง 1 ชิ้น (รวมราคาลดตามช่วงเวลา) · tiers = ราคาขายส่งตามจำนวน */
@@ -97,8 +101,10 @@ const growToFit = (t: HTMLTextAreaElement) => {
   if (t.scrollHeight > t.clientHeight + 1) t.style.height = `${t.scrollHeight + 2}px`;
 };
 
-export function DocEditor({ init, title, back, customers: cust0, products, shop, vatEnabled, vatRateBp, refText, printedAt, lists, showCost = false, copied }: {
+export function DocEditor({ init, title, back, customers: cust0, products, shop, vatEnabled, vatRateBp, refText, printedAt, lists, showCost = false, copied, issuers = [] }: {
   init: EditorInit; title: string; back: string; customers: Cust[]; products: Prod[]; shop: ShopHead; vatEnabled: boolean; vatRateBp: number;
+  /** ผู้ออกเอกสารที่บันทึกไว้ */
+  issuers?: SavedIssuer[];
   refText: string; printedAt: string; lists: { methods: string[]; carriers: string[]; units: string[]; reasons?: string[] };
   /** เจ้าของร้าน: แสดงต้นทุน/กำไร (ไม่พิมพ์บนเอกสาร) */
   showCost?: boolean;
@@ -115,6 +121,8 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
   const [showPv, setShowPv] = useState(true);
   const [picker, setPicker] = useState(false);
   const [copyBar, setCopyBar] = useState(!!copied);
+  const [savedIssuers, setSavedIssuers] = useState(issuers);
+  const [saveIssuer, setSaveIssuer] = useState(false);
   const saveBtn = useRef<HTMLButtonElement>(null);
   const prodById = new Map(products.map((p) => [p.id, p]));
   const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => { setV((x) => ({ ...x, [k]: val })); setDirty(true); };
@@ -169,7 +177,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
       return { sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, ...safeItems[i], img: k ? thumb(k) : "" };
     }),
     discountSatang: discount, vatMode: v.vatMode, vatRateBp, paymentMethod: v.paymentMethod, paymentTerms: v.paymentTerms, carrier: v.carrier, note: v.note,
-    ref: refText, voidReason: "", paidSatang: 0, payRef: "", qr: null, printedAt, shop, signDate: v.signDate,
+    ref: refText, voidReason: "", paidSatang: 0, payRef: "", qr: null, printedAt, shop: applyIssuer(shop, v.issuer ?? null), signDate: v.signDate,
     credit: isCn ? { reason: v.creditReason ?? "", original: init.creditOriginal ?? 0 } : null,
     signImage: v.signImage, showBank: v.showBank, previewSign: true,
   };
@@ -178,7 +186,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
   const payload = JSON.stringify({
     id: init.id, type: v.type, customerId: v.customerId, issueDate: v.issueDate, validUntil: v.validUntil, dueDate: v.dueDate,
     items: v.items.map((l, i) => ({ productId: l.productId || null, sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, image: l.image ?? null, ...items[i] })),
-    signDate: v.signDate, signImage: v.signImage, showBank: v.showBank,
+    signDate: v.signDate, signImage: v.signImage, showBank: v.showBank, issuer: v.issuer ?? null, saveIssuer: !!v.issuer && saveIssuer,
     discountSatang: Number.isNaN(billDiscSat) ? -1 : billDiscSat, vatMode: v.vatMode, paymentMethod: v.paymentMethod, paymentTerms: v.paymentTerms, carrier: v.carrier, note: v.note, internalNote: v.internalNote,
     ...(isCn ? { creditReason: v.creditReason ?? "" } : {}),
   });
@@ -345,6 +353,11 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                 onCreated={(c) => { setCustomers((x) => [c, ...x]); set("customerId", c.id); set("customer", c.snap); }}
               />
             </section>
+
+            <IssuerBox
+              value={v.issuer ?? null} shop={shop} saved={savedIssuers} save={saveIssuer} vatDoc={v.vatMode !== "NONE"} bad={serverBad}
+              onChange={(x) => set("issuer", x)} onSave={setSaveIssuer} onSaved={setSavedIssuers}
+            />
 
             {v.type === "DELIVERY" && (
               <div className="info-box de-do-hint" role="note">

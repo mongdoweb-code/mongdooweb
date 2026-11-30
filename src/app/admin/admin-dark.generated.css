@@ -2812,6 +2812,42 @@ html[data-adm-theme="dark"] .wn-sugg button.on {
     background: #15201A;
     color: #68DE95
 }
+html[data-adm-theme="dark"] .iss-opt {
+    border: 1px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .iss-opt:hover {
+    border-color: #383632
+}
+html[data-adm-theme="dark"] .iss-opt.on {
+    border-color: #E8461F;
+    background: #291A14
+}
+html[data-adm-theme="dark"] .iss-opt small {
+    color: #B0ACA4
+}
+html[data-adm-theme="dark"] .iss-x {
+    border: 0;
+    background: none;
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .iss-x:hover {
+    background: #261212;
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .iss-note {
+    color: #B0ACA4
+}
+html[data-adm-theme="dark"] .iss-form {
+    border-top: 1px dashed #2A2E36
+}
+html[data-adm-theme="dark"] .iss-err {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .iss-warn {
+    background: #1E1A0E;
+    color: #F1BB55
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

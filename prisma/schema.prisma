@@ -431,6 +431,7 @@ model ShopSetting {
   docTaglineStyle String @default("A") // รูปแบบแถบ: A กรอบเหลี่ยม · B แถบสีแบรนด์ · C เส้นคู่
   typography     Json    @default("{}") // ตัวอักษร (ฟอนต์) หลังบ้าน/หน้าร้าน: ค่ารวม + ส่วนต่างๆ — src/lib/typography.ts ({} = หน้าตาเดิม)
   gradient       Json    @default("{}") // สีไล่ระดับหน้าร้าน: หัวข้อ + ปุ่มหลัก — src/lib/gradient.ts ({} = ปิด หน้าตาเดิม)
+  docIssuers     Json    @default("[]") // รายชื่อผู้ออกเอกสารที่บันทึกไว้ (เช่น ในนามบุคคล) — src/lib/doc-issuer.ts
   watermark      Json    @default("{}") // ลายน้ำรูปภาพ { key, pos, size, opacity, margin, main } — src/lib/watermark.ts
 
   // หน้าร้าน: แถบประกาศ + วิเคราะห์การใช้งาน (โหลดเมื่อลูกค้ายินยอมคุกกี้เท่านั้น)
@@ -692,6 +693,7 @@ model SalesDocument {
   signImage       Boolean   @default(true) // ใส่ลายเซ็น/ตราประทับอิเล็กทรอนิกส์ (ต้องอัปโหลดในตั้งค่าร้านก่อน)
   signBlank       Boolean   @default(false) // ช่องลงนามฝั่งร้านเว้นว่าง (ไม่มีลายเซ็น ชื่อ วันที่) — เซ็นชื่อ+วันที่ด้วยมือภายหลัง
   showBank        Boolean   @default(true) // ใบเสนอราคา: แสดงเลขบัญชีธนาคาร
+  issuer          Json? // ผู้ออกเอกสาร (หัวเอกสารฝั่งผู้ขาย) แบบสำเนา — null = ข้อมูลร้าน · src/lib/doc-issuer.ts
   /// ใบเสร็จรับเงินมัดจำ (RC ที่ออกจากใบเสนอราคา sourceId = QT) — หักออกจากใบแจ้งหนี้อัตโนมัติเมื่อออกใบแจ้งหนี้ของใบเสนอราคานั้น
   isDeposit       Boolean   @default(false)
 

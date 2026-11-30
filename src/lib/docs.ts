@@ -1,8 +1,9 @@
 // เอกสารขาย (ฝั่ง server): เลขที่เอกสาร, สถานะ, แปลงข้อมูลเป็น DocView สำหรับแสดง/พิมพ์, ลูกค้า
 import "server-only";
 import QRCode from "qrcode";
-import type { Customer, DocType, Prisma, SalesDocument, ShopSetting } from "../../generated/prisma/client";
+import { Prisma, type Customer, type DocType, type SalesDocument, type ShopSetting } from "../../generated/prisma/client";
 import { addrText, calcTotals, docDateTime, fromYmd, promptPayPayload, ymdBkk, type DocTypeT } from "@/lib/doc-calc";
+import { applyIssuer, parseIssuer } from "@/lib/doc-issuer";
 import { DOC_META, displayStatus, docTaglineOf, isTaglineStyle, type CustSnap, type DocSt, type DocView, type LabelData, type Sender, type ShopHead } from "@/lib/doc-render";
 import { formatPhone } from "@/lib/format";
 import { customerPhones, formatPhoneEntry } from "@/lib/phones";
@@ -69,6 +70,9 @@ export const asSnap = (v: unknown): CustSnap => (v && typeof v === "object" && !
 /** เหตุผลที่ลูกค้าไม่ตอบรับใบเสนอราคา (เก็บไว้ดูว่าเสียงานเพราะอะไร) */
 export const LOST_REASONS = ["ราคาสูงกว่าคู่แข่ง", "ลูกค้าเลือกร้านอื่น", "งบประมาณไม่พอ / เลื่อนโครงการ", "โครงการยกเลิก", "ลูกค้าไม่ตอบกลับ", "สเปก/สินค้าไม่ตรงความต้องการ", "ระยะเวลาส่งของนานเกินไป", "อื่น ๆ"];
 
+/** ผู้ออกเอกสารของเอกสารต้นทาง → ค่าที่เขียนลงเอกสารใหม่ (ไม่มี = ข้อมูลร้าน) */
+export const issuerData = (v: unknown) => { const i = parseIssuer(v); return i ? (i as unknown as Prisma.InputJsonObject) : Prisma.DbNull; };
+
 export function shopHead(s: ShopSetting): ShopHead {
   return {
     name: s.legalName, address: s.addressText, phone: s.phone, line: s.lineId ?? "", email: s.email ?? "", taxId: s.taxId ?? "", branch: s.branch ?? "",
@@ -123,7 +127,7 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
     deposit: d.type === "RECEIPT" && d.isDeposit,
     wht: pay && !pay.voided && pay.whtSatang > 0 ? { rateBp: pay.whtRateBp, satang: pay.whtSatang, certNo: pay.whtCertNo ?? "" } : null,
     qr: d.type === "INVOICE" && d.status !== "VOID" && d.status !== "DRAFT" ? await invoiceQr(s, d.grandSatang - d.paidSatang) : null,
-    printedAt: docDateTime(new Date(), s.dateEra), shop: shopHead(s), signDate: ymdOf(d.signDate),
+    printedAt: docDateTime(new Date(), s.dateEra), shop: applyIssuer(shopHead(s), parseIssuer(d.issuer)), signDate: ymdOf(d.signDate),
     credit: d.type === "CREDIT_NOTE" ? { reason: d.creditReason ?? "", original: d.source?.grandSatang ?? 0 } : null,
     signImage: d.signImage, showBank: d.showBank, signBlank: d.signBlank,
   };
