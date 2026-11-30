@@ -99,10 +99,10 @@ export function renderNavHtml(m: NavMenu, ctx: { productCount?: number } = {}) {
     .map((i) => {
       if (i.key === "cats")
         return `<div class="nav-mega" id="navMega">
-        <button class="nav-trigger" id="megaBtn" aria-expanded="false" aria-controls="megaPanel" aria-haspopup="true">
+        <a class="nav-trigger" id="megaBtn" href="/categories" aria-expanded="false" aria-controls="megaPanel" aria-haspopup="true">
           <span class="t">${esc(i.label)}</span>
           ${CHEV}
-        </button>
+        </a>
         <div class="mega" id="megaPanel" role="region" aria-label="หมวดสินค้าทั้งหมด"></div>
       </div>`;
       if (i.key === "home") return `<a href="/" data-nav-home>${esc(i.label)}</a>`;

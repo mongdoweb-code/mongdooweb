@@ -546,3 +546,24 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
   .wa-cta{flex-direction:column;align-items:stretch}
   .wa-btns .btn,.wa-btn-out{flex:1}
 }
+
+/* หมวดสินค้าทั้งหมด (/categories) */
+.acat{display:grid;gap:30px;align-content:start;padding-bottom:56px}
+.acat-jump{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acat-jump a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--c-line);border-radius:999px;font-size:14px;color:var(--c-ink);text-decoration:none;background:var(--c-white)}
+.acat-jump a:hover{border-color:var(--c-orange);color:#B5461C}
+.acat-jump small{font-size:12px;font-weight:600;color:var(--c-muted)}
+.acat-jump .acat-all{margin-left:auto;border:0;background:none;font-weight:600;color:#B5461C}
+.acat-group{scroll-margin-top:96px;padding:0}
+.acat-h{margin:0 0 14px;font-size:21px;font-weight:700}
+.acat-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.acat-card{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--c-line);border-radius:6px;background:var(--c-white);color:var(--c-ink);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s;height:100%}
+.acat-card:hover,.acat-card:focus-visible{border-color:var(--c-orange);box-shadow:0 10px 24px rgba(20,20,20,.08);transform:translateY(-2px)}
+.acat-img{flex:none;width:88px;height:88px;border-radius:6px;background:#fff;border:1px solid var(--c-line);display:grid;place-items:center;overflow:hidden}
+.acat-img img{width:100%;height:100%;object-fit:contain}
+.acat-img svg{width:40px;height:40px;fill:none;stroke:#8A847A;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.acat-tx{display:grid;gap:2px;min-width:0}
+.acat-tx b{font-size:16px;line-height:1.4}
+.acat-tx small{font-size:12.5px;color:var(--c-muted)}
+.acat-tx em{font-style:normal;font-size:13.5px;font-weight:600;color:#B5461C;margin-top:4px}
+@media (max-width:640px){.acat-grid{grid-template-columns:1fr}.acat-img{width:72px;height:72px}.acat-jump .acat-all{margin-left:0}}
