@@ -3,6 +3,7 @@
 import "server-only";
 import { gradientCss, parseGradient } from "@/lib/gradient";
 import { parseFooter } from "@/lib/footer";
+import { parseWarrantyLayout } from "@/lib/warranty-layout";
 import { cacheLife, cacheTag } from "next/cache";
 import { STOREFRONT_TAG, getSettings } from "@/lib/settings";
 import { parseNavMenu } from "@/lib/nav-menu";
@@ -55,6 +56,8 @@ export async function getStorefrontExtras() {
     footer: parseFooter(s.footer),
     /** รีวิวจากผู้ซื้อแสดงหน้าร้าน (หลังบ้าน → รีวิวสินค้า → สวิตช์) — ปิด = ไม่แสดงส่วนรีวิว/คะแนน/เรียงตามคะแนน และไม่รับรีวิวใหม่ */
     reviewsOn: s.reviewsOn,
+    /** หน้ารับประกันแบบ A: การ์ดสรุป · สี/ไอคอนต่อหัวข้อ · แถบติดต่อ */
+    warranty: parseWarrantyLayout(s.warrantyLayout),
     announcement: s.announcementEnabled && text ? { text, href: safeHref(s.announcementHref) } : null,
     ga4Id: validGa4(s.ga4Id),
     metaPixelId: validPixel(s.metaPixelId),

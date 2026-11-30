@@ -2848,6 +2848,61 @@ html[data-adm-theme="dark"] .iss-warn {
     background: #1E1A0E;
     color: #F1BB55
 }
+html[data-adm-theme="dark"] .wl-list li {
+    border: 1px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .wl-list li.off {
+    background: #1A1C22
+}
+html[data-adm-theme="dark"] .wl-list input,
+html[data-adm-theme="dark"] .wl-list select {
+    border: 1.5px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .wl-list input.bad {
+    border-color: #B42318
+}
+html[data-adm-theme="dark"] .wl-b {
+    border: 1px solid #2A2E36;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .wl-x:hover {
+    color: #E9675D;
+    border-color: #4F2724
+}
+html[data-adm-theme="dark"] .wl-pv-ic {
+    background: #261912;
+    color: #EE7558
+}
+html[data-adm-theme="dark"] .wl-ic {
+    fill: none;
+    stroke: currentColor
+}
+html[data-adm-theme="dark"] .wl-t-ok .wl-pv-ic {
+    background: #141E18;
+    color: #61E593
+}
+html[data-adm-theme="dark"] .wl-t-ship .wl-pv-ic {
+    background: #131A28;
+    color: #5D82E9
+}
+html[data-adm-theme="dark"] .wl-t-no .wl-pv-ic {
+    background: #261212;
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .wl-t-ret .wl-pv-ic {
+    background: #191328;
+    color: #9563E3
+}
+html[data-adm-theme="dark"] .wl-t-info .wl-pv-ic {
+    background: #15171B;
+    color: #BDB9B5
+}
+html[data-adm-theme="dark"] .wl-unsaved {
+    color: #F1BB55;
+    background: #1E1A0E
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

@@ -7,7 +7,9 @@ import { asPagesSnapshot, listVersions, parseFaq } from "@/lib/content-version";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { ConfirmSubmit } from "../../_components/AdminClient";
-import { resetPage, rollbackPages } from "./actions";
+import { resetPage, rollbackPages, saveWarrantyLayout } from "./actions";
+import { WarrantyLayoutEditor } from "./WarrantyLayoutEditor";
+import { parseWarrantyLayout, splitSections } from "@/lib/warranty-layout";
 import { FaqEditor, PageEditor } from "./PageEditors";
 import { PAGE_VARS, pageVars } from "./vars";
 
@@ -60,7 +62,15 @@ export default async function PagesAdmin({ searchParams }: PageProps<"/admin/pag
         </div>
         <div className="pg-wrap">
           {page ? (
-            <PageEditor key={`${page.slug}-${versions[0]?.id ?? "v0"}`} slug={page.slug} title={page.title} body={page.body} isDefault={page.isDefault} vars={PAGE_VARS} />
+            <>
+              <PageEditor key={`${page.slug}-${versions[0]?.id ?? "v0"}`} slug={page.slug} title={page.title} body={page.body} isDefault={page.isDefault} vars={PAGE_VARS} />
+              {page.slug === "warranty" && (() => {
+                const wl = parseWarrantyLayout(s.warrantyLayout);
+                const raw = s.warrantyLayout;
+                const custom = !!raw && typeof raw === "object" && !Array.isArray(raw) && Object.keys(raw).length > 0;
+                return <WarrantyLayoutEditor key={JSON.stringify(wl).length + page.body.length} initial={wl} custom={custom} action={saveWarrantyLayout} headings={splitSections(page.body, wl).sections.map((x) => ({ title: x.title, numbered: x.numbered }))} />;
+              })()}
+            </>
           ) : (
             <FaqEditor key={`${versions[0]?.id ?? "v0"}-${faq.length}`} items={faq} samples={DEFAULT_FAQ} />
           )}

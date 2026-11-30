@@ -432,6 +432,7 @@ model ShopSetting {
   typography     Json    @default("{}") // ตัวอักษร (ฟอนต์) หลังบ้าน/หน้าร้าน: ค่ารวม + ส่วนต่างๆ — src/lib/typography.ts ({} = หน้าตาเดิม)
   gradient       Json    @default("{}") // สีไล่ระดับหน้าร้าน: หัวข้อ + ปุ่มหลัก — src/lib/gradient.ts ({} = ปิด หน้าตาเดิม)
   reviewsOn      Boolean @default(false) // แสดงรีวิวจากผู้ซื้อหน้าร้าน (ส่วนรีวิวในหน้าสินค้า · คะแนนในส่วนความน่าเชื่อถือ · เรียงตามคะแนน · รับรีวิวใหม่) — ปิดตามที่ร้านสั่ง 2026-11-30
+  warrantyLayout Json    @default("{}") // หน้ารับประกันแบบ A: การ์ดสรุป/สีหัวข้อ/แถบติดต่อ — src/lib/warranty-layout.ts ({} = ค่าเริ่มต้น)
   footer         Json    @default("{}") // ท้ายเว็บ (Footer): ข้อความ/ลิงก์/หมวด/ส่วนที่แสดง — src/lib/footer.ts ({} = หน้าตาเดิม)
   docIssuers     Json    @default("[]") // รายชื่อผู้ออกเอกสารที่บันทึกไว้ (เช่น ในนามบุคคล) — src/lib/doc-issuer.ts
   watermark      Json    @default("{}") // ลายน้ำรูปภาพ { key, pos, size, opacity, margin, main } — src/lib/watermark.ts

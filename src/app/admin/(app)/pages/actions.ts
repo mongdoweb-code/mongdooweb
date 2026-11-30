@@ -9,6 +9,7 @@ import { asPagesSnapshot, baseline, restorePages, snapshot, type FaqItem } from 
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { pageVars } from "./vars";
+import { isWaDefault, parseWarrantyLayout, safeWaHref } from "@/lib/warranty-layout";
 
 export type PageState = { ok?: string; error?: string; fields?: string[] };
 const MAX_BODY = 30_000;
@@ -82,4 +83,36 @@ export async function rollbackPages(f: FormData) {
   await logAdmin(admin.id, "CONTENT_ROLLBACK", `ย้อนหน้าเนื้อหา/FAQ เป็นเวอร์ชัน ${v.publishedAt.toISOString()}`);
   refreshStorefront();
   redirect(`/admin/pages?p=${back}&rolled=1`);
+}
+
+/** หน้ารับประกันแบบ A: การ์ดสรุป · สี/ไอคอนต่อหัวข้อ · แถบติดต่อ (ค่าเหมือนค่าเริ่มต้น = เก็บ {}) */
+export async function saveWarrantyLayout(f: FormData): Promise<{ ok?: string; error?: string; field?: string }> {
+  const admin = await requireAdmin();
+  if (f.get("intent") === "reset") {
+    await prisma.shopSetting.update({ where: { id: "shop" }, data: { warrantyLayout: {} } });
+    await logAdmin(admin.id, "PAGES", "หน้ารับประกัน: คืนค่ารูปแบบเริ่มต้น");
+    refreshStorefront();
+    return { ok: "คืนค่ารูปแบบหน้ารับประกันแล้ว" };
+  }
+  const text = String(f.get("data") ?? "{}");
+  if (text.length > 20000) return { error: "ข้อมูลยาวเกินไป" };
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  // แจ้งให้แก้ (ไม่ตัดทิ้งเงียบ ๆ): การ์ดสรุปต้องมีตัวเลข/คำเด่น · ปุ่มต้องมีชื่อและลิงก์ที่ใช้ได้
+  const cards = Array.isArray(raw.cards) ? (raw.cards as Record<string, unknown>[]) : [];
+  for (const [i, c] of cards.entries()) if (!String(c?.value ?? "").trim()) return { error: `การ์ดสรุปใบที่ ${i + 1}: ใส่ตัวเลข/คำเด่น (เช่น 1 ปี)`, field: `card-${i}` };
+  const btns = Array.isArray((raw.cta as Record<string, unknown>)?.buttons) ? ((raw.cta as Record<string, unknown>).buttons as Record<string, unknown>[]) : [];
+  for (const [i, b] of btns.entries()) {
+    if (!String(b?.label ?? "").trim()) return { error: `ปุ่มที่ ${i + 1}: ใส่ข้อความบนปุ่ม`, field: `btn-${i}` };
+    if (!safeWaHref(b?.href)) return { error: `ปุ่ม “${String(b.label).slice(0, 30)}”: ลิงก์ต้องเป็น line, /หน้าในเว็บ, https://, tel: หรือ mailto:`, field: `btn-${i}` };
+  }
+  const layout = parseWarrantyLayout(raw);
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { warrantyLayout: isWaDefault(layout) ? {} : (layout as unknown as object) } });
+  await logAdmin(admin.id, "PAGES", `หน้ารับประกัน: การ์ดสรุป ${layout.cards.map((c) => c.value).join(" · ") || "ไม่แสดง"} · ปรับสีหัวข้อ ${Object.keys(layout.sections).length} หัวข้อ · แถบติดต่อ ${layout.cta.show ? "แสดง" : "ซ่อน"}`.slice(0, 900));
+  refreshStorefront();
+  return { ok: "บันทึกรูปแบบหน้ารับประกันแล้ว — หน้าร้านเปลี่ยนทันที" };
 }
