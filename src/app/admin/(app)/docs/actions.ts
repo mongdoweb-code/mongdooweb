@@ -3,13 +3,14 @@
 // ยอดเงินคำนวณใหม่ที่ server ทุกครั้ง · เลขที่เอกสารจองใน transaction · ทุกการเปลี่ยนแปลงเก็บ event + บันทึกการใช้งาน
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import type { DocEventType, DocStatus, VatMode } from "../../../../../generated/prisma/client";
+import type { DocEventType, DocStatus, Prisma, VatMode } from "../../../../../generated/prisma/client";
+import { ISSUER_MAX, issuerError, issuerKey, parseIssuer, parseSavedIssuers, type Issuer, type SavedIssuer } from "@/lib/doc-issuer";
 import { logAdmin, refreshStorefront } from "@/lib/admin-log";
 import { moveStock } from "@/lib/stock";
 import { requireAdmin } from "@/lib/auth";
 import { fromYmd, money, ymdBkk, type DocTypeT } from "@/lib/doc-calc";
 import { DOC_META } from "@/lib/doc-render";
-import { LOST_REASONS, copyBlock, lockQuoteForEdit, custSnapshot, customerFromOrder, defaultTerms, docPath, isDocType, todayYmd, totalsFor, ymdOf, type Tx } from "@/lib/docs";
+import { LOST_REASONS, issuerData, copyBlock, lockQuoteForEdit, custSnapshot, customerFromOrder, defaultTerms, docPath, isDocType, todayYmd, totalsFor, ymdOf, type Tx } from "@/lib/docs";
 import { DocUserError, issueDocTx, recordDepositTx, recordInvoicePaymentTx } from "@/lib/doc-payments";
 import { customerForTaxInvoice, parseTaxInvoice } from "@/lib/admin-orders";
 import { formatPhone, isValidThaiTaxId } from "@/lib/format";
@@ -45,6 +46,8 @@ type Payload = {
   discountSatang: number; vatMode: VatMode; paymentMethod: string; paymentTerms: string; carrier: string; note: string; internalNote: string;
   sourceId?: string | null; orderId?: string | null;
   creditReason?: string;
+  /** ผู้ออกเอกสาร (null/ไม่ส่ง = ข้อมูลร้าน) · saveIssuer = บันทึกไว้ในรายชื่อใช้ครั้งหน้า */
+  issuer?: unknown; saveIssuer?: boolean;
 };
 
 /** รูปหน้ารายการจากตัวแก้ไข: null = ใช้รูปสินค้า · "" = ไม่แสดง · key ของรูปที่อัปโหลดในร้านเท่านั้น */
@@ -114,6 +117,9 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
   if (dueDate && dueDate < issueYmd) { bad.push("dueDate"); msgs.push("วันครบกำหนดต้องไม่ก่อนวันที่เอกสาร"); }
   const vatMode: VatMode = s.vatEnabled && ["EXCLUSIVE", "INCLUSIVE", "NONE"].includes(p.vatMode) ? p.vatMode : "NONE";
   const creditReason = p.type === "CREDIT_NOTE" ? String(p.creditReason ?? "").trim().slice(0, 300) : "";
+  const issuer = parseIssuer(p.issuer);
+  const issuerBad = issuer ? issuerError(issuer, isValidThaiTaxId) : null;
+  if (issuerBad) { bad.push(issuerBad.field); msgs.push(issuerBad.msg); }
   if (p.type === "CREDIT_NOTE" && issue && creditReason.length < 3) { bad.push("creditReason"); msgs.push("กรุณาระบุเหตุผลการลดหนี้"); }
   if (vatMode !== "NONE" && (p.type === "RECEIPT" || p.type === "CREDIT_NOTE") && customer?.kind === "COMPANY" && !(customer.taxId && isValidThaiTaxId(customer.taxId))) {
     bad.push("customer");
@@ -136,6 +142,7 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
     internalNote: String(p.internalNote ?? "").trim().slice(0, 2000) || null,
     ...(p.type === "CREDIT_NOTE" ? { creditReason: creditReason || null } : {}),
     signImage: p.signImage !== false, showBank: p.showBank !== false,
+    issuer: issuerData(issuer),
   };
 
   let id = p.id ? String(p.id) : "";
@@ -183,6 +190,7 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
     if (e instanceof UserError) return { error: e.message };
     throw e;
   }
+  if (issuer && p.saveIssuer) await rememberIssuer(issuer);
   if (edited) {
     const e = edited as { no: string; before: number };
     await logAdmin(admin.id, "DOC", `แก้ไข${DOC_META[p.type].th} ${e.no} (เลขที่เดิม) · ${customer!.name} · ฿${money(e.before)} → ฿${money(totals.grandSatang)}`);
@@ -193,6 +201,28 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
 }
 
 class UserError extends Error {}
+
+/** เพิ่มผู้ออกเอกสารลงรายชื่อที่บันทึกไว้ (ข้อมูลซ้ำ = ไม่เพิ่ม · เต็ม = ตัดอันเก่าสุด) */
+async function rememberIssuer(i: Issuer) {
+  const s = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { docIssuers: true } });
+  const list = parseSavedIssuers(s?.docIssuers);
+  if (list.some((x) => issuerKey(x) === issuerKey(i))) return;
+  const next = [...list, { ...i, id: `i${Date.now().toString(36)}` }].slice(-ISSUER_MAX);
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { docIssuers: next as unknown as Prisma.InputJsonArray } });
+}
+
+/** ลบผู้ออกเอกสารออกจากรายชื่อ (เอกสารที่ใช้ไปแล้วไม่เปลี่ยน เพราะเก็บเป็นสำเนา) */
+export async function deleteDocIssuer(id: string): Promise<{ ok: boolean; list: SavedIssuer[] }> {
+  const admin = await requireAdmin();
+  const s = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { docIssuers: true } });
+  const list = parseSavedIssuers(s?.docIssuers);
+  const gone = list.find((x) => x.id === id);
+  if (!gone) return { ok: false, list };
+  const next = list.filter((x) => x.id !== id);
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { docIssuers: next as unknown as Prisma.InputJsonArray } });
+  await logAdmin(admin.id, "SETTINGS", `ลบผู้ออกเอกสาร "${gone.name}" ออกจากรายชื่อ`);
+  return { ok: true, list: next };
+}
 
 /** ออกเลขที่ + เปลี่ยนสถานะ (เรียกภายใน transaction) — ตัวจริงอยู่ที่ src/lib/doc-payments.ts (ใช้ร่วมกับการอนุมัติสลิปใบแจ้งหนี้) */
 async function issueInTx(tx: Tx, id: string, adminId: string, s: Awaited<ReturnType<typeof getSettings>>) {
@@ -289,7 +319,7 @@ async function copyToDraft(srcId: string, type: DocTypeT, adminId: string, link:
         ...totalsFor(items, src.discountSatang, vatMode, s.vatRateBp), vatMode, vatRateBp: vatMode === "NONE" ? 0 : s.vatRateBp,
         paymentMethod: src.paymentMethod, paymentTerms: type === src.type ? src.paymentTerms : defaultTerms(s, type) || null, carrier: src.carrier, note: src.note,
         internalNote: src.internalNote, sourceId: link.sourceId ?? null, orderId: link.orderId ?? null,
-        signImage: src.signImage, showBank: src.showBank, signBlank: src.signBlank,
+        signImage: src.signImage, showBank: src.showBank, signBlank: src.signBlank, issuer: issuerData(src.issuer),
         items: { create: items },
       },
     });
@@ -355,7 +385,7 @@ export async function convertQuoteToReceipt(_prev: DocState, f: FormData): Promi
           type: "RECEIPT", status: "DRAFT", customerId: q.customerId, customerSnapshot: q.customer ? custSnapshot(q.customer) : (q.customerSnapshot ?? {}),
           issueDate: fromYmd(paidYmd), ...totalsFor(items, q.discountSatang, vatMode, s.vatRateBp), vatMode, vatRateBp: vatMode === "NONE" ? 0 : s.vatRateBp,
           paymentMethod: method, paymentTerms: defaultTerms(s, "RECEIPT") || null, carrier: q.carrier,
-          note: reference ? `อ้างอิงการชำระเงิน: ${reference}` : null, internalNote: q.internalNote, sourceId: q.id, orderId: q.orderId,
+          note: reference ? `อ้างอิงการชำระเงิน: ${reference}` : null, internalNote: q.internalNote, sourceId: q.id, orderId: q.orderId, issuer: issuerData(q.issuer),
           items: { create: items },
         },
       });

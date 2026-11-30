@@ -1,4 +1,5 @@
 // /admin/docs/:type/new/edit (สร้างใหม่, ?customer=id) และ /admin/docs/:type/:id/edit (แก้ฉบับร่าง)
+import { parseIssuer, parseSavedIssuers } from "@/lib/doc-issuer";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime, fromYmd, ymdBkk } from "@/lib/doc-calc";
@@ -37,7 +38,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       validUntil: type === "QUOTATION" ? plus(s.quoteValidDays) : "", dueDate: type === "INVOICE" ? plus(s.invoiceDueDays) : "",
       items: [], discount: "", vatMode: s.vatEnabled ? s.vatMode : "NONE", signDate: "",
       // ค่าเริ่มต้นของเอกสารใหม่: มีลายเซ็น/ตราในตั้งค่า = ใส่ · เลขบัญชีตามตั้งค่าร้าน
-      signImage: !!(s.signatureKey || s.stampKey), showBank: s.quotePayInfo,
+      signImage: !!(s.signatureKey || s.stampKey), showBank: s.quotePayInfo, issuer: null,
       paymentMethod: type === "QUOTATION" ? "โอนเงินผ่านธนาคาร" : PAY_METHODS[0], paymentTerms: defaultTerms(s, type), carrier: "", note: "", internalNote: "",
     };
   } else {
@@ -60,7 +61,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       issueDate: ymdOf(d.issueDate) || today, validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate),
       items: d.items.map((i) => ({ productId: i.productId ?? "", sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qty: String(i.qtyMilli / 1000), price: (i.priceSatang / 100).toFixed(2), discount: i.discountSatang ? (i.discountSatang / 100).toFixed(2) : "", image: i.image })),
       discount: d.discountSatang ? (d.discountSatang / 100).toFixed(2) : "", vatMode: s.vatEnabled ? d.vatMode : "NONE", signDate: ymdOf(d.signDate),
-      signImage: d.signImage, showBank: d.showBank, ...(sameNo ? { docNo: sameNo } : {}), ...(overwriteNo ? { overwriteNo } : {}),
+      signImage: d.signImage, showBank: d.showBank, issuer: parseIssuer(d.issuer), ...(sameNo ? { docNo: sameNo } : {}), ...(overwriteNo ? { overwriteNo } : {}),
       paymentMethod: d.paymentMethod ?? "", paymentTerms: d.paymentTerms ?? "", carrier: d.carrier ?? "", note: d.note ?? "", internalNote: d.internalNote ?? "",
     };
     if (type === "CREDIT_NOTE" && d.source) {
@@ -90,6 +91,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
         };
       })}
       shop={shopHead(s)}
+      issuers={parseSavedIssuers(s.docIssuers)}
       vatEnabled={s.vatEnabled}
       vatRateBp={s.vatRateBp}
       refText={ref}

@@ -3,7 +3,7 @@
 import "server-only";
 import type { ShopSetting, VatMode } from "../../generated/prisma/client";
 import { fromYmd, money, ymdBkk } from "@/lib/doc-calc";
-import { allocDocNo, prefixOf, todayYmd, totalsFor, type Tx } from "@/lib/docs";
+import { allocDocNo, issuerData, prefixOf, todayYmd, totalsFor, type Tx } from "@/lib/docs";
 import { UNPAID_STATUSES, confirmOrderPaidTx, type ConfirmResult } from "@/lib/order-confirm";
 import { whtError } from "@/lib/wht";
 
@@ -89,7 +89,7 @@ export async function recordInvoicePaymentTx(
     data: {
       type: "RECEIPT", status: "DRAFT", customerId: iv.customerId, customerSnapshot: iv.customerSnapshot ?? {}, issueDate: fromYmd(paidYmd),
       ...totals, vatMode, vatRateBp: vatMode === "NONE" ? 0 : iv.vatRateBp || s.vatRateBp, paymentMethod: method, carrier: iv.carrier,
-      paymentTerms: s.termsReceipt, sourceId: iv.id, orderId: iv.orderId, items: { create: items },
+      paymentTerms: s.termsReceipt, sourceId: iv.id, orderId: iv.orderId, issuer: issuerData(iv.issuer), items: { create: items },
     },
   });
   const rcNo = await issueDocTx(tx, rc.id, adminId, s);
@@ -167,7 +167,7 @@ export async function recordDepositTx(
     data: {
       type: "RECEIPT", status: "DRAFT", isDeposit: true, customerId: qt.customerId, customerSnapshot: qt.customerSnapshot ?? {}, issueDate: fromYmd(paidYmd),
       ...totals, vatMode, vatRateBp: vatMode === "NONE" ? 0 : qt.vatRateBp || s.vatRateBp, paymentMethod: method, paymentTerms: s.termsReceipt,
-      note: reference ? `อ้างอิงการชำระ ${reference}` : null, sourceId: qt.id, items: { create: items },
+      note: reference ? `อ้างอิงการชำระ ${reference}` : null, sourceId: qt.id, issuer: issuerData(qt.issuer), items: { create: items },
     },
   });
   const rcNo = await issueDocTx(tx, rc.id, adminId, s);

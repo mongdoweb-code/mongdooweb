@@ -2239,3 +2239,26 @@ p:has(> .link.back-btn){margin:0 0 10px}
 .wn-sugg button.on{border-style:solid;border-color:#BFE3CD;background:#ECF8F1;color:#166534;cursor:default}
 .wn-sugg.sm{gap:5px;margin:0}
 .wn-sugg.sm button{height:26px;padding:0 9px;font-size:12px}
+
+/* ผู้ออกเอกสาร (ตัวแก้ไขเอกสาร ใต้กล่องลูกค้า) */
+.iss-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.iss-opt{position:relative;display:flex;align-items:flex-start;gap:8px;padding:10px 30px 10px 10px;border:1px solid #DDD8CE;border-radius:8px;background:#fff;cursor:pointer;min-width:0}
+.iss-opt:hover{border-color:#B9B2A5}
+.iss-opt.on{border-color:#E8461F;background:#FFF6F2;box-shadow:0 0 0 2px rgba(232,70,31,.14)}
+.iss-opt input{margin-top:3px;accent-color:#E8461F;flex:none}
+.iss-opt span{display:grid;gap:2px;min-width:0}
+.iss-opt b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iss-opt small{font-size:12px;color:#6B665D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iss-x{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:none;color:#8a857b;font-size:16px;line-height:1;cursor:pointer}
+.iss-x:hover{background:#FDECEC;color:#B42318}
+.iss-note{margin:10px 0 0;font-size:13px;color:#6B665D}
+.iss-form{display:grid;gap:4px;margin-top:12px;padding-top:12px;border-top:1px dashed #DDD8CE}
+.iss-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.iss-checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+.iss-checks .chk-row{margin:0}
+.iss-err{color:#B42318;font-weight:600}
+.iss-warn{margin:6px 0 0;padding:8px 10px;border-radius:6px;background:#FFF4D6;color:#8a5a00;font-size:13px}
+.iss-sub{margin:-4px 0 10px}
+.iss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.iss-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.iss-grid,.iss-g3{grid-template-columns:1fr}}
