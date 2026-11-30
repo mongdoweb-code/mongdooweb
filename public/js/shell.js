@@ -270,7 +270,7 @@ function renderCats(){
         </div>` : ''}
       </aside>
     </div>
-    <div class="mega-foot"><div class="container"><span>${n} หมวดสินค้า · ส่งไว 2–3 วัน</span><a href="/#categories" data-mega-close>ดูหมวดสินค้าทั้งหมด →</a></div></div>`;
+    <div class="mega-foot"><div class="container"><span>${n} หมวดสินค้า · ส่งไว 2–3 วัน</span><a href="/categories" data-mega-close>ดูหมวดสินค้าทั้งหมด →</a></div></div>`;
 
   // Drawer accordion (มือถือ)
   $('#drawerCats').innerHTML = groups.map((g, k) => `<div class="acc">
@@ -344,10 +344,10 @@ const Mega = (() => {
     // ยังเคลื่อนเข้าหา panel ในแนวทแยง → ยืดเวลาปิด (สูงสุด 1 วินาที)
     if (inTriangle(e.clientX, e.clientY) && Date.now() - leaveAt < 1000) scheduleClose();
   }, { passive: true });
+  // "หมวดสินค้า" เป็นลิงก์ไปหน้าหมวดสินค้าทั้งหมด (/categories): คลิกเมาส์/Enter = ไปหน้านั้น · ชี้เมาส์ = เปิดเมนูเลื่อนลง
+  // จอสัมผัส (ไม่มีการชี้ค้าง): แตะครั้งแรก = เปิดเมนู · แตะซ้ำขณะเปิดอยู่ = ไปหน้าหมวดสินค้าทั้งหมด · ปุ่ม ↓ = เปิดเมนูด้วยคีย์บอร์ด
   btn.addEventListener('click', e => {
-    const kb = e.detail === 0; // Enter/Space
-    if (!kb && lastPointer === 'mouse' && isOpen() && openedBy === 'hover'){ openedBy = 'click'; return; }
-    if (isOpen()) close(); else { open(kb ? 'key' : 'click'); if (kb) links()[0] && links()[0].focus(); }
+    if (e.detail !== 0 && lastPointer !== 'mouse' && !isOpen()){ e.preventDefault(); open('click'); }
   });
   btn.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown'){ e.preventDefault(); open('key'); const l = links(); l[0] && l[0].focus(); }

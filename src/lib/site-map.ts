@@ -11,6 +11,7 @@ export type SiteMapCategory = { slug: string; name: string; products: SiteMapPro
 export const STATIC_PAGES: { path: string; label: string; group: "shop" | "help" | "about"; priority: number; freq: "daily" | "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", label: "หน้าแรก", group: "shop", priority: 1, freq: "daily" },
   { path: "/products", label: "สินค้าทั้งหมด", group: "shop", priority: 0.9, freq: "daily" },
+  { path: "/categories", label: "หมวดสินค้าทั้งหมด", group: "shop", priority: 0.8, freq: "weekly" },
   { path: "/tools/psu-calculator", label: "เครื่องคำนวณหม้อแปลงไฟ (Power Supply)", group: "shop", priority: 0.5, freq: "monthly" },
   { path: "/quote", label: "ขอใบเสนอราคา", group: "shop", priority: 0.6, freq: "monthly" },
   { path: "/how-to-order", label: "วิธีสั่งซื้อและชำระเงิน", group: "help", priority: 0.5, freq: "monthly" },

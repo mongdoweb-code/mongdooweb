@@ -114,7 +114,7 @@ async function PopularSection() {
       <div className="container">
         <div className="pc-head">
           <h2 className="pc-title" id="pc-h">{title}</h2>
-          <a href="/products" className="link-more">ดูสินค้าทั้งหมด</a>
+          <a href="/categories" className="link-more">หมวดสินค้าทั้งหมด</a>
         </div>
         <PopularRail label={title}>
           {cards.map((c) => {

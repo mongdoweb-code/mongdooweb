@@ -1475,6 +1475,38 @@ html[data-theme="dark"] .wa-btn-out {
 html[data-theme="dark"] .wa-btn-out:hover {
     background: rgba(255,255,255,.08)
 }
+html[data-theme="dark"] .acat-jump a {
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    background: var(--c-white)
+}
+html[data-theme="dark"] .acat-jump a:hover {
+    border-color: var(--c-orange);
+    color: #E68560
+}
+html[data-theme="dark"] .acat-jump small {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .acat-jump .acat-all {
+    border: 0;
+    background: none;
+    color: #E68560
+}
+html[data-theme="dark"] .acat-card {
+    border: 1px solid var(--c-line);
+    background: var(--c-white);
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .acat-card:hover,
+html[data-theme="dark"] .acat-card:focus-visible {
+    border-color: var(--c-orange)
+}
+html[data-theme="dark"] .acat-tx small {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .acat-tx em {
+    color: #E68560
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;
