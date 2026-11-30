@@ -490,3 +490,59 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 
 /* ท้ายเว็บ: ซ่อนนโยบายฉบับย่อแต่ยังมีปุ่มตั้งค่าคุกกี้ */
 .privacy.privacy-min{grid-template-columns:1fr;justify-items:end;background:none;border:0;padding:0;margin-top:32px}
+
+/* ---------- หน้ารับประกัน แบบ A (/warranty) ---------- */
+.wa-band{background:var(--c-cream);padding:0 0 30px}
+.wa-sum{list-style:none;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.wa-sum[data-cards="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wa-sum[data-cards="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wa-sum[data-cards="1"]{grid-template-columns:minmax(0,420px)}
+.wa-sum li{display:flex;align-items:center;gap:14px;background:var(--c-white);border:1px solid var(--c-line);border-radius:10px;padding:16px 18px;min-width:0}
+.wa-sum-ic{flex:none;width:46px;height:46px;border-radius:12px;background:#FFF1EA;color:var(--c-orange);display:grid;place-items:center}
+.wa-sum-n{display:block;font-size:26px;font-weight:800;line-height:1.15;color:#C2410C;white-space:nowrap}
+.wa-sum small{display:block;font-size:13px;line-height:1.45;color:var(--c-muted);margin-top:2px}
+.wa-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wa-body{padding-top:30px;padding-bottom:56px}
+.wa-intro{margin-bottom:18px}
+.wa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wa-card{border:1px solid var(--c-line);border-radius:10px;padding:20px 22px;background:var(--c-white);min-width:0}
+.wa-card.wa-wide,.wa-cta{grid-column:1/-1}
+.wa-card h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:19px;line-height:1.4}
+.wa-card-ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#F1EFEA;color:#57534E}
+.wa-in{font-size:15.5px;line-height:1.75}
+.wa-in p{margin:0 0 8px}
+.wa-in ul,.wa-in ol{margin:0;padding-left:22px;list-style:revert}
+.wa-in li{margin:4px 0}
+.wa-in a{color:#B5461C;text-decoration:underline}
+.wa-ok .wa-card-ic{background:#E9F6EE;color:#15803D}
+.wa-ship .wa-card-ic{background:#EEF4FF;color:#1D4ED8}
+.wa-ret .wa-card-ic{background:#F3EEFF;color:#6D28D9}
+.wa-steps .wa-card-ic{background:#FFF1EA;color:var(--c-orange)}
+.wa-no{background:#FFFBFA;border-color:#F6D9D3}
+.wa-no .wa-card-ic{background:#FDECEC;color:#B42318}
+.wa-no .wa-in ul{list-style:none;padding-left:0}
+.wa-no .wa-in ul li{position:relative;padding-left:24px}
+.wa-no .wa-in ul li::before{content:"✕";position:absolute;left:2px;top:0;color:#B42318;font-weight:700}
+.wa-cols .wa-in ul{columns:2;column-gap:32px}
+.wa-cols .wa-in ul li{break-inside:avoid}
+/* ขั้นตอน: รายการเลขเป็นช่องเรียงแนวนอน */
+.wa-steps .wa-in ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:wa}
+.wa-steps .wa-in ol li{margin:0;background:var(--c-cream);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.65;counter-increment:wa}
+.wa-steps .wa-in ol li::before{content:counter(wa);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c-orange);color:#fff;font-weight:700;margin-bottom:8px}
+.wa-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#141414;color:#fff;border-radius:10px;padding:20px 24px}
+.wa-cta b{display:block;font-size:18px}
+.wa-cta span{display:block;color:#CFCAC0;font-size:14.5px;margin-top:2px}
+.wa-btns{display:flex;flex-wrap:wrap;gap:10px}
+.wa-btns .btn{height:44px;border-radius:6px}
+.wa-btn-out{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border:1.5px solid rgba(255,255,255,.85);border-radius:6px;color:#fff;font-weight:600;text-decoration:none}
+.wa-btn-out:hover{background:rgba(255,255,255,.08)}
+@media (max-width:1024px){.wa-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .wa-grid{grid-template-columns:1fr}
+  .wa-cols .wa-in ul{columns:1}
+  .wa-sum li{padding:12px 14px;gap:10px}
+  .wa-sum-n{font-size:21px}
+  .wa-sum-ic{width:38px;height:38px}
+  .wa-cta{flex-direction:column;align-items:stretch}
+  .wa-btns .btn,.wa-btn-out{flex:1}
+}

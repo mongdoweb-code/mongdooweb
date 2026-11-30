@@ -1395,6 +1395,86 @@ html[data-theme="dark"] .privacy.privacy-min {
     background: none;
     border: 0
 }
+html[data-theme="dark"] .wa-band {
+    background: var(--c-cream)
+}
+html[data-theme="dark"] .wa-sum li {
+    background: var(--c-white);
+    border: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .wa-sum-ic {
+    background: #261912;
+    color: var(--c-orange)
+}
+html[data-theme="dark"] .wa-sum-n {
+    color: #F18355
+}
+html[data-theme="dark"] .wa-sum small {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .wa-ic {
+    fill: none;
+    stroke: currentColor
+}
+html[data-theme="dark"] .wa-card {
+    border: 1px solid var(--c-line);
+    background: var(--c-white)
+}
+html[data-theme="dark"] .wa-card-ic {
+    background: #15171B;
+    color: #BDB9B5
+}
+html[data-theme="dark"] .wa-in a {
+    color: #E68560
+}
+html[data-theme="dark"] .wa-ok .wa-card-ic {
+    background: #141E18;
+    color: #61E593
+}
+html[data-theme="dark"] .wa-ship .wa-card-ic {
+    background: #131A28;
+    color: #5D82E9
+}
+html[data-theme="dark"] .wa-ret .wa-card-ic {
+    background: #191328;
+    color: #9563E3
+}
+html[data-theme="dark"] .wa-steps .wa-card-ic {
+    background: #261912;
+    color: var(--c-orange)
+}
+html[data-theme="dark"] .wa-no {
+    background: #2C1A15;
+    border-color: #502F28
+}
+html[data-theme="dark"] .wa-no .wa-card-ic {
+    background: #261212;
+    color: #E9675D
+}
+html[data-theme="dark"] .wa-no .wa-in ul li::before {
+    color: #E9675D
+}
+html[data-theme="dark"] .wa-steps .wa-in ol li {
+    background: var(--c-cream)
+}
+html[data-theme="dark"] .wa-steps .wa-in ol li::before {
+    background: var(--c-orange);
+    color: #fff
+}
+html[data-theme="dark"] .wa-cta {
+    background: #141414;
+    color: #fff
+}
+html[data-theme="dark"] .wa-cta span {
+    color: #A79E8B
+}
+html[data-theme="dark"] .wa-btn-out {
+    border: 1.5px solid rgba(255,255,255,.85);
+    color: #fff
+}
+html[data-theme="dark"] .wa-btn-out:hover {
+    background: rgba(255,255,255,.08)
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;

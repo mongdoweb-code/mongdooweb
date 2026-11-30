@@ -467,7 +467,7 @@ test("U28 วิธีสั่งซื้อ / เกี่ยวกับเ�
   await page.goto("/privacy");
   await expect(page.locator(".prose h2").first()).toContainText("ผู้ควบคุมข้อมูล");
   await page.goto("/warranty");
-  await expect(page.locator(".prose")).toContainText("รับประกัน");
+  await expect(page.locator(".wa-card").first()).toContainText("รับประกัน");
   // เมนูหัวเว็บ + ท้ายเว็บ
   await expect(page.locator("nav.nav a[href='/how-to-order']")).toBeVisible();
   await expect(page.locator("nav.nav a[href='/contact']")).toBeVisible();
