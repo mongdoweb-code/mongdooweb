@@ -43,7 +43,11 @@ test("หน้าร้าน: 6 แบบเรียง · ลิงก์เ
 
   // เมนูเรียงตาม: 6 แบบ · แนะนำ = ปุ่มสลับทิศใช้ไม่ได้
   await page.click(".stb-sel");
-  await expect(page.locator(".stb-menu a")).toHaveText([/แนะนำ/, /ชื่อสินค้า/, /ราคา/, /มาใหม่/, /ขายดี/, /คะแนนรีวิว/]);
+  // "คะแนนรีวิว" มีเฉพาะเมื่อร้านเปิดรีวิวหน้าร้าน
+  await expect(page.locator(".stb-menu a").first()).toBeVisible();
+  const opts = (await page.locator(".stb-menu a").allInnerTexts()).map((t) => t.trim());
+  ["แนะนำ", "ชื่อสินค้า", "ราคา", "มาใหม่", "ขายดี"].forEach((t, i) => expect(opts[i]).toContain(t));
+  expect(opts.length === 5 || (opts.length === 6 && opts[5].includes("คะแนนรีวิว"))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.locator(".stb-menu")).toHaveCount(0);
   await page.goto("/products");

@@ -1,6 +1,7 @@
 // เติมข้อมูลร้านจริง (จากหน้าตั้งค่าร้าน) ลงในท้ายเว็บที่ย้ายมาจากต้นแบบ — escape ทุกค่า
 import { formatPhone } from "@/lib/format";
 import { SHELL_BOTTOM } from "./shell";
+import { FOOTER_DEFAULT, linkText, type Footer } from "@/lib/footer";
 
 type ShopInfo = {
   phone: string; email: string | null; lineId: string | null; lineUrl: string | null; address: string; taxId: string | null;
@@ -47,85 +48,104 @@ const LI: Record<string, string> = {
   bank: '<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/>',
   qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z"/>',
+  bolt: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
 };
 const ic = (k: string, cls = "f-ic") => `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${LI[k]}</svg></span>`;
 const head = (k: string, text: string, extra = "") => `<h2 class="f-h${extra}">${ic(k, "f-hi")}<span>${text}</span></h2>`;
 
-export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: string | null } = {}) {
+export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: string | null; footer?: Footer } = {}) {
+  const f = opts.footer ?? FOOTER_DEFAULT;
   const tel = s.phone.replace(/[^\d+]/g, "");
   const row = (k: string, label: string, value: string) => `<li>${ic(k, "c-ic")}<span class="c-tx"><small>${label}</small>${value}</span></li>`;
+  const R = f.contact.rows;
   const rows = [
-    s.lineId && row("chat", "LINE", `<a href="#" data-line target="_blank" rel="noopener">${esc(s.lineId)}</a>`),
-    tel && row("phone", "โทร", `<a href="tel:${esc(tel)}">${esc(formatPhone(s.phone))}</a>`),
-    s.email && row("mail", "อีเมล", `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`),
-    s.businessHours && row("clock", "เวลาทำการ", `<span>${esc(s.businessHours)}</span>`),
-    s.address && row("pin", "ที่อยู่", `<span>${esc(s.address)}</span>`),
-    s.taxId && row("receipt", "เลขผู้เสียภาษี", `<span>${esc(s.taxId)}</span>`),
+    R.line && s.lineId && row("chat", "LINE", `<a href="#" data-line target="_blank" rel="noopener">${esc(s.lineId)}</a>`),
+    R.phone && tel && row("phone", "โทร", `<a href="tel:${esc(tel)}">${esc(formatPhone(s.phone))}</a>`),
+    R.email && s.email && row("mail", "อีเมล", `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`),
+    R.hours && s.businessHours && row("clock", "เวลาทำการ", `<span>${esc(s.businessHours)}</span>`),
+    R.address && s.address && row("pin", "ที่อยู่", `<span>${esc(s.address)}</span>`),
+    R.taxId && s.taxId && row("receipt", "เลขผู้เสียภาษี", `<span>${esc(s.taxId)}</span>`),
   ].filter(Boolean);
-  const help = (
-    [
-      ["/how-to-order", "list", "วิธีสั่งซื้อและชำระเงิน"],
-      ["/track", "truck", "แจ้งชำระเงิน / ติดตามพัสดุ"],
-      ["/quote", "file", "ขอใบเสนอราคา"],
-      opts.hasFaq ? ["/faq", "help", "คำถามที่พบบ่อย"] : null,
-      ["/warranty", "shield", "การรับประกันและเคลม"],
-      ["/about", "info", "เกี่ยวกับเรา"],
-      ["/contact", "chat", "ติดต่อเรา"],
-      ["/privacy", "lock", "นโยบายความเป็นส่วนตัว"],
-      ["/privacy/request", "user", "คำขอข้อมูลส่วนบุคคล (PDPA)"],
-      ["/site-map", "list", "แผนผังเว็บไซต์"],
-    ].filter(Boolean) as string[][]
-  )
-    .map(([href, k, t]) => `<li><a href="${href}">${ic(k)}<span>${t}</span></a></li>`)
+  // ช่วยเหลือ: ลำดับ/ชื่อ/ซ่อนตามที่ตั้ง · คำถามที่พบบ่อยแสดงเมื่อมีคำถามเท่านั้น
+  const help = f.help.items
+    .filter((h) => h.show && (h.key !== "faq" || opts.hasFaq))
+    .map((h) => `<li><a href="${esc(h.href)}"${h.newTab ? ' target="_blank" rel="noopener"' : ""}>${ic(LI[h.icon] ? h.icon : "link")}<span>${esc(h.label)}</span></a></li>`)
     .join("");
-  const social = [
-    // LINE แสดงเป็น QR ด้านบนแทนไอคอน (ถ้าสร้าง QR ได้)
-    ["line", opts.lineQrSvg ? null : s.lineUrl, "LINE Official Account มองดูเว็บ"],
-    ["facebook", safeUrl(s.facebookUrl), "Facebook มองดูเว็บ"],
-    ["youtube", safeUrl(s.youtubeUrl), "YouTube มองดูเว็บ"],
-    ["tiktok", safeUrl(s.tiktokUrl), "TikTok มองดูเว็บ"],
-  ]
-    .filter(([, url]) => url)
-    .map(([k, url, label]) => `<a href="${k === "line" ? "#" : esc(url)}"${k === "line" ? " data-line" : ""} target="_blank" rel="noopener" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[k as keyof typeof ICON]}</svg></a>`)
-    .join("");
+  const social = f.social
+    ? [
+        // LINE แสดงเป็น QR ด้านบนแทนไอคอน (ถ้าสร้าง QR ได้)
+        ["line", opts.lineQrSvg && f.qr.show ? null : s.lineUrl, "LINE Official Account มองดูเว็บ"],
+        ["facebook", safeUrl(s.facebookUrl), "Facebook มองดูเว็บ"],
+        ["youtube", safeUrl(s.youtubeUrl), "YouTube มองดูเว็บ"],
+        ["tiktok", safeUrl(s.tiktokUrl), "TikTok มองดูเว็บ"],
+      ]
+        .filter(([, url]) => url)
+        .map(([k, url, label]) => `<a href="${k === "line" ? "#" : esc(url)}"${k === "line" ? " data-line" : ""} target="_blank" rel="noopener" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[k as keyof typeof ICON]}</svg></a>`)
+        .join("")
+    : "";
   const site = safeUrl(s.website)?.replace(/^https?:\/\//, "").replace(/\/$/, "") ?? "มองดูเว็บ.com";
   // QR เพิ่มเพื่อน LINE — svg สร้างจากไลบรารี qrcode ฝั่งเซิร์ฟเวอร์ (ไม่มีข้อความจากผู้ใช้ปนอยู่)
-  const lineQr = opts.lineQrSvg
+  const lineQr = opts.lineQrSvg && f.qr.show
     ? `<a class="f-qr" href="#" data-line target="_blank" rel="noopener">
           <span class="f-qr-img" aria-hidden="true">${opts.lineQrSvg}</span>
-          <span class="f-qr-txt"><span class="f-qr-badge" aria-hidden="true">LINE</span><b>สแกนเพิ่มเพื่อน</b>${s.lineId ? `<span class="f-qr-id">${esc(s.lineId)}</span>` : ""}<small>สอบถามสินค้า ขอใบเสนอราคา ตอบไว</small></span>
+          <span class="f-qr-txt"><span class="f-qr-badge" aria-hidden="true">LINE</span><b>${esc(f.qr.title)}</b>${s.lineId ? `<span class="f-qr-id">${esc(s.lineId)}</span>` : ""}${f.qr.sub ? `<small>${esc(f.qr.sub)}</small>` : ""}</span>
         </a>`
     : "";
+  // หมวดยอดนิยม: ข้อมูลหมวดอยู่ฝั่งเบราว์เซอร์ (shell.js renderCats) — ส่งจำนวน/หมวดที่เลือกผ่าน data-*
+  const catAttrs = f.cats.mode === "pick" && f.cats.pick.length ? ` data-pick="${esc(f.cats.pick.join(","))}"` : ` data-n="${f.cats.count}"`;
+  const pays = f.pay.items.filter((p) => p.show);
+  const payBlock = f.pay.show && pays.length
+    ? `${head("wallet", esc(f.pay.title), " f-h2")}
+        <div class="f-pay">${pays.map((p) => `<span>${ic(LI[p.icon] ? p.icon : "card")}${esc(p.label)}</span>`).join("")}</div>`
+    : "";
+  const lineUrl = s.lineId || s.lineUrl;
   const grid = `<div class="footer-grid">
       <div class="f-col f-brand">
         <div class="logo"><div class="logo-mark"><span></span></div><div>มองดูเว็บ<small>MONGDOWEB LED</small></div></div>
-        <p class="about">ร้านจำหน่ายไฟ LED สำหรับงานใต้น้ำ สระว่ายน้ำ น้ำพุ สวน และอาคาร คัดสรรสินค้ากันน้ำ ทนทาน พร้อมรับประกัน</p>
+        ${f.about ? `<p class="about">${esc(f.about)}</p>` : ""}
         ${lineQr}
         ${social ? `<div class="social">${social}</div>` : ""}
       </div>
       <div class="f-col">
-        ${head("grid", "หมวดยอดนิยม")}
-        <ul id="footerCats" class="f-links"></ul>
-        <a class="f-more" href="/products"><span>ดูสินค้าทั้งหมด</span>${ic("arrow")}</a>
-        ${head("wallet", "ช่องทางชำระเงิน", " f-h2")}
-        <div class="f-pay">
-          <span>${ic("bank")}โอนผ่านธนาคาร</span>
-          <span>${ic("qr")}QR PromptPay</span>
-        </div>
+        ${head("grid", esc(f.cats.title))}
+        <ul id="footerCats" class="f-links"${catAttrs}></ul>
+        ${f.cats.more ? `<a class="f-more" href="/products"><span>${esc(f.cats.moreLabel)}</span>${ic("arrow")}</a>` : ""}
+        ${payBlock}
       </div>
       <div class="f-col">
-        ${head("help", "ช่วยเหลือ")}
+        ${head("help", esc(f.help.title))}
         <ul class="f-links">${help}</ul>
       </div>
       <div class="f-col">
-        ${head("headset", "ติดต่อเรา")}
+        ${head("headset", esc(f.contact.title))}
         <ul class="contact">${rows.join("")}</ul>
-        <div class="line-cta">
+        ${f.lineBox.show && lineUrl ? `<div class="line-cta">
           <div class="lc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">${ICON.line}</svg></div>
-          <div><b>เพิ่มเพื่อนทาง LINE</b><small>รับโปรและปรึกษาฟรี</small></div>
-          <a href="#" class="btn btn-line" data-line target="_blank" rel="noopener">เพิ่มเพื่อน</a>
-        </div>
+          <div><b>${esc(f.lineBox.title)}</b>${f.lineBox.sub ? `<small>${esc(f.lineBox.sub)}</small>` : ""}</div>
+          <a href="#" class="btn btn-line" data-line target="_blank" rel="noopener">${esc(f.lineBox.button)}</a>
+        </div>` : ""}
       </div>
     </div>`;
-  return SHELL_BOTTOM.replace("{{FOOTER_GRID}}", grid).replace("{{SITE}}", esc(site));
+  const P = f.privacy;
+  const privacy = P.show || P.cookieButton
+    ? `<div class="privacy${P.show ? "" : " privacy-min"}" id="privacy">
+      ${P.show ? `<span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <div>
+        <h2 class="f-h">${esc(P.title)}</h2>
+        <p>${linkText(P.text)}</p>
+      </div>` : ""}
+      <button type="button" id="openConsent"${P.cookieButton ? "" : " hidden"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4-4 4 4 0 0 1-5-5z"/><circle cx="8.5" cy="11.5" r="1"/><circle cx="12" cy="16" r="1"/><circle cx="16" cy="13" r="1"/></svg>ตั้งค่าคุกกี้</button>
+    </div>`
+    : `<button type="button" id="openConsent" hidden>ตั้งค่าคุกกี้</button>`;
+  const B = f.bottom;
+  const copy = esc(B.copyright).replace(/\{year\}/g, '<span data-yr></span>');
+  const bottom = `<div class="footer-bottom">
+      <span>${copy}</span>
+      <nav class="fb-links" aria-label="ลิงก์ท้ายเว็บ">${B.links.map((l) => `<a href="${esc(l.href)}"${/^https:/i.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}${B.showSite ? `<span>${esc(site)}</span>` : ""}</nav>
+    </div>`;
+  return SHELL_BOTTOM.replace("{{FOOTER_GRID}}", grid).replace("{{PRIVACY}}", privacy).replace("{{BOTTOM}}", bottom);
 }

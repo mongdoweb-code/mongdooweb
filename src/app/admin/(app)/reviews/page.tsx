@@ -8,7 +8,7 @@ import { mediaUrl } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
 import { REVIEW_STATUS } from "@/lib/reviews";
 import { ConfirmSubmit } from "../../_components/AdminClient";
-import { deleteReview, replyReview, setReviewStatus } from "./actions";
+import { deleteReview, replyReview, setReviewStatus, setReviewsOn } from "./actions";
 import "../_lot10/lot10.css";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -17,6 +17,8 @@ const TABS = ["PENDING", "APPROVED", "HIDDEN", "ALL"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_LABEL: Record<Tab, string> = { PENDING: "รออนุมัติ", APPROVED: "แสดงอยู่", HIDDEN: "ซ่อน", ALL: "ทั้งหมด" };
 const DONE: Record<string, string> = {
+  "reviews-on": "เปิดแสดงรีวิวหน้าร้านแล้ว",
+  "reviews-off": "ปิดรีวิวหน้าร้านแล้ว — หน้าสินค้าไม่แสดงส่วนรีวิวแล้ว",
   approved: "อนุมัติแล้ว — แสดงในหน้าสินค้าแล้ว",
   hidden: "ซ่อนรีวิวแล้ว",
   status: "เปลี่ยนสถานะแล้ว",
@@ -36,6 +38,7 @@ const stars = (n: number) => (
 export default async function ReviewsPage({ searchParams }: PageProps<"/admin/reviews">) {
   const admin = await requireAdmin();
   const sp = await searchParams;
+  const reviewsOn = !!(await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { reviewsOn: true } }))?.reviewsOn;
   const PER = readPer(sp.per, 30);
   const tab: Tab = (TABS as readonly string[]).includes(one(sp.tab)) ? (one(sp.tab) as Tab) : "PENDING";
   const q = one(sp.q).trim().slice(0, 80);
@@ -70,6 +73,16 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/admin/re
           <p>รีวิวจากผู้ซื้อจริง (ยืนยันด้วยเลขที่คำสั่งซื้อ + เบอร์) — แสดงในหน้าสินค้าเมื่ออนุมัติแล้วเท่านั้น คะแนนเฉลี่ยคำนวณใหม่อัตโนมัติ</p>
         </div>
       </div>
+      <form action={setReviewsOn} className={`box rv-onoff${reviewsOn ? " on" : ""}`} data-reviews-onoff>
+        <div>
+          <b>แสดงรีวิวหน้าร้าน: {reviewsOn ? "เปิดอยู่" : "ปิดอยู่"}</b>
+          <small>{reviewsOn
+            ? "หน้าสินค้าแสดงส่วน “รีวิวจากผู้ซื้อจริง” พร้อมฟอร์มเขียนรีวิว · คะแนนในส่วนความน่าเชื่อถือหน้าแรก · เรียงตามคะแนนรีวิว"
+            : "หน้าร้านไม่แสดงส่วนรีวิว คะแนน และการเรียงตามคะแนน และไม่รับรีวิวใหม่ — รีวิวเดิมยังเก็บไว้ครบ เปิดกลับมาได้ทุกเมื่อ"}</small>
+        </div>
+        <input type="hidden" name="on" value={reviewsOn ? "0" : "1"} />
+        <button className={`btn ${reviewsOn ? "btn-outline" : "btn-primary"}`} type="submit">{reviewsOn ? "ปิดรีวิวหน้าร้าน" : "เปิดรีวิวหน้าร้าน"}</button>
+      </form>
       {done && (
         <div className={one(sp.done) === "missing" ? "l10-err" : "ok-box l10-ok"} role="status">
           {done}

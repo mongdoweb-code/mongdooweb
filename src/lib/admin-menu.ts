@@ -48,6 +48,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: "home-popular", href: "/admin/home/popular", label: "หมวดยอดนิยม (หน้าแรก)", icon: "cats", group: G2 },
   { key: "home-why", href: "/admin/home/why", label: "ทำไมต้องมองดูเว็บ (หน้าแรก)", icon: "home", group: G2 },
   { key: "home-nav", href: "/admin/home/nav", label: "เมนูหน้าร้าน (Navbar)", icon: "home", group: G2 },
+  { key: "home-footer", href: "/admin/home/footer", label: "ท้ายเว็บ (Footer)", icon: "home", group: G2 },
 
   { key: "quotes", href: "/admin/docs/QUOTATION", label: "ใบเสนอราคา", icon: "qt", group: G3 },
   { key: "invoices", href: "/admin/docs/INVOICE", label: "ใบแจ้งหนี้", icon: "iv", group: G3, badge: "unpaid" },

@@ -61,3 +61,13 @@ export async function deleteReview(f: FormData) {
   }
   back(f, "deleted");
 }
+
+/** เปิด/ปิดรีวิวหน้าร้านทั้งหมด (เจ้าของร้าน) — รีวิวในระบบไม่ถูกลบ */
+export async function setReviewsOn(f: FormData) {
+  const admin = await requireOwner();
+  const on = str(f, "on", 1) === "1";
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { reviewsOn: on } });
+  await logAdmin(admin.id, "SETTINGS", on ? "เปิดแสดงรีวิวหน้าร้าน" : "ปิดแสดงรีวิวหน้าร้าน (ไม่แสดงและไม่รับรีวิวใหม่)");
+  refreshStorefront();
+  redirect(`/admin/reviews?done=${on ? "reviews-on" : "reviews-off"}`);
+}

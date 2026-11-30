@@ -2,6 +2,7 @@
 // ทุกตัวกรองอยู่ใน URL (ลิงก์ธรรมดา) → แชร์ลิงก์ได้ และกดย้อนกลับของเบราว์เซอร์ได้ทีละขั้น
 // สินค้าหลายตัวเลือก (U1) แสดงการ์ดเดียวต่อกลุ่ม (ตัวหลัก หรือตัวแรกที่ตรงตัวกรอง) พร้อม "มี n ตัวเลือก"
 import { getCatalogExtras, getSpecDefs, type ProductExtra } from "@/lib/product-data";
+import { getStorefrontExtras } from "@/lib/shop-public";
 import {
   defsFor,
   formatAttr,
@@ -117,7 +118,7 @@ export async function ProductListing({
 }) {
   const sp = await searchParams;
   const current = readListingParams(sp);
-  const [{ catalog }, meta, extras, allDefs] = await Promise.all([getShopData(), getListingMeta(), getCatalogExtras(), getSpecDefs()]);
+  const [{ catalog }, meta, extras, allDefs, shopExtras] = await Promise.all([getShopData(), getListingMeta(), getCatalogExtras(), getSpecDefs(), getStorefrontExtras()]);
   const base: CatalogItem[] = category ? catalog.filter((p) => p.catId === category) : catalog;
   // ตัวกรองสเปก: หน้าหมวด = สเปกของหมวด + สเปกกลาง · สินค้าทั้งหมด = สเปกกลางเท่านั้น
   const defs = defsFor(allDefs, category ? extras.categoryIds[category] ?? "-" : null).filter((d) => d.filterable);
@@ -229,7 +230,7 @@ export async function ProductListing({
         <SortToolbar
           sort={{
             label: "เรียงตาม",
-            options: Object.entries(SORTS).map(([v, label]) => ({ value: v, label, on: v === sortKey, href: url({ sort: v, dir: "", page: 1 }) })),
+            options: Object.entries(SORTS).filter(([v]) => v !== "rating" || shopExtras.reviewsOn).map(([v, label]) => ({ value: v, label, on: v === sortKey, href: url({ sort: v, dir: "", page: 1 }) })),
           }}
           dir={{
             desc: effDir === "desc",

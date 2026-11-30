@@ -282,7 +282,14 @@ function renderCats(){
       </div></div>
     </div>`).join('');
 
-  $('#footerCats').innerHTML = CATS.slice(0, 6).map(c => `<li><a href="${esc(catHref(c))}"><span class="f-ic">${catIcon(c)}</span><span>${esc(c.th)}</span></a></li>`).join('');
+  // ท้ายเว็บ: หมวดที่เลือกในหลังบ้าน (data-pick ตามลำดับ · รวมหมวดที่ไม่แสดงหน้าแรก) หรือ n หมวดแรก (data-n)
+  const fc = $('#footerCats');
+  if (fc) {
+    const pick = String(fc.dataset.pick || '').split(',').filter(Boolean);
+    const all = pick.length ? DEFAULT_CATEGORIES.map(normCat).filter(Boolean) : [];
+    const list = pick.length ? pick.map(id => all.find(c => c.id === id)).filter(Boolean) : CATS.slice(0, Math.min(12, Math.max(1, Number(fc.dataset.n) || 6)));
+    fc.innerHTML = list.map(c => `<li><a href="${esc(catHref(c))}"><span class="f-ic">${catIcon(c)}</span><span>${esc(c.th)}</span></a></li>`).join('');
+  }
 }
 renderCats();
 
@@ -979,7 +986,7 @@ const mdwReveal = (() => {
 })();
 mdwReveal();
 
-document.getElementById('yr').textContent = new Date().getFullYear();
+document.querySelectorAll('[data-yr], #yr').forEach((el) => { el.textContent = new Date().getFullYear(); });
 // เปิดตะกร้าทันทีเมื่อมาจากลิงก์ #cart (เช่น ไอคอนตะกร้าในหน้า checkout)
 if (location.hash === '#cart'){ history.replaceState(null, '', location.pathname + location.search); openCart($('#cartBtn')); }
 

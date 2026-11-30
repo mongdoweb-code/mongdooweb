@@ -49,8 +49,9 @@ async function gotoUntil(page: Page, url: string, check: () => Promise<boolean>)
 
 test.beforeAll(async ({ browser }) => {
   const [cat] = await q<{ id: string }>(`SELECT id FROM "Category" WHERE "isActive" ORDER BY (slug = 'underwater-light') DESC, "sortOrder" LIMIT 1`);
-  saved = (await one(`SELECT "homeSections", trust, "openingHours", "lineId" FROM "ShopSetting" WHERE id = 'shop'`))!;
-  await q(`UPDATE "ShopSetting" SET "lineId" = '@mongdoweb' WHERE id = 'shop'`);
+  saved = (await one(`SELECT "homeSections", trust, "openingHours", "lineId", "reviewsOn" FROM "ShopSetting" WHERE id = 'shop'`))!;
+  // รีวิวหน้าร้านปิดเป็นค่าเริ่มต้น — เปิดระหว่างทดสอบรีวิว แล้วคืนค่าใน afterAll
+  await q(`UPDATE "ShopSetting" SET "lineId" = '@mongdoweb', "reviewsOn" = true WHERE id = 'shop'`);
   await q(
     `INSERT INTO "Product" (id, sku, slug, name, "priceSatang", "trackStock", stock, "inStock", "categoryId", "sortOrder", "updatedAt", keywords)
      VALUES ($1,$2,$3,$4,59000,false,0,true,$5,-5,now(),'e2e'), ($6,$7,$8,$9,30000,true,0,false,$5,-5,now(),'e2e')`,
@@ -87,11 +88,12 @@ test.afterAll(async ({ browser }) => {
   await q(`DELETE FROM "SearchSynonym" WHERE $1 = ANY(words)`, [WORD]);
   await q(`DELETE FROM "SearchLog" WHERE query LIKE $1`, [`%zzq${TAG}%`]);
   if (lineRecipient) await q(`DELETE FROM "LineRecipient" WHERE id = $1`, [lineRecipient]);
-  await q(`UPDATE "ShopSetting" SET "homeSections" = $1, trust = $2, "openingHours" = $3, "lineId" = $4 WHERE id = 'shop'`, [
+  await q(`UPDATE "ShopSetting" SET "homeSections" = $1, trust = $2, "openingHours" = $3, "lineId" = $4, "reviewsOn" = $5 WHERE id = 'shop'`, [
     JSON.stringify(saved.homeSections ?? []),
     JSON.stringify(saved.trust ?? {}),
     JSON.stringify(saved.openingHours ?? []),
     saved.lineId ?? null,
+    saved.reviewsOn === true,
   ]);
   await refreshStorefront(browser);
   await db.end();
