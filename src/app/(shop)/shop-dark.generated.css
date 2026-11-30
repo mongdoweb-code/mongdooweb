@@ -1351,6 +1351,46 @@ html[data-theme="dark"] .dr-count {
     background: var(--c-orange-ink);
     color: #fff
 }
+html[data-theme="dark"] .smap-box {
+    border: 1px solid var(--c-line);
+    background: var(--c-white)
+}
+html[data-theme="dark"] .smap-box h2 a,
+html[data-theme="dark"] .smap-box h3 a {
+    color: inherit
+}
+html[data-theme="dark"] .smap-box h2 a:hover,
+html[data-theme="dark"] .smap-box h3 a:hover {
+    color: #E68560
+}
+html[data-theme="dark"] .smap-box small,
+html[data-theme="dark"] .smap-jump small {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .smap-list li::before {
+    background: var(--c-orange)
+}
+html[data-theme="dark"] .smap-list a {
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .smap-list a:hover {
+    color: #E68560
+}
+html[data-theme="dark"] .smap-jump a {
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    background: var(--c-white)
+}
+html[data-theme="dark"] .smap-jump a:hover {
+    border-color: var(--c-orange);
+    color: #E68560
+}
+html[data-theme="dark"] .smap-foot {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .smap-foot a {
+    color: inherit
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;
