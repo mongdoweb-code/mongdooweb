@@ -4205,6 +4205,54 @@ html[data-adm-theme="dark"] .gr-unsaved {
     color: #F1BB55;
     background: #1E1A0E
 }
+/*  src/app/admin/(app)/home/footer/footer.css  */
+html[data-adm-theme="dark"] .ft-n {
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .ft-row input:not([type]),
+html[data-adm-theme="dark"] .ft-row input[type=text] {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .ft-list li {
+    border: 1px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .ft-list li.off {
+    background: #1A1C22
+}
+html[data-adm-theme="dark"] .ft-list li.off input {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .ft-list input {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .ft-list input.bad {
+    border-color: var(--c-err)
+}
+html[data-adm-theme="dark"] .ft-list select {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .ft-ic {
+    border: 1px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .ft-x:hover {
+    color: #E9675D;
+    border-color: #4F2724
+}
+html[data-adm-theme="dark"] .ft-pick select {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .ft-foot {
+    background: var(--c-bg,#17191D)
+}
+html[data-adm-theme="dark"] .ft-unsaved {
+    color: #F1BB55;
+    background: #1E1A0E
+}
 /*  src/app/admin/(app)/products/gallery-editor.css  */
 html[data-adm-theme="dark"] .gle-hint {
     color: var(--c-muted)
@@ -4523,6 +4571,15 @@ html[data-adm-theme="dark"] .pce-bg .pce-other {
 html[data-adm-theme="dark"] .pce-other-sw {
     border: 1px solid rgba(0,0,0,.12);
     background: conic-gradient(#f44336,#ff9800,#ffeb3b,#0D120D,#00bcd4,#3f51b5,#9c27b0,#f44336)
+}
+html[data-adm-theme="dark"] .rv-onoff {
+    border-left: 4px solid #33312F
+}
+html[data-adm-theme="dark"] .rv-onoff.on {
+    border-left-color: #15803D
+}
+html[data-adm-theme="dark"] .rv-onoff small {
+    color: #B0ACA4
 }
 /*  src/app/admin/(app)/coupons/coupons.css  */
 html[data-adm-theme="dark"] .cp-cats {

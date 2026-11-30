@@ -487,3 +487,6 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .smap-cat{break-inside:avoid;margin-bottom:16px;scroll-margin-top:96px}
 .smap-foot{margin:0;font-size:13px;color:var(--c-muted)}
 .smap-foot a{color:inherit}
+
+/* ท้ายเว็บ: ซ่อนนโยบายฉบับย่อแต่ยังมีปุ่มตั้งค่าคุกกี้ */
+.privacy.privacy-min{grid-template-columns:1fr;justify-items:end;background:none;border:0;padding:0;margin-top:32px}

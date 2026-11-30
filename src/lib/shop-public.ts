@@ -2,6 +2,7 @@
 // แคชไว้ ล้างด้วย tag storefront เมื่อหลังบ้านบันทึกตั้งค่า — ค่าว่าง/ผิดรูปแบบ = ปิดส่วนนั้นอย่างนุ่มนวล
 import "server-only";
 import { gradientCss, parseGradient } from "@/lib/gradient";
+import { parseFooter } from "@/lib/footer";
 import { cacheLife, cacheTag } from "next/cache";
 import { STOREFRONT_TAG, getSettings } from "@/lib/settings";
 import { parseNavMenu } from "@/lib/nav-menu";
@@ -50,6 +51,10 @@ export async function getStorefrontExtras() {
     typoUrl: googleFontsUrl([typo]),
     /** สีไล่ระดับหัวข้อ/ปุ่ม (ตั้งค่าร้าน → สีไล่ระดับ) · "" = ปิด */
     gradCss: gradientCss(parseGradient(s.gradient)),
+    /** ท้ายเว็บ (หน้าแรกและความน่าเชื่อถือ → ท้ายเว็บ) */
+    footer: parseFooter(s.footer),
+    /** รีวิวจากผู้ซื้อแสดงหน้าร้าน (หลังบ้าน → รีวิวสินค้า → สวิตช์) — ปิด = ไม่แสดงส่วนรีวิว/คะแนน/เรียงตามคะแนน และไม่รับรีวิวใหม่ */
+    reviewsOn: s.reviewsOn,
     announcement: s.announcementEnabled && text ? { text, href: safeHref(s.announcementHref) } : null,
     ga4Id: validGa4(s.ga4Id),
     metaPixelId: validPixel(s.metaPixelId),

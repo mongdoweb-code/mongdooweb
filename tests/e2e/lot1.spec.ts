@@ -374,7 +374,7 @@ test.describe("U10–U11 ค้นหาและหน้าหมวด", () =
     await page.waitForURL(/dir=desc/);
     const down = (await priceList()).filter((x) => x !== Infinity); // "สอบถามราคา" อยู่ท้ายเสมอ
     expect(down).toEqual([...down].sort((a, b) => b - a));
-    for (const [label, s] of [["ขายดี", "best"], ["มาใหม่", "new"], ["ชื่อสินค้า", "name"], ["คะแนนรีวิว", "rating"], ["แนะนำ", ""]] as const) {
+    for (const [label, s] of [["ขายดี", "best"], ["มาใหม่", "new"], ["ชื่อสินค้า", "name"], ["แนะนำ", ""]] as const) {
       await page.click(".stb-sel");
       await page.click(`.stb-menu a:has-text("${label}")`);
       await page.waitForURL((u) => (s ? u.search.includes(`sort=${s}`) && !u.search.includes("dir=") : !u.search.includes("sort=")));

@@ -1,6 +1,7 @@
 // รีวิวจากผู้ซื้อจริงในหน้าสินค้า (U4): คะแนนเฉลี่ย + การกระจายดาว + รายการรีวิว (เฉพาะที่ร้านอนุมัติแล้ว)
 // + ฟอร์มเขียนรีวิว (ยืนยันด้วยเลขที่คำสั่งซื้อ + เบอร์) + AggregateRating/Review JSON-LD (เฉพาะรีวิวที่อนุมัติแล้ว)
 import { getProductReviews } from "@/lib/reviews";
+import { getStorefrontExtras } from "@/lib/shop-public";
 import { absUrl, jsonForScript } from "@/lib/storefront";
 import { ReviewForm } from "./ReviewForm";
 
@@ -20,6 +21,8 @@ export function Stars({ value, size }: { value: number; size?: "lg" }) {
 }
 
 export async function ProductReviews({ slug, name }: { slug: string; name: string }) {
+  // ร้านปิดรีวิวหน้าร้าน → ไม่แสดงทั้งส่วน (รวมฟอร์มเขียนรีวิวและคะแนนใน JSON-LD)
+  if (!(await getStorefrontExtras()).reviewsOn) return null;
   const r = await getProductReviews(slug);
   if (!r) return null;
   const url = absUrl(`/product/${encodeURIComponent(slug)}`);

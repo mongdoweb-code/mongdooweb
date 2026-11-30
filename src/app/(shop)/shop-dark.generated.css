@@ -1391,6 +1391,10 @@ html[data-theme="dark"] .smap-foot {
 html[data-theme="dark"] .smap-foot a {
     color: inherit
 }
+html[data-theme="dark"] .privacy.privacy-min {
+    background: none;
+    border: 0
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;

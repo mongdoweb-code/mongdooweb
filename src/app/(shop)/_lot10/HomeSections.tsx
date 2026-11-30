@@ -10,6 +10,7 @@ import type { HomeSectionKey } from "@/lib/home";
 import { getHomeConfig, getPopularCards } from "@/lib/home-data";
 import { PopularRail } from "./PopularRail";
 import { getShopRating } from "@/lib/reviews";
+import { getStorefrontExtras } from "@/lib/shop-public";
 import { getPublicShopInfo } from "@/lib/settings";
 import { HOME_MAIN } from "../_markup/home";
 import { Stars } from "../product/_reviews/ProductReviews";
@@ -58,8 +59,8 @@ function Head({ eyebrow, title, id, more }: { eyebrow: string; title: string; id
 }
 
 async function TrustSection() {
-  const [{ trust }, rating] = await Promise.all([getHomeConfig(), getShopRating()]);
-  const showRating = trust.showRating && rating.count > 0;
+  const [{ trust }, rating, extras] = await Promise.all([getHomeConfig(), getShopRating(), getStorefrontExtras()]);
+  const showRating = extras.reviewsOn && trust.showRating && rating.count > 0;
   if (!showRating && !trust.stats.length && !trust.logos.length) return null;
   return (
     <section className="l10-trust" aria-labelledby="l10-trust-h" data-home="trust">

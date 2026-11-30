@@ -11,6 +11,7 @@ import { storage } from "@/lib/storage";
 import { parsePopular, safePopularHref } from "@/lib/popular-cats";
 import { WHY_IMAGE_MODES, WHY_IMG_RE, WHY_MAX_ITEMS, parseWhyUs, safeWhyHref } from "@/lib/why-us";
 import { NAV_CUSTOM_MAX, NAV_VISIBLE_MAX, navMenuToJson, parseNavMenu, safeNavHref } from "@/lib/nav-menu";
+import { footerError, isFooterDefault, parseFooter } from "@/lib/footer";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").normalize("NFC").trim().slice(0, max);
 const done = (flag: string, msg = ""): never => redirect(`/admin/home?done=${flag}${msg ? `&msg=${encodeURIComponent(msg.slice(0, 160))}` : ""}`);
@@ -182,4 +183,37 @@ export async function saveNavMenu(f: FormData): Promise<{ ok?: string; error?: s
   await logAdmin(admin.id, "HOME", `เมนูหน้าร้าน: ${on.join(" · ")}${icons.length ? ` · ซ่อนไอคอน ${icons.join(", ")}` : ""}`.slice(0, 900));
   refreshStorefront();
   return { ok: "บันทึกเมนูหน้าร้านแล้ว — หน้าร้านเปลี่ยนทันที" };
+}
+
+/** ท้ายเว็บ (Footer): ตรวจลิงก์/ข้อความก่อนบันทึก · ค่าเหมือนเดิมทุกอย่าง = เก็บ {} · คืนค่าเดิม = {} */
+export async function saveFooter(f: FormData): Promise<{ ok?: string; error?: string; field?: string }> {
+  const admin = await requireAdmin();
+  if (f.get("intent") === "reset") {
+    await prisma.shopSetting.update({ where: { id: "shop" }, data: { footer: json({}) } });
+    await logAdmin(admin.id, "HOME", "ท้ายเว็บ: คืนค่าเดิม");
+    refreshStorefront();
+    return { ok: "คืนค่าท้ายเว็บเดิมแล้ว" };
+  }
+  const rawText = String(f.get("data") ?? "{}");
+  if (rawText.length > 30000) return { error: "ข้อมูลยาวเกินไป" };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(rawText);
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  const bad = footerError(raw);
+  if (bad) return { error: bad.msg, field: bad.field };
+  const cfg = parseFooter(raw);
+  if (cfg.cats.mode === "pick") {
+    const ok = await prisma.category.findMany({ where: { slug: { in: cfg.cats.pick }, isActive: true }, select: { slug: true } });
+    const set = new Set(ok.map((c) => c.slug));
+    cfg.cats.pick = cfg.cats.pick.filter((s) => set.has(s));
+    if (!cfg.cats.pick.length) return { error: "หมวดที่เลือกถูกปิดหรือลบไปแล้ว — เลือกใหม่", field: "cats" };
+  }
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { footer: json(isFooterDefault(cfg) ? {} : cfg) } });
+  const help = cfg.help.items.filter((h) => h.show).map((h) => h.label);
+  await logAdmin(admin.id, "HOME", `ท้ายเว็บ: หมวด ${cfg.cats.mode === "pick" ? cfg.cats.pick.join(", ") : `อัตโนมัติ ${cfg.cats.count}`} · ช่วยเหลือ ${help.length} ลิงก์ · นโยบายย่อ ${cfg.privacy.show ? "แสดง" : "ซ่อน"}`.slice(0, 900));
+  refreshStorefront();
+  return { ok: "บันทึกท้ายเว็บแล้ว — หน้าร้านเปลี่ยนทันที" };
 }
