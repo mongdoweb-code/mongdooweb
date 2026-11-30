@@ -73,6 +73,7 @@ export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: 
       ["/contact", "chat", "ติดต่อเรา"],
       ["/privacy", "lock", "นโยบายความเป็นส่วนตัว"],
       ["/privacy/request", "user", "คำขอข้อมูลส่วนบุคคล (PDPA)"],
+      ["/site-map", "list", "แผนผังเว็บไซต์"],
     ].filter(Boolean) as string[][]
   )
     .map(([href, k, t]) => `<li><a href="${href}">${ic(k)}<span>${t}</span></a></li>`)

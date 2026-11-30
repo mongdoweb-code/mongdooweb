@@ -465,3 +465,25 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 [data-badge="c"][data-badge-layout="3"] .prod-badges .prod-badge:not(:first-child){border-radius:0 0 0 8px;margin-bottom:3px}
 /* มือถือ: ไม่เกิน 3 ป้ายต่อการ์ด (ไม่บังรูป) */
 @media (max-width:640px){.prod-card .prod-badges .prod-badge:nth-child(n+4){display:none}}
+
+/* แผนผังเว็บไซต์ (/site-map) */
+.smap{display:grid;gap:22px;padding-bottom:56px}
+.smap-pages,.smap-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.smap-box{border:1px solid var(--c-line);border-radius:6px;padding:18px 20px;background:var(--c-white);min-width:0}
+.smap-box h2,.smap-box h3{margin:0 0 10px;font-size:17px;font-weight:700;line-height:1.4}
+.smap-box h2 a,.smap-box h3 a{color:inherit;text-decoration:none}
+.smap-box h2 a:hover,.smap-box h3 a:hover{color:#B5461C;text-decoration:underline}
+.smap-box small,.smap-jump small{font-size:12px;font-weight:600;color:var(--c-muted)}
+.smap-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.smap-list li{position:relative;padding-left:14px;font-size:14.5px;line-height:1.5}
+.smap-list li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--c-orange)}
+.smap-list a{color:var(--c-ink);text-decoration:none}
+.smap-list a:hover{color:#B5461C;text-decoration:underline}
+.smap-h{margin:6px 0 0;font-size:22px;font-weight:700}
+.smap-jump{display:flex;flex-wrap:wrap;gap:8px}
+.smap-jump a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--c-line);border-radius:999px;font-size:14px;color:var(--c-ink);text-decoration:none;background:var(--c-white)}
+.smap-jump a:hover{border-color:var(--c-orange);color:#B5461C}
+.smap-cats{columns:3 300px;column-gap:16px}
+.smap-cat{break-inside:avoid;margin-bottom:16px;scroll-margin-top:96px}
+.smap-foot{margin:0;font-size:13px;color:var(--c-muted)}
+.smap-foot a{color:inherit}
