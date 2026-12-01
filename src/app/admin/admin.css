@@ -2292,3 +2292,9 @@ p:has(> .link.back-btn){margin:0 0 10px}
 .wl-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 .wl-foot .spacer{flex:1}
 .wl-unsaved{font-size:12px;font-weight:600;color:#8a5a00;background:#FFF4D6;border-radius:999px;padding:2px 10px}
+
+/* หน้าคำสั่งซื้อ: สวิตช์แสดง/ซ่อนกราฟยอดขาย + รายละเอียดใต้การ์ดยอดรวม (OrdersViewToggles) */
+.ov-bar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+#page-orders[data-hide-chart] .chart-panel{display:none}
+#page-orders[data-hide-sumstats] .dsum .dsum-stats,#page-orders[data-hide-sumstats] .dsum .dsum-note{display:none}
+@media (max-width:640px){.ov-bar{justify-content:flex-start}}
