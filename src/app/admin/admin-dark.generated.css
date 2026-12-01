@@ -4308,6 +4308,84 @@ html[data-adm-theme="dark"] .ft-unsaved {
     color: #F1BB55;
     background: #1E1A0E
 }
+/*  src/app/admin/(app)/home/mega/mega.css  */
+html[data-adm-theme="dark"] .mg-grid .bad,
+html[data-adm-theme="dark"] .mg-pick.bad .mg-search {
+    border-color: var(--c-err)
+}
+html[data-adm-theme="dark"] .mg-err {
+    color: var(--c-err)
+}
+html[data-adm-theme="dark"] .mg-quick button {
+    border: 1px solid var(--c-line);
+    background: var(--c-paper,#1E2127);
+    color: inherit
+}
+html[data-adm-theme="dark"] .mg-quick button.on {
+    border-color: #F26B38;
+    color: #F18355;
+    background: #281A13
+}
+html[data-adm-theme="dark"] .mg-styles {
+    border: 0
+}
+html[data-adm-theme="dark"] .mg-sw {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .mg-sw.on {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .mg-sw:focus-within {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .mg-sw i {
+    border: 1px solid rgba(0,0,0,.15)
+}
+html[data-adm-theme="dark"] .mg-modes label {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .mg-modes label.on {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .mg-modes small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .mg-search {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .mg-hits {
+    border: 1px solid var(--c-line);
+    background: var(--c-paper,#1E2127)
+}
+html[data-adm-theme="dark"] .mg-hits button {
+    background: none;
+    border: 0;
+    color: inherit
+}
+html[data-adm-theme="dark"] .mg-hits button:hover,
+html[data-adm-theme="dark"] .mg-hits button:focus-visible {
+    background: #281A13
+}
+html[data-adm-theme="dark"] .mg-none {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .mg-picked {
+    border: 1.5px solid #F26B38
+}
+html[data-adm-theme="dark"] .mg-ed .thumb {
+    background: #1D1A15
+}
+html[data-adm-theme="dark"] .mg-pn small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .mg-warn {
+    color: #EC7F5B;
+    background: #241C11;
+    border: 1px solid #513C23
+}
+html[data-adm-theme="dark"] .mg-unsaved {
+    color: #F18355
+}
 /*  src/app/admin/(app)/products/gallery-editor.css  */
 html[data-adm-theme="dark"] .gle-hint {
     color: var(--c-muted)

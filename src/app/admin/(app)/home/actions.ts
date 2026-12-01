@@ -12,6 +12,7 @@ import { parsePopular, safePopularHref } from "@/lib/popular-cats";
 import { WHY_IMAGE_MODES, WHY_IMG_RE, WHY_MAX_ITEMS, parseWhyUs, safeWhyHref } from "@/lib/why-us";
 import { NAV_CUSTOM_MAX, NAV_VISIBLE_MAX, navMenuToJson, parseNavMenu, safeNavHref } from "@/lib/nav-menu";
 import { footerError, isFooterDefault, parseFooter } from "@/lib/footer";
+import { isMegaDefault, megaError, parseMegaPromo } from "@/lib/mega-promo";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").normalize("NFC").trim().slice(0, max);
 const done = (flag: string, msg = ""): never => redirect(`/admin/home?done=${flag}${msg ? `&msg=${encodeURIComponent(msg.slice(0, 160))}` : ""}`);
@@ -216,4 +217,39 @@ export async function saveFooter(f: FormData): Promise<{ ok?: string; error?: st
   await logAdmin(admin.id, "HOME", `ท้ายเว็บ: หมวด ${cfg.cats.mode === "pick" ? cfg.cats.pick.join(", ") : `อัตโนมัติ ${cfg.cats.count}`} · ช่วยเหลือ ${help.length} ลิงก์ · นโยบายย่อ ${cfg.privacy.show ? "แสดง" : "ซ่อน"}`.slice(0, 900));
   refreshStorefront();
   return { ok: "บันทึกท้ายเว็บแล้ว — หน้าร้านเปลี่ยนทันที" };
+}
+
+/** กล่องแนะนำในเมนูหมวดสินค้า (Mega menu): ตัวช่วยเลือกไฟ + สินค้าแนะนำ · ค่าเหมือนเดิมทุกอย่าง = เก็บ {} */
+export async function saveMegaPromo(f: FormData): Promise<{ ok?: string; error?: string; field?: string }> {
+  const admin = await requireAdmin();
+  if (f.get("intent") === "reset") {
+    await prisma.shopSetting.update({ where: { id: "shop" }, data: { megaPromo: json({}) } });
+    await logAdmin(admin.id, "HOME", "เมนูหมวดสินค้า: คืนค่ากล่องแนะนำเดิม");
+    refreshStorefront();
+    return { ok: "คืนค่ากล่องแนะนำเดิมแล้ว" };
+  }
+  const rawText = String(f.get("data") ?? "{}");
+  if (rawText.length > 5000) return { error: "ข้อมูลยาวเกินไป" };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(rawText);
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  const bad = megaError(raw);
+  if (bad) return { error: bad.msg, field: bad.field };
+  const cfg = parseMegaPromo(raw);
+  let pickName = "";
+  if (cfg.best.show && cfg.best.mode === "pick") {
+    const p = await prisma.product.findFirst({ where: { slug: cfg.best.pick, isActive: true, isService: false, category: { isActive: true } }, select: { name: true } });
+    if (!p) return { error: "สินค้าที่เลือกถูกปิดขายหรือลบไปแล้ว — เลือกใหม่", field: "best-pick" };
+    pickName = p.name;
+  }
+  if (!cfg.best.show || cfg.best.mode === "auto") cfg.best.pick = "";
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { megaPromo: json(isMegaDefault(cfg) ? {} : cfg) } });
+  const fin = cfg.finder.show ? `ตัวช่วยเลือกไฟ “${cfg.finder.title}” → ${cfg.finder.href}` : "ซ่อนตัวช่วยเลือกไฟ";
+  const best = !cfg.best.show ? "ซ่อนสินค้าแนะนำ" : cfg.best.mode === "pick" ? `สินค้าแนะนำ: ${pickName}` : "สินค้าแนะนำ: อัตโนมัติ";
+  await logAdmin(admin.id, "HOME", `เมนูหมวดสินค้า: ${fin} · ${best}`.slice(0, 900));
+  refreshStorefront();
+  return { ok: "บันทึกกล่องแนะนำแล้ว — หน้าร้านเปลี่ยนทันที" };
 }

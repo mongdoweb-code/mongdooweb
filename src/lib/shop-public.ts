@@ -3,6 +3,7 @@
 import "server-only";
 import { gradientCss, parseGradient } from "@/lib/gradient";
 import { parseFooter } from "@/lib/footer";
+import { parseMegaPromo } from "@/lib/mega-promo";
 import { parseWarrantyLayout } from "@/lib/warranty-layout";
 import { cacheLife, cacheTag } from "next/cache";
 import { STOREFRONT_TAG, getSettings } from "@/lib/settings";
@@ -63,6 +64,8 @@ export async function getStorefrontExtras() {
     metaPixelId: validPixel(s.metaPixelId),
     faq: parseFaq(s.faq),
     nav: parseNavMenu(s.navMenu),
+    /** กล่องตัวช่วยเลือกไฟ + สินค้าแนะนำ ในเมนูหมวดสินค้า (หน้าแรกและความน่าเชื่อถือ → เมนูหมวดสินค้า) */
+    mega: parseMegaPromo(s.megaPromo),
     /** รูปแบบป้ายบนการ์ดสินค้า a | b | c */
     /** การจัดวางเมื่อมีหลายป้าย 1|2|3 และความทึบของพื้นป้าย (0.7–1) */
     badgeLayout: isBadgeLayout(s.cardBadgeLayout) ? s.cardBadgeLayout : "1",

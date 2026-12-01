@@ -246,9 +246,27 @@ function renderCats(){
   }).join('') || '<p class="sec-sub">ยังไม่มีหมวดสินค้าที่เปิดแสดง</p>';
 
   // Mega panel
-  const best = PRODUCTS.find(p => p.badge === 'ขายดี' && canBuy(p)) || PRODUCTS.find(canBuy);
+  /* กล่องแนะนำด้านขวา — ตั้งค่าที่หลังบ้าน (หน้าแรกและความน่าเชื่อถือ → เมนูหมวดสินค้า) · ไม่มีค่า = แบบเดิม
+     สินค้าแนะนำ: เลือกเอง (ถ้ายังสั่งซื้อได้) ไม่งั้นสินค้าขายดีที่ติดป้าย "ขายดี" ตัวแรก (ตรงกับ src/lib/mega-promo.ts) */
+  const MEGA = SHOP_CFG.mega && typeof SHOP_CFG.mega === 'object' ? SHOP_CFG.mega : {};
+  const MF = Object.assign({ show: true, eyebrow: 'ตัวช่วยเลือกไฟ', title: 'ไม่แน่ใจว่าควรใช้รุ่นไหน?', text: 'ตอบ 3 ข้อ เราแนะนำรุ่นที่เหมาะพร้อมอุปกรณ์ที่ต้องใช้', cta: 'เริ่มเลือกไฟ', href: '/#finder', style: 'dark' }, MEGA.finder || {});
+  const MB = Object.assign({ show: true, mode: 'auto', pick: '', label: 'ขายดีอันดับ 1', button: 'ใส่ตะกร้า' }, MEGA.best || {});
+  const picked = MB.mode === 'pick' ? byId(MB.pick) : null;
+  const best = !MB.show ? null : (canBuy(picked) ? picked : (PRODUCTS.find(p => p.badge === 'ขายดี' && canBuy(p)) || PRODUCTS.find(canBuy)));
+  const mfHref = /^(\/(?!\/)|#[\w-]+$|https:\/\/|tel:|mailto:)/.test(MF.href || '') ? MF.href : '/#finder';
+  const mfStyle = ['dark', 'orange', 'cream'].includes(MF.style) ? MF.style : 'dark';
+  const promo = (MF.show ? `<div class="mp-finder mp-f-${mfStyle}" data-mega-finder>
+          ${MF.eyebrow ? `<small>${esc(MF.eyebrow)}</small>` : ''}
+          <b>${esc(MF.title)}</b>
+          ${MF.text ? `<p>${esc(MF.text)}</p>` : ''}
+          <a href="${esc(mfHref)}" data-mega-close>${esc(MF.cta)} <span aria-hidden="true">→</span></a>
+        </div>` : '') + (best ? `<div class="mp-best" data-mega-best="${esc(best.id)}">
+          <a class="thumb" href="/product/${encodeURIComponent(best.id)}" tabindex="-1" aria-hidden="true" data-mega-close>${thumb(best)}</a>
+          <div>${MB.label ? `<small>${esc(MB.label)}</small>` : ''}<b><a href="/product/${encodeURIComponent(best.id)}" data-mega-close>${esc(best.name)}</a></b>
+            <div class="row"><span class="pr">${baht(best.price)}</span><button type="button" data-add="${esc(best.id)}" data-mega-close>${esc(MB.button)}</button></div></div>
+        </div>` : '');
   $('#megaPanel').innerHTML = `
-    <div class="container mega-in">
+    <div class="container mega-in${promo ? '' : ' no-promo'}">
       <div class="mega-cols" style="--cols:${Math.max(1, groups.length)}">
         ${groups.map(g => `<div class="mega-col">
           <p class="mega-gh">${esc(g.label)}</p>
@@ -256,19 +274,9 @@ function renderCats(){
             <span class="mi">${catIcon(c)}</span><span><b>${esc(c.th)}</b><small>${esc(c.en)}</small></span></a></li>`).join('')}</ul>
         </div>`).join('')}
       </div>
-      <aside class="mega-promo" aria-label="แนะนำ">
-        <div class="mp-finder">
-          <small>ตัวช่วยเลือกไฟ</small>
-          <b>ไม่แน่ใจว่าควรใช้รุ่นไหน?</b>
-          <p>ตอบ 3 ข้อ เราแนะนำรุ่นที่เหมาะพร้อมอุปกรณ์ที่ต้องใช้</p>
-          <a href="/#finder" data-mega-close>เริ่มเลือกไฟ <span aria-hidden="true">→</span></a>
-        </div>
-        ${best ? `<div class="mp-best">
-          <div class="thumb">${thumb(best)}</div>
-          <div><small>ขายดีอันดับ 1</small><b>${esc(best.name)}</b>
-            <div class="row"><span class="pr">${baht(best.price)}</span><button type="button" data-add="${esc(best.id)}" data-mega-close>ใส่ตะกร้า</button></div></div>
-        </div>` : ''}
-      </aside>
+      ${promo ? `<aside class="mega-promo" aria-label="แนะนำ">
+        ${promo}
+      </aside>` : ''}
     </div>
     <div class="mega-foot"><div class="container"><span>${n} หมวดสินค้า · ส่งไว 2–3 วัน</span><a href="/categories" data-mega-close>ดูหมวดสินค้าทั้งหมด →</a></div></div>`;
 
