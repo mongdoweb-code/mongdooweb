@@ -7,6 +7,7 @@ import { getPublicShopInfo } from "@/lib/settings";
 import { getStorefrontExtras } from "@/lib/shop-public";
 import { SHOP_THEME_BOOT } from "@/lib/shop-theme";
 import { TypographyStyle } from "@/components/TypographyStyle";
+import { SelectEnhancer } from "@/components/select-enhancer/SelectEnhancer";
 import { getShopData, jsonForScript } from "@/lib/storefront";
 import QRCode from "qrcode";
 import { collapseVariants } from "./_components/ProductListing";
@@ -18,6 +19,7 @@ import "./lot2.css";
 import "./lot9.css";
 import "./lot10.css";
 import "./shop-theme.css";
+import "@/components/select-enhancer/select-enhancer.css";
 import "./shop-dark.generated.css";
 
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
@@ -54,6 +56,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
       />
       <Script src={assetUrl("/js/analytics.js")} strategy="afterInteractive" />
       <Script src={assetUrl("/js/shell.js")} strategy="afterInteractive" />
+      <SelectEnhancer variant="shop" />
     </>
   );
 }

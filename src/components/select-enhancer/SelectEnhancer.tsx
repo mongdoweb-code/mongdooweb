@@ -1,5 +1,6 @@
 "use client";
-// ช่องเลือก (<select>) ทุกช่องในหลังบ้าน: เปิดเป็นรายการตามธีมระบบแทนรายการของเบราว์เซอร์/Windows
+// ช่องเลือก (<select>) ทุกช่อง (หลังบ้าน + หน้าร้าน/หน้าชำระเงิน): เปิดเป็นรายการตามธีมแทนรายการของเบราว์เซอร์/Windows
+// variant "admin" = สไตล์ใน admin.css · "shop" = select-enhancer.css (คลาส .sx-shop) ใช้ตัวแปรสีหน้าร้าน + ธีมกลางคืน
 // - ไม่เปลี่ยน HTML ของหน้าเดิม: ดักการกด (เมาส์/ปากกา) และปุ่ม Enter/Space/Alt+↓/F4 ที่ <select> แล้วแสดงรายการของเราเอง
 //   เลือกแล้วตั้งค่าให้ <select> จริง + ส่ง event input/change → ฟอร์ม server action, onChange ของ React และฟอร์มที่ส่งเองทำงานเหมือนเดิม
 // - อ่านตัวเลือกตอนเปิดทุกครั้ง (จึงไม่ต้องเฝ้าดู DOM) · ตัวเลือกเกิน 8 รายการมีช่องค้นหา · หัวกลุ่ม (optgroup) · ตัวที่ปิดใช้ · ✓ ตัวที่เลือก
@@ -34,7 +35,7 @@ function readItems(sel: HTMLSelectElement): Item[] {
   }));
 }
 
-export function SelectEnhancer() {
+export function SelectEnhancer({ variant = "admin" }: { variant?: "admin" | "shop" }) {
   const [open, setOpenState] = useState<Open | null>(null);
   const openRef = useRef<Open | null>(null);
   const lastPointer = useRef<string>("mouse");
@@ -84,10 +85,10 @@ export function SelectEnhancer() {
   }, [open]);
 
   if (!open) return null;
-  return createPortal(<SelectPop key={`${open.sel.id || open.sel.name}-${open.current}-${open.items.length}`} o={open} close={close} />, document.body);
+  return createPortal(<SelectPop key={`${open.sel.id || open.sel.name}-${open.current}-${open.items.length}`} o={open} close={close} variant={variant} />, document.body);
 }
 
-function SelectPop({ o, close }: { o: Open; close: (focus: boolean) => void }) {
+function SelectPop({ o, close, variant }: { o: Open; close: (focus: boolean) => void; variant: "admin" | "shop" }) {
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -187,7 +188,7 @@ function SelectPop({ o, close }: { o: Open; close: (focus: boolean) => void }) {
   const heads = shown.map((it, k) => (it.group && (k === 0 || shown[k - 1].group !== it.group) ? it.group : ""));
   return (
     <div
-      ref={box} className={`sx-pop${pos?.up ? " up" : ""}`} data-select-pop onKeyDown={onKey}
+      ref={box} className={`sx-pop${variant === "shop" ? " sx-shop" : ""}${pos?.up ? " up" : ""}`} data-select-pop onKeyDown={onKey}
       style={pos ? { top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxH } : { visibility: "hidden" }}
     >
       {hasSearch && (
