@@ -2,6 +2,7 @@
 // จับคู่ด้วยเบอร์โทร (เฉพาะตัวเลข) → อีเมล → ไม่พบสร้างลูกค้าใหม่ — กติกาเดียวกับตอนยืนยันชำระ (src/lib/order-customer.ts)
 // รันซ้ำได้ (ทำเฉพาะที่ยังว่าง) · --dry-run = แสดงอย่างเดียว ไม่บันทึก
 //   npx tsx scripts/link-order-customers.ts [--dry-run]
+import { PAID_STATES } from "../src/lib/order-status";
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
@@ -12,7 +13,7 @@ async function main() {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
   try {
     const orders = await prisma.order.findMany({
-      where: { customerId: null, status: { in: ["PAID", "SHIPPED"] } },
+      where: { customerId: null, status: { in: PAID_STATES } },
       orderBy: { createdAt: "asc" },
       select: { id: true, orderNo: true, customerId: true, customerName: true, phone: true, email: true, addressLine: true, subdistrict: true, district: true, province: true, postalCode: true },
     });

@@ -381,6 +381,102 @@ html[data-adm-theme="dark"] .st-REJECTED {
     background: var(--st-rej-bg);
     color: var(--st-rej)
 }
+html[data-adm-theme="dark"] .st-PROCESSING {
+    background: #171323;
+    color: #8773D4
+}
+html[data-adm-theme="dark"] .st-ON_HOLD {
+    background: #221C10;
+    color: #F1BB55
+}
+html[data-adm-theme="dark"] .st-DELIVERED {
+    background: #1E7A4D;
+    color: #fff
+}
+html[data-adm-theme="dark"] .ra-status {
+    color: #8773D4;
+    border: 0;
+    background: none
+}
+html[data-adm-theme="dark"] .ra-status:hover,
+html[data-adm-theme="dark"] .ra-status[aria-expanded="true"] {
+    background: #171323
+}
+html[data-adm-theme="dark"] .ra-status:disabled {
+    color: #A79D8B;
+    background: none
+}
+html[data-adm-theme="dark"] button.st-pick {
+    border: 0
+}
+html[data-adm-theme="dark"] .stm {
+    background: #1E2127;
+    border: 1px solid var(--c-line);
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .stm-head {
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .stm-opt {
+    border: 0;
+    background: none;
+    color: inherit
+}
+html[data-adm-theme="dark"] .stm-opt:hover,
+html[data-adm-theme="dark"] .stm-opt:focus-visible {
+    background: #17191E;
+    outline: none
+}
+html[data-adm-theme="dark"] .stm-opt small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .stm-opt em {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .stm-opt.danger b {
+    color: var(--st-rej)
+}
+html[data-adm-theme="dark"] .stm-dot.st-AWAITING_SLIP {
+    background: #111110
+}
+html[data-adm-theme="dark"] .stm-dot.st-PENDING_VERIFICATION {
+    background: var(--st-pending)
+}
+html[data-adm-theme="dark"] .stm-dot.st-PAID {
+    background: var(--st-paid)
+}
+html[data-adm-theme="dark"] .stm-dot.st-PROCESSING {
+    background: #5B3FC4
+}
+html[data-adm-theme="dark"] .stm-dot.st-ON_HOLD {
+    background: #D99A00
+}
+html[data-adm-theme="dark"] .stm-dot.st-SHIPPED {
+    background: var(--st-ship)
+}
+html[data-adm-theme="dark"] .stm-dot.st-DELIVERED {
+    background: #0F5132
+}
+html[data-adm-theme="dark"] .stm-dot.st-REJECTED,
+html[data-adm-theme="dark"] .stm-dot.st-CANCELLED {
+    background: var(--st-rej)
+}
+html[data-adm-theme="dark"] .stm-note {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .stm-note textarea {
+    border: 1.5px solid var(--c-line);
+    color: var(--c-ink);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .stm-err {
+    color: var(--c-err)
+}
+html[data-adm-theme="dark"] .bulk-st select {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
 html[data-adm-theme="dark"] .empty {
     color: var(--c-muted)
 }

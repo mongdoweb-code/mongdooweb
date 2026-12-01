@@ -2,6 +2,7 @@
 // ยอดซื้อรวม = คำสั่งซื้อที่ชำระแล้ว/จัดส่งแล้วของลูกค้า (ผูก customerId) + ใบเสร็จที่ออกแล้วไม่ยกเลิกที่ไม่ได้มาจากคำสั่งซื้อ (ไม่นับซ้ำ)
 // ซื้อล่าสุด = วันที่ชำระของคำสั่งซื้อ / วันที่ในใบเสร็จ ล่าสุด
 // รายชื่อสำหรับการตลาด (marketingOnly) ไม่รวม: ลูกค้าที่ตั้ง "ไม่รับข่าวสาร" (marketingOptOut) และเบอร์/อีเมลที่ยื่นคำขอคัดค้าน (PDPA OBJECT) ที่ไม่ถูกปฏิเสธ
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { phoneDigits } from "@/lib/format";
@@ -54,7 +55,7 @@ export async function statsFor(ids: string[]): Promise<Map<string, CustomerStats
   const out = new Map<string, CustomerStats>();
   if (!ids.length) return out;
   const [orders, receipts] = await Promise.all([
-    prisma.order.groupBy({ by: ["customerId"], where: { customerId: { in: ids }, status: { in: ["PAID", "SHIPPED"] } }, _sum: { totalSatang: true }, _count: { _all: true }, _max: { paidAt: true } }),
+    prisma.order.groupBy({ by: ["customerId"], where: { customerId: { in: ids }, status: { in: PAID_STATES } }, _sum: { totalSatang: true }, _count: { _all: true }, _max: { paidAt: true } }),
     prisma.salesDocument.groupBy({
       by: ["customerId"], where: { customerId: { in: ids }, type: "RECEIPT", status: { notIn: ["VOID", "DRAFT"] }, docNo: { not: null }, orderId: null },
       _sum: { grandSatang: true }, _count: { _all: true }, _max: { issueDate: true },

@@ -1,4 +1,5 @@
 // /admin/products — รายการสินค้า: ค้นหา กรองตามหมวด/สถานะ · ลากเรียงลำดับหน้าร้าน · ปักหมุด · เรียงตามคอลัมน์ · แบ่งหน้า
+import { PAID_STATES } from "@/lib/order-status";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { SortToolbar } from "@/components/sort-toolbar/SortToolbar";
@@ -427,7 +428,7 @@ async function sortedIds(k: SortKey, desc: boolean, where: Prisma.ProductWhereIn
   let val: Map<string, number | null>;
   if (k === "price") val = new Map(list.map((p) => [p.id, p.priceSatang > 0 ? p.priceSatang : null]));
   else if (k === "best") {
-    const sold = await prisma.orderItem.groupBy({ by: ["productId"], where: { productId: { in: ids }, order: { status: { in: ["PAID", "SHIPPED"] } } }, _sum: { qty: true } });
+    const sold = await prisma.orderItem.groupBy({ by: ["productId"], where: { productId: { in: ids }, order: { status: { in: PAID_STATES } } }, _sum: { qty: true } });
     const m = new Map(sold.map((r) => [r.productId!, r._sum.qty ?? 0]));
     val = new Map(ids.map((id) => [id, m.get(id) ?? 0]));
   } else {

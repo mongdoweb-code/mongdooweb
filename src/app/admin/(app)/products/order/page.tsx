@@ -1,4 +1,5 @@
 // /admin/products/order — จัดเรียงสินค้าหน้าร้าน: เห็นทุกชิ้นในหน้าเดียว ลากวาง/พิมพ์ลำดับ/บนสุด-ล่างสุด/ปักหมุด/เรียงอัตโนมัติ · 3 มุมมอง
+import { PAID_STATES } from "@/lib/order-status";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime } from "@/lib/doc-calc";
@@ -25,7 +26,7 @@ export default async function ProductOrderPage() {
         category: { select: { nameTh: true, sortOrder: true, isActive: true } },
       },
     }),
-    prisma.orderItem.groupBy({ by: ["productId"], where: { productId: { not: null }, order: { status: { in: ["PAID", "SHIPPED"] } } }, _sum: { qty: true } }),
+    prisma.orderItem.groupBy({ by: ["productId"], where: { productId: { not: null }, order: { status: { in: PAID_STATES } } }, _sum: { qty: true } }),
     lastOrderVersion(),
     getSettings(),
   ]);

@@ -20,6 +20,7 @@
 //     · ลูกค้าที่ไม่มีเอกสารที่ออกแล้ว → ลบทั้งรายการ · มีเอกสาร → ลบเบอร์ อีเมล ผู้ติดต่อ ที่อยู่จัดส่ง แท็ก หมายเหตุ
 //     · ตัวคำขอ DataRequest เก็บไว้เป็นหลักฐานการปฏิบัติตามกฎหมาย
 //   ไฟล์ (สลิป รูปรีวิว/เคลม/คำขอ) ลบจาก storage หลัง transaction สำเร็จ
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import { createHash } from "node:crypto";
 import { Prisma, type DataRequestKind } from "../../generated/prisma/client";
@@ -191,7 +192,7 @@ export async function erasePerson(phoneRaw: string, emailRaw: string | null): Pr
 
       // คำสั่งซื้อ: คงยอด/รายการ ลบข้อมูลติดต่อ · สลิปของคำสั่งซื้อที่ไม่ได้ชำระ ลบไฟล์และแถว
       for (const o of orders) {
-        const paid = o.status === "PAID" || o.status === "SHIPPED";
+        const paid = PAID_STATES.includes(o.status);
         await tx.order.update({
           where: { id: o.id },
           data: { customerName: REDACTED, phone: "", email: null, addressLine: "-", subdistrict: "-", district: "-", province: "-", postalCode: "00000", note: null, taxInvoice: paid ? undefined : Prisma.DbNull },

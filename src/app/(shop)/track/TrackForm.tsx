@@ -11,7 +11,10 @@ const STATUS: Record<string, string> = {
   AWAITING_SLIP: "รอโอนเงินและแนบสลิป",
   PENDING_VERIFICATION: "รอตรวจสลิป",
   PAID: "ชำระเงินแล้ว · กำลังเตรียมจัดส่ง",
+  PROCESSING: "ร้านกำลังแพ็คและเตรียมจัดส่ง",
+  ON_HOLD: "ชำระเงินแล้ว · ร้านกำลังเตรียมสินค้า",
   SHIPPED: "จัดส่งแล้ว",
+  DELIVERED: "ได้รับสินค้าแล้ว · ขอบคุณที่สั่งซื้อ",
   REJECTED: "สลิปไม่ผ่าน · กรุณาแนบสลิปใหม่",
   CANCELLED: "ยกเลิกแล้ว",
 };
@@ -29,13 +32,14 @@ const EVENT: Record<string, string> = {
   EMAILED: "ส่งอีเมลแจ้งลูกค้า",
   COD_CONFIRMED: "ร้านยืนยันคำสั่งซื้อ (เก็บเงินปลายทาง)",
   COD_SETTLED: "รับเงินปลายทางเรียบร้อย",
+  STATUS: "ร้านอัปเดตสถานะคำสั่งซื้อ",
 };
 const statusText = (o: TrackedOrder) =>
   o.paymentMethod === "COD" && o.status === "PENDING_VERIFICATION"
     ? "รอร้านยืนยัน (เก็บเงินปลายทาง)"
     : o.paymentMethod === "COD" && o.status === "AWAITING_SLIP"
       ? "รอยืนยันสั่งซื้อ (เก็บเงินปลายทาง)"
-      : o.paymentMethod === "COD" && o.status === "PAID"
+      : o.paymentMethod === "COD" && (o.status === "PAID" || o.status === "ON_HOLD")
         ? "ร้านยืนยันแล้ว · กำลังเตรียมจัดส่ง"
         : STATUS[o.status] ?? o.status;
 const baht = (n: number) => "฿" + n.toLocaleString("th-TH", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -45,13 +49,15 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("th-TH", { dateSty
 /** ขั้นตอน 4 ขั้น: สั่งซื้อ → ชำระเงิน → ตรวจสลิป → จัดส่ง */
 function steps(o: TrackedOrder) {
   const order = ["AWAITING_SLIP", "PENDING_VERIFICATION", "PAID", "SHIPPED"];
-  const at = o.status === "REJECTED" ? 1 : order.indexOf(o.status) + 1; // จำนวนขั้นที่ผ่านแล้ว
+  // กำลังดำเนินการ/พักไว้ = ยังอยู่ขั้น "ชำระแล้ว รอส่ง" · สำเร็จ = ผ่านครบทุกขั้น
+  const st = o.status === "PROCESSING" || o.status === "ON_HOLD" ? "PAID" : o.status === "DELIVERED" ? "SHIPPED" : o.status;
+  const at = st === "REJECTED" ? 1 : order.indexOf(st) + 1; // จำนวนขั้นที่ผ่านแล้ว
   const cod = o.paymentMethod === "COD";
   const labels = ["สั่งซื้อ", o.status === "REJECTED" ? "แนบสลิปใหม่" : cod ? "ยืนยันสั่งซื้อ" : "ชำระเงิน", cod ? "ร้านยืนยัน" : "ตรวจสลิป", o.pickup ? "รับสินค้า" : "จัดส่ง"];
   return labels.map((label, i) => {
     let cls = "";
     if (o.status === "CANCELLED") cls = i === 0 ? "done" : "";
-    else if (o.status === "SHIPPED" || i < at) cls = "done";
+    else if (st === "SHIPPED" || i < at) cls = "done";
     else if (i === at) cls = o.status === "REJECTED" ? "now bad" : "now";
     return { label, cls };
   });

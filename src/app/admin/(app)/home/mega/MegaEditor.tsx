@@ -134,6 +134,7 @@ export function MegaEditor({ initial, custom, products, action }: { initial: Meg
               <div className={`mg-pick${bad("best-pick")}`}>
                 {picked ? (
                   <div className="mg-picked" data-mg-picked={picked.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <span className="thumb">{picked.img ? <img src={picked.img} alt="" width={48} height={48} /> : null}</span>
                     <span className="mg-pn"><b>{picked.name}</b><small>{picked.sku} · {picked.price > 0 ? baht(picked.price) : "สอบถามราคา"}{!picked.inStock ? " · สินค้าหมด" : ""}</small></span>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => putB({ pick: "" })}>เปลี่ยน</button>

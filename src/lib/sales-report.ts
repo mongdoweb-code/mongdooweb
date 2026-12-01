@@ -3,6 +3,7 @@
 // - คำสั่งซื้อ (เว็บ + หลังร้าน) สถานะ "ชำระแล้ว" หรือ "จัดส่งแล้ว" ตามวันที่ยืนยันชำระ (paidAt) — ยกเลิก/คืนเงินแล้วไม่นับ
 // - ใบเสร็จรับเงินที่ออกจากเอกสารขาย (ไม่ผูกกับคำสั่งซื้อ) ที่ไม่ถูกยกเลิก ตามวันที่ในใบเสร็จ — ใบเสร็จของคำสั่งซื้อไม่นับซ้ำ
 // - ใบลดหนี้ที่ออกแล้ว (ทุกใบ รวมของคำสั่งซื้อ) เป็นยอดติดลบตามวันที่ในใบลดหนี้ — ต้นทุนกลับคืนเฉพาะเมื่อรับสินค้าคืนเข้าสต็อกแล้ว
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import { addDaysYmd, ymdBkk } from "@/lib/doc-calc";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,7 @@ const NO_CAT = "ไม่ระบุหมวด";
 export async function salesBetween(from: Date, to: Date): Promise<Sale[]> {
   const [orders, receipts, credits] = await Promise.all([
     prisma.order.findMany({
-      where: { status: { in: ["PAID", "SHIPPED"] }, paidAt: { gte: from, lt: to } },
+      where: { status: { in: PAID_STATES }, paidAt: { gte: from, lt: to } },
       select: {
         orderNo: true, paidAt: true, channel: true, totalSatang: true, shippingSatang: true, discountSatang: true,
         items: { select: { productId: true, nameSnapshot: true, priceSatang: true, qty: true, costSatang: true, product: { select: { sku: true, categoryId: true, category: { select: { nameTh: true } } } } } },

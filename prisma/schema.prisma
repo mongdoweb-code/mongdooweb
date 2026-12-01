@@ -222,7 +222,10 @@ enum OrderStatus {
   AWAITING_SLIP // กรอกที่อยู่แล้ว รอลูกค้าโอนและแนบสลิป (ยังไม่เข้าคิวตรวจ)
   PENDING_VERIFICATION // แนบสลิปแล้ว รอแอดมินตรวจ
   PAID // อนุมัติแล้ว รอจัดส่ง
+  PROCESSING // กำลังดำเนินการ (แพ็ค/เตรียมสินค้า) — ชำระแล้ว ยังไม่ส่ง
+  ON_HOLD // พักไว้ (ชำระแล้ว แต่ยังส่งไม่ได้ เช่น รอของ/ลูกค้าขอเลื่อน) — holdReason
   SHIPPED // ใส่เลขพัสดุแล้ว
+  DELIVERED // สำเร็จ — ลูกค้าได้รับสินค้าแล้ว (deliveredAt)
   REJECTED // สลิปไม่ผ่าน รอลูกค้าแนบใหม่
   CANCELLED // ยกเลิก (เช่น ไม่แนบสลิปใหม่ภายในกำหนด)
 }
@@ -254,6 +257,9 @@ model Order {
   carrier    String?
   trackingNo String?
   shippedAt  DateTime?
+  deliveredAt DateTime? // ลูกค้าได้รับสินค้าแล้ว (สถานะ DELIVERED)
+  holdReason  String? // เหตุผลที่พักไว้ (ON_HOLD)
+  refundedAt  DateTime? // คืนเงินแล้ว (ยกเลิกหลังชำระ) — แสดง "คืนเงินแล้ว"
 
   rejectReason    String?
   paidAt          DateTime? // เวลาที่แอดมินอนุมัติ
@@ -356,6 +362,7 @@ enum OrderEventType {
   EMAILED // ส่งอีเมลแจ้งลูกค้า (note = แม่แบบ)
   COD_CONFIRMED // แอดมินยืนยันออเดอร์เก็บเงินปลายทาง
   COD_SETTLED // ขนส่งโอนเงิน COD คืนแล้ว
+  STATUS // เปลี่ยนสถานะจากเมนูสถานะ (กำลังดำเนินการ/พักไว้/สำเร็จ/ย้อนสถานะ) — note = "เดิม → ใหม่ · เหตุผล"
 }
 
 model OrderEvent {

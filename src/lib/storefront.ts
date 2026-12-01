@@ -1,5 +1,6 @@
 // ข้อมูลหน้าร้านจากฐานข้อมูล แปลงเป็นรูปแบบเดียวกับต้นแบบ (CATALOG / DEFAULT_CATEGORIES / DEFAULT_SLIDES)
 // เพื่อให้สคริปต์ที่ย้ายมา (public/js/*.js) ใช้ได้โดยไม่ต้องแก้ตรรกะ
+import { PAID_STATES } from "@/lib/order-status";
 import { dsCompare, dsEmpty, dsStyleOf, parseDatasheet } from "@/lib/datasheet";
 import { parseGallery } from "@/lib/product-gallery";
 import { parseWatermark, wmUrl } from "@/lib/watermark";
@@ -495,7 +496,7 @@ export async function getListingMeta(): Promise<ListingMeta> {
     }),
     prisma.orderItem.groupBy({
       by: ["productId"],
-      where: { productId: { not: null }, order: { status: { in: ["PAID", "SHIPPED"] } } },
+      where: { productId: { not: null }, order: { status: { in: PAID_STATES } } },
       _sum: { qty: true },
     }),
     // คะแนนรีวิวเฉลี่ย (เฉพาะรีวิวที่อนุมัติแล้ว)

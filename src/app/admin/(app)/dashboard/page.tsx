@@ -1,5 +1,6 @@
 // /admin/dashboard — ภาพรวมร้าน: ยอดขายวันนี้/สัปดาห์/เดือน เทียบช่วงก่อน, งานค้าง, สินค้าขายดี 10 อันดับ
 // ยอดขาย = คำสั่งซื้อที่ยืนยันชำระแล้ว (ตามวันที่ยืนยัน) + ใบเสร็จจากเอกสารขายที่ไม่ผูกคำสั่งซื้อ — ยกเลิก/คืนเงินไม่นับ
+import { TO_SHIP } from "@/lib/order-status";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { addDaysYmd, fromYmd } from "@/lib/doc-calc";
@@ -23,7 +24,7 @@ export default async function DashboardPage() {
     prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { lowStockThreshold: true } }),
     salesBetween(fromYmd(earliest), now),
     prisma.order.count({ where: { status: "PENDING_VERIFICATION" } }),
-    prisma.order.count({ where: { status: "PAID" } }),
+    prisma.order.count({ where: { status: { in: TO_SHIP } } }),
     prisma.order.count({ where: { status: "AWAITING_SLIP" } }),
     prisma.salesDocument.count({ where: { type: "INVOICE", ...statusWhere("overdue", today) } }),
     prisma.inquiry.count({ where: { status: "NEW" } }),
