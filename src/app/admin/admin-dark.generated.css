@@ -2999,6 +2999,58 @@ html[data-adm-theme="dark"] .wl-unsaved {
     color: #F1BB55;
     background: #1E1A0E
 }
+html[data-adm-theme="dark"] .sx-pop {
+    background: var(--c-white);
+    color: var(--c-ink);
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .sx-search {
+    border-bottom: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .sx-search svg {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sx-search input {
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .sx-count {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sx-list {
+    outline: none
+}
+html[data-adm-theme="dark"] .sx-group {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sx-opt.hi {
+    background: #17191E
+}
+html[data-adm-theme="dark"] .sx-opt.cur {
+    color: #F18355
+}
+html[data-adm-theme="dark"] .sx-opt.cur.hi,
+html[data-adm-theme="dark"] .sx-opt.cur {
+    background: #261912
+}
+html[data-adm-theme="dark"] .sx-opt.cur.hi {
+    background: #1F140F
+}
+html[data-adm-theme="dark"] .sx-opt.dis {
+    color: var(--c-muted);
+    background: none
+}
+html[data-adm-theme="dark"] .sx-none {
+    color: var(--c-muted)
+}
+@media (forced-colors:active) {
+    html[data-adm-theme="dark"] .sx-opt.hi,
+html[data-adm-theme="dark"] .sx-opt.cur {
+        outline: 2px solid Highlight
+    }
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;
