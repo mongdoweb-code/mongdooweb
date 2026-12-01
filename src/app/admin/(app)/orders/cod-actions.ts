@@ -1,6 +1,7 @@
 "use server";
 // เก็บเงินปลายทาง (A17): ร้านโทรยืนยันแล้วกด "ยืนยัน COD" → พร้อมจัดส่ง (ตัดสต็อกเหมือนอนุมัติสลิป)
 // กระทบยอด: เมื่อขนส่งโอนเงิน COD คืน → ทำเครื่องหมาย "รับเงินแล้ว" (codSettledAt) ทีละรายการหรือหลายรายการ
+import { SENT_STATES } from "@/lib/order-status";
 import { redirect } from "next/navigation";
 import { logAdmin } from "@/lib/admin-log";
 import { requireAdmin } from "@/lib/auth";
@@ -42,7 +43,7 @@ export async function settleCod(f: FormData) {
   const admin = await requireAdmin();
   const nos = [...new Set(f.getAll("pick").map(String).filter((x) => /^[\w-]{3,40}$/.test(x)))].slice(0, 500);
   const ref = str(f, "ref", 100);
-  const orders = await prisma.order.findMany({ where: { orderNo: { in: nos }, paymentMethod: "COD", status: "SHIPPED", codSettledAt: null }, select: { id: true, orderNo: true, totalSatang: true } });
+  const orders = await prisma.order.findMany({ where: { orderNo: { in: nos }, paymentMethod: "COD", status: { in: SENT_STATES }, codSettledAt: null }, select: { id: true, orderNo: true, totalSatang: true } });
   let done = 0;
   for (const o of orders) {
     const ok = await prisma.$transaction(async (tx) => {

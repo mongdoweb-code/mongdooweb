@@ -1,28 +1,29 @@
 // ข้อมูลคำสั่งซื้อสำหรับหลังบ้าน (รายการ, KPI, กราฟ, รายละเอียด + ตรวจสลิปอัตโนมัติ)
 import "server-only";
 import type { OrderStatus, Prisma } from "../../generated/prisma/client";
+import { PAID_STATES, STATUS_LABEL, TO_SHIP } from "@/lib/order-status";
 import { nextCustomerCode } from "@/lib/docs";
 import { prisma } from "@/lib/prisma";
 import { quickSpan, type QuickKey, type Span } from "@/lib/date-ranges";
 
-export const STATUS_LABEL: Record<OrderStatus, string> = {
-  AWAITING_SLIP: "รอแนบสลิป",
-  PENDING_VERIFICATION: "รอตรวจสลิป",
-  PAID: "ชำระแล้ว · รอส่ง",
-  SHIPPED: "จัดส่งแล้ว",
-  REJECTED: "สลิปไม่ผ่าน",
-  CANCELLED: "ยกเลิก",
-};
+export { STATUS_LABEL } from "@/lib/order-status";
 
+/** แท็บรายการ — "ทั้งหมด" อยู่หน้าสุดและเป็นค่าเริ่มต้นเมื่อเปิดหน้าคำสั่งซื้อ */
 export const TABS = [
+  ["ALL", "ทั้งหมด"],
   ["PENDING_VERIFICATION", "รอตรวจสลิป"],
   ["COD", "รอยืนยัน COD"], // รอบ 3: เก็บเงินปลายทาง = PENDING_VERIFICATION + paymentMethod COD
   ["PAID", "รอจัดส่ง"],
+  ["PROCESSING", "กำลังดำเนินการ"],
+  ["ON_HOLD", "พักไว้"],
   ["SHIPPED", "จัดส่งแล้ว"],
+  ["DELIVERED", "สำเร็จ"],
+  ["AWAITING_SLIP", "รอชำระเงิน"],
   ["REJECTED", "สลิปไม่ผ่าน"],
-  ["AWAITING_SLIP", "ยังไม่แนบสลิป"],
-  ["ALL", "ทั้งหมด"],
+  ["CANCELLED", "ยกเลิก"],
 ] as const;
+/** แท็บที่ซ่อนเมื่อไม่มีรายการ (ลดความรก) */
+export const OPTIONAL_TABS = new Set<string>(["COD", "PROCESSING", "ON_HOLD", "DELIVERED", "CANCELLED"]);
 export type Tab = (typeof TABS)[number][0];
 
 export const REJECT_REASONS = [
@@ -46,7 +47,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const ymdRe = /^\d{4}-\d{2}-\d{2}$/;
 
 export function parseFilter(sp: Record<string, string | string[] | undefined>): OrderFilter {
-  const tab = TABS.some(([k]) => k === one(sp.tab)) ? (one(sp.tab) as Tab) : "PENDING_VERIFICATION";
+  const tab = TABS.some(([k]) => k === one(sp.tab)) ? (one(sp.tab) as Tab) : "ALL";
   const range = one(sp.range) in RANGES ? (one(sp.range) as Range) : "all";
   const size = [10, 20, 30, 50, 100].includes(Number(one(sp.size))) ? Number(one(sp.size)) : 20;
   return {
@@ -64,7 +65,7 @@ export function parseFilter(sp: Record<string, string | string[] | undefined>): 
 export function filterQuery(f: OrderFilter, patch: Partial<OrderFilter> & { open?: string; mode?: string } = {}) {
   const v = { ...f, ...patch };
   const qs = new URLSearchParams();
-  if (v.tab !== "PENDING_VERIFICATION") qs.set("tab", v.tab);
+  if (v.tab !== "ALL") qs.set("tab", v.tab);
   if (v.q) qs.set("q", v.q);
   if (v.range !== "all") qs.set("range", v.range);
   if (v.range === "custom" && v.from) qs.set("from", v.from);
@@ -166,7 +167,8 @@ export type OrderTotals = { count: number; total: number; shipping: number; disc
 /** ยอดรวมตามตัวกรอง (ทุกหน้า) — ไม่นับคำสั่งซื้อที่ยกเลิก · span = ใช้ช่วงวันที่นี้แทน (เทียบช่วงก่อนหน้า) */
 export async function orderTotals(f: OrderFilter, span?: Span): Promise<OrderTotals> {
   const { where } = ordersWhere(span ? { ...f, range: "custom", from: span.from, to: span.to } : f);
-  const counted: Prisma.OrderWhereInput = { AND: [where, { status: { not: "CANCELLED" } }] };
+  // แท็บ "ยกเลิก" = ยอดของรายการที่ยกเลิกเอง · แท็บอื่นไม่นับที่ยกเลิก
+  const counted: Prisma.OrderWhereInput = f.tab === "CANCELLED" ? where : { AND: [where, { status: { not: "CANCELLED" } }] };
   const [agg, cancelled, slips] = await Promise.all([
     prisma.order.aggregate({ where: counted, _count: { _all: true }, _sum: { totalSatang: true, shippingSatang: true, discountSatang: true, codFeeSatang: true } }),
     f.tab === "ALL" ? prisma.order.count({ where: { AND: [where, { status: "CANCELLED" }] } }) : Promise.resolve(0),
@@ -230,6 +232,8 @@ export async function listOrders(f: OrderFilter) {
         couponCode: o.couponCode,
         slipCount: o.slips.length,
         codSettled: !!o.codSettledAt,
+        refunded: !!o.refundedAt,
+        shippingMethod: o.shippingMethod,
       };
     }),
   };
@@ -240,9 +244,9 @@ export async function orderStats() {
   const [byStatus, todayAll, todaySales, week] = await Promise.all([
     prisma.order.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.order.count({ where: { createdAt: { gte: today }, status: { not: "AWAITING_SLIP" } } }),
-    prisma.order.aggregate({ where: { createdAt: { gte: today }, status: { in: ["PAID", "SHIPPED"] } }, _sum: { totalSatang: true } }),
+    prisma.order.aggregate({ where: { createdAt: { gte: today }, status: { in: PAID_STATES } }, _sum: { totalSatang: true } }),
     prisma.order.findMany({
-      where: { createdAt: { gte: new Date(today.getTime() - 6 * 864e5) }, status: { in: ["PAID", "SHIPPED"] } },
+      where: { createdAt: { gte: new Date(today.getTime() - 6 * 864e5) }, status: { in: PAID_STATES } },
       select: { createdAt: true, totalSatang: true },
     }),
   ]);
@@ -251,7 +255,7 @@ export async function orderStats() {
   const [cod, toShip] = await Promise.all([
     prisma.order.count({ where: { status: "PENDING_VERIFICATION", paymentMethod: "COD" } }),
     // รอจัดส่งที่ต้องพิมพ์ใบปะหน้า (ไม่รวมรับที่ร้าน)
-    prisma.order.count({ where: { status: "PAID", shippingMethod: { not: "pickup" } } }),
+    prisma.order.count({ where: { status: { in: TO_SHIP }, shippingMethod: { not: "pickup" } } }),
   ]);
   count.COD = cod;
   count.PENDING_VERIFICATION = (count.PENDING_VERIFICATION ?? 0) - cod;
@@ -336,11 +340,11 @@ export async function nextPending(exceptOrderNo?: string) {
 // =============================================================
 
 /** สถานะที่ยังแก้ที่อยู่/เบอร์/หมายเหตุได้ (จัดส่งหรือยกเลิกแล้ว = ห้ามแก้) */
-export const EDITABLE: OrderStatus[] = ["AWAITING_SLIP", "PENDING_VERIFICATION", "PAID", "REJECTED"];
+export const EDITABLE: OrderStatus[] = ["AWAITING_SLIP", "PENDING_VERIFICATION", "PAID", "PROCESSING", "ON_HOLD", "REJECTED"];
 /** ยกเลิกได้โดยไม่ต้องคืนเงิน (ยังไม่ได้รับเงิน) */
 export const CANCELLABLE: OrderStatus[] = ["AWAITING_SLIP", "PENDING_VERIFICATION", "REJECTED"];
 /** รับเงินแล้ว → ยกเลิกพร้อมคืนเงิน */
-export const REFUNDABLE: OrderStatus[] = ["PAID", "SHIPPED"];
+export const REFUNDABLE: OrderStatus[] = PAID_STATES;
 
 export const CANCEL_REASONS = ["ลูกค้าขอยกเลิก", "ไม่ชำระเงินภายในกำหนด", "สินค้าหมด", "คำสั่งซื้อซ้ำ", "ติดต่อลูกค้าไม่ได้", "อื่นๆ"];
 export const REFUND_REASONS = ["ลูกค้าขอยกเลิก", "สินค้าหมด / ส่งไม่ได้", "สินค้าชำรุด / คืนสินค้า", "ส่งผิดรายการ", "โอนเงินเกิน / ซ้ำ", "อื่นๆ"];
@@ -434,7 +438,7 @@ export async function checkShipRows(rows: Record<string, string>[]): Promise<Shi
     if (!p.orderNo) p.error = "ไม่มีเลขที่คำสั่งซื้อ";
     else if (!o) p.error = "ไม่พบคำสั่งซื้อนี้";
     else if (seen.has(p.orderNo)) p.error = "เลขที่คำสั่งซื้อซ้ำในไฟล์";
-    else if (o.status !== "PAID") p.error = `สถานะปัจจุบัน "${STATUS_LABEL[o.status]}" — ใส่เลขพัสดุได้เฉพาะคำสั่งซื้อที่รอจัดส่ง`;
+    else if (!TO_SHIP.includes(o.status)) p.error = `สถานะปัจจุบัน "${STATUS_LABEL[o.status]}" — ใส่เลขพัสดุได้เฉพาะคำสั่งซื้อที่รอจัดส่ง`;
     else if (!CARRIERS.includes(p.carrier)) p.error = p.carrier ? `ไม่รู้จักขนส่ง "${p.carrier}"` : "ไม่ได้ระบุขนส่ง";
     else if (!TRACKING_RE.test(p.trackingNo)) p.error = "เลขพัสดุไม่ถูกต้อง (A–Z, 0–9, - อย่างน้อย 6 ตัว)";
     else if (seenTrack.has(p.trackingNo)) p.error = "เลขพัสดุซ้ำในไฟล์";

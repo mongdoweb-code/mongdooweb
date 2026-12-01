@@ -1,4 +1,5 @@
 // /admin/orders/shipping — จัดส่งหลายรายการ: ดาวน์โหลดรายการรอจัดส่ง, อัปโหลด CSV เลขพัสดุ (ตรวจก่อนบันทึก)
+import { TO_SHIP } from "@/lib/order-status";
 import Link from "next/link";
 import { CARRIERS } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";
@@ -8,7 +9,7 @@ import "../../../lot3.css";
 
 export default async function BulkShippingPage() {
   await requireAdmin();
-  const waiting = await prisma.order.count({ where: { status: "PAID" } });
+  const waiting = await prisma.order.count({ where: { status: { in: TO_SHIP } } });
   return (
     <main className="main" id="page-bulk-ship">
       <div className="page-head">

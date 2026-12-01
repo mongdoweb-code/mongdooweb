@@ -206,7 +206,7 @@ test("D2/D3 ใบปะหน้า: ยอด COD ทีละคำสั่�
 
   // ปุ่มพิมพ์รวม: นับเฉพาะที่ต้องส่งพัสดุ
   await page.goto("/admin");
-  const toShip = Number((await one<{ n: string }>(`SELECT count(*) n FROM "Order" WHERE status='PAID' AND "shippingMethod" <> 'pickup'`)).n);
+  const toShip = Number((await one<{ n: string }>(`SELECT count(*) n FROM "Order" WHERE status IN ('PAID','PROCESSING') AND "shippingMethod" <> 'pickup'`)).n);
   await expect(page.locator("#bulkLabels" + V)).toContainText(`(${toShip})`);
 
   for (const url of [`/admin/print/labels?orders=${cod.orderNo},${tr.orderNo},${pk.orderNo}&cod=99`, "/admin/print/labels?status=PAID"]) {

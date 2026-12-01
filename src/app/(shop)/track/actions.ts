@@ -1,6 +1,7 @@
 "use server";
 // ค้นหาคำสั่งซื้อด้วย "เลขที่คำสั่งซื้อ + เบอร์โทร" (ยังไม่มีระบบสมาชิก)
 // ต้องตรงทั้งสองค่าจึงแสดงผล และจำกัดจำนวนครั้งต่อ IP กันการสุ่มเดาเลขที่
+import { PAID_STATES } from "@/lib/order-status";
 import { after } from "next/server";
 import { carrierTrackUrl } from "@/lib/carriers";
 import { claimsOfOrder } from "@/lib/claims";
@@ -99,7 +100,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
       pickup: order.shippingMethod === "pickup",
       printUrl: orderPrintUrl(order.orderNo, order.publicToken),
       canCancel: canCustomerCancel(order),
-      canClaim: order.status === "PAID" || order.status === "SHIPPED",
+      canClaim: PAID_STATES.includes(order.status),
       slips: (({ count, sumSatang }) => ({ count, sumBaht: sumSatang / 100 }))(slipTotals(order.slips)),
       claims: await claimsOfOrder(order.id),
     },

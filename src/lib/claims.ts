@@ -3,6 +3,7 @@
 // - ประกัน 1 ปีนับจากวันที่ชำระเงิน · คืน/เปลี่ยน (เสียหายจากขนส่ง) ภายใน 7 วันนับจากวันจัดส่ง (ยังไม่ส่ง = วันที่ชำระ)
 // - รูปอาการเสีย ≤ 4 รูป แปลงเป็น WebP (ลบ EXIF/GPS) เก็บแบบส่วนตัวที่ "claims/" — เปิดได้จากหลังบ้านเท่านั้น
 // - เลขที่ CL+YYMM-NNNNN จองใน transaction (src/lib/sequence.ts)
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
@@ -37,7 +38,7 @@ export class ClaimError extends Error {
   }
 }
 
-const CLAIMABLE: OrderStatus[] = ["PAID", "SHIPPED"];
+const CLAIMABLE: OrderStatus[] = PAID_STATES;
 const NOT_FOUND = "ไม่พบคำสั่งซื้อ ตรวจเลขที่คำสั่งซื้อและเบอร์โทรอีกครั้ง";
 
 export type ClaimItem = { itemId: string; productId: string | null; name: string; qty: number };

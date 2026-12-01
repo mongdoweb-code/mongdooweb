@@ -1,4 +1,5 @@
 // /admin/orders/cod — กระทบยอดเก็บเงินปลายทาง (A17): COD ที่จัดส่งแล้วแยก "ยังไม่ได้รับเงิน / รับเงินแล้ว" + ยอดรวม + CSV
+import { SENT_STATES } from "@/lib/order-status";
 import Link from "next/link";
 import type { Prisma } from "../../../../../../generated/prisma/client";
 import { STATUS_LABEL } from "@/lib/admin-orders";
@@ -14,8 +15,8 @@ type View = keyof typeof VIEWS;
 
 function codWhere(view: View): Prisma.OrderWhereInput {
   if (view === "settled") return { paymentMethod: "COD", codSettledAt: { not: null } };
-  if (view === "pending") return { paymentMethod: "COD", status: { in: ["AWAITING_SLIP", "PENDING_VERIFICATION", "PAID"] } };
-  return { paymentMethod: "COD", status: "SHIPPED", codSettledAt: null };
+  if (view === "pending") return { paymentMethod: "COD", status: { in: ["AWAITING_SLIP", "PENDING_VERIFICATION", "PAID", "PROCESSING", "ON_HOLD"] } };
+  return { paymentMethod: "COD", status: { in: SENT_STATES }, codSettledAt: null };
 }
 
 export default async function CodPage({ searchParams }: PageProps<"/admin/orders/cod">) {

@@ -1,6 +1,7 @@
 "use server";
 // เอกสารขาย: บันทึก/ออกเอกสาร, ตอบรับ/ไม่ตอบรับ, แปลง QT→IV, ฉบับแก้ไข, รับชำระ→ออกใบเสร็จอัตโนมัติ, ยกเลิก, ออกจากคำสั่งซื้อเว็บ
 // ยอดเงินคำนวณใหม่ที่ server ทุกครั้ง · เลขที่เอกสารจองใน transaction · ทุกการเปลี่ยนแปลงเก็บ event + บันทึกการใช้งาน
+import { PAID_STATES } from "@/lib/order-status";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import type { DocEventType, DocStatus, Prisma, VatMode } from "../../../../../generated/prisma/client";
@@ -614,7 +615,7 @@ export async function docFromOrder(f: FormData) {
   if (!o) redirect("/admin");
   const exist = await prisma.salesDocument.findFirst({ where: { orderId: o.id, type, status: { not: "VOID" } } });
   if (exist) redirect(`${docPath(exist)}?exists=1`);
-  if (type === "RECEIPT" && !["PAID", "SHIPPED"].includes(o.status)) redirect(`/admin?tab=ALL&open=${o.orderNo}`);
+  if (type === "RECEIPT" && !PAID_STATES.includes(o.status)) redirect(`/admin?tab=ALL&open=${o.orderNo}`);
   // คำสั่งซื้อที่ยกเลิกแล้ว: ห้ามออกใบแจ้งหนี้ (รับชำระไม่ได้ และจะไม่ถูกนับยอดขาย)
   if (o.status === "CANCELLED") redirect(`/admin?tab=ALL&open=${o.orderNo}&err=cancelled`);
   const items = [

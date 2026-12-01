@@ -22,6 +22,7 @@ import { quoteShipping } from "@/lib/shipping";
 import { prisma } from "@/lib/prisma";
 import { getSettings, shipConfig } from "@/lib/settings";
 import { moveStock } from "@/lib/stock";
+import { BULK_TARGETS, NEEDS_NOTE, STATUS_LABEL, TO_SHIP, canMoveDirect } from "@/lib/order-status";
 import { Prisma, type OrderStatus } from "../../../../generated/prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -128,7 +129,7 @@ export async function markPaid(f: FormData) {
 // ---------------------------------------------------------------------------
 
 async function ship(tx: Tx, orderNo: string, carrier: string, trackingNo: string, adminId: string) {
-  const id = await transition(tx, orderNo, ["PAID"], { status: "SHIPPED", carrier, trackingNo, shippedAt: new Date() });
+  const id = await transition(tx, orderNo, TO_SHIP, { status: "SHIPPED", carrier, trackingNo, shippedAt: new Date() });
   if (id) await tx.orderEvent.create({ data: { orderId: id, type: "SHIPPED", note: `${carrier} · ${trackingNo}`, adminId } });
   return !!id;
 }
@@ -156,7 +157,7 @@ export async function pickupOrder(f: FormData) {
     const o = await tx.order.findUnique({ where: { orderNo }, select: { id: true } });
     if (!o) return false;
     const r = await tx.order.updateMany({
-      where: { id: o.id, status: "PAID", shippingMethod: "pickup" },
+      where: { id: o.id, status: { in: TO_SHIP }, shippingMethod: "pickup" },
       data: { status: "SHIPPED", carrier: PICKUP_CARRIER, trackingNo: null, shippedAt: new Date() },
     });
     if (r.count !== 1) return false;
@@ -262,7 +263,7 @@ export async function refundOrder(f: FormData) {
   if (!(amountSatang >= 0 && amountSatang <= o.totalSatang)) redirect(backTo(f, { open: orderNo, mode: "refund", err: "amount" }));
   const ref = str(f, "ref", 100);
   const result = await prisma.$transaction(async (tx) => {
-    const id = await transition(tx, orderNo, REFUNDABLE, { status: "CANCELLED", cancelReason: why });
+    const id = await transition(tx, orderNo, REFUNDABLE, { status: "CANCELLED", cancelReason: why, refundedAt: new Date(), holdReason: null });
     if (!id) return null;
     const moves = restock
       ? await moveStock(tx, await restockLines(tx, id, orderNo), { reason: "CANCEL", ref: orderNo, adminId: admin.id, note: `คืนสต็อกจากการยกเลิก — ${why}` })
@@ -536,4 +537,73 @@ export async function findCustomers(q: string) {
     id: c.id, code: c.code, name: c.name, phone: c.phone ?? "", email: c.email ?? "", addr: c.addressLine ?? "", sub: c.subdistrict ?? "",
     dist: c.district ?? "", prov: c.province ?? "", zip: c.postalCode ?? "", kind: c.kind, taxId: c.taxId ?? "", branch: c.branch ?? "",
   }));
+}
+
+// ---------------------------------------------------------------------------
+// เมนูเปลี่ยนสถานะ (รายการ + หน้ารายละเอียด) — เฉพาะการเปลี่ยนที่ไม่กระทบเงิน/สต็อก (DIRECT_MOVES ใน src/lib/order-status.ts)
+// การเปลี่ยนอื่น (อนุมัติ/รับชำระ/จัดส่ง/ยกเลิก/คืนเงิน) ใช้ฟอร์มเดิมในหน้ารายละเอียด
+// ---------------------------------------------------------------------------
+
+export type StatusResult = { ok?: string; error?: string };
+
+/** เปลี่ยนสถานะหนึ่งรายการใน transaction — from = สถานะที่แอดมินเห็นตอนกด (กันกดพร้อมกัน) */
+async function moveStatusTx(tx: Tx, orderNo: string, from: OrderStatus, to: OrderStatus, note: string, adminId: string): Promise<string | null> {
+  if (!canMoveDirect(from, to)) return "เปลี่ยนเป็นสถานะนี้จากเมนูไม่ได้ — ใช้ปุ่มในหน้ารายละเอียด";
+  const o = await tx.order.findUnique({ where: { orderNo }, select: { id: true, status: true, codSettledAt: true, carrier: true, trackingNo: true } });
+  if (!o) return "ไม่พบคำสั่งซื้อ";
+  if (o.status !== from) return `สถานะเปลี่ยนไปแล้ว (ตอนนี้ "${STATUS_LABEL[o.status]}") — โหลดหน้าใหม่แล้วลองอีกครั้ง`;
+  const data: Prisma.OrderUpdateManyMutationInput = { status: to };
+  if (to === "ON_HOLD") data.holdReason = note;
+  if (from === "ON_HOLD") data.holdReason = null;
+  if (to === "DELIVERED") data.deliveredAt = new Date();
+  if (from === "DELIVERED") data.deliveredAt = null;
+  let extra = "";
+  if (from === "SHIPPED" && to === "PROCESSING") {
+    if (o.codSettledAt) return "รับเงินปลายทางจากขนส่งแล้ว — ย้อนสถานะไม่ได้";
+    Object.assign(data, { carrier: null, trackingNo: null, shippedAt: null });
+    extra = o.trackingNo ? ` · ล้างเลขพัสดุ ${o.carrier ?? ""} ${o.trackingNo}`.replace(/\s+/g, " ") : "";
+  }
+  if (from === "REJECTED" && to === "PENDING_VERIFICATION") {
+    const slip = await tx.paymentSlip.findFirst({ where: { orderId: o.id }, orderBy: { uploadedAt: "desc" } });
+    if (!slip) return "ยังไม่มีสลิปให้ตรวจ — รอลูกค้าแนบสลิปใหม่";
+    await tx.paymentSlip.update({ where: { id: slip.id }, data: { status: "PENDING" } });
+    data.rejectReason = null;
+  }
+  const r = await tx.order.updateMany({ where: { id: o.id, status: from }, data });
+  if (r.count !== 1) return "สถานะเปลี่ยนไปแล้ว — โหลดหน้าใหม่แล้วลองอีกครั้ง";
+  await tx.orderEvent.create({
+    data: { orderId: o.id, type: from === "REJECTED" ? "REOPENED" : "STATUS", note: `${STATUS_LABEL[from]} → ${STATUS_LABEL[to]}${note ? ` · ${note}` : ""}${extra}`, adminId },
+  });
+  return null;
+}
+
+export async function setOrderStatus(orderNo: string, from: OrderStatus, to: OrderStatus, note = ""): Promise<StatusResult> {
+  const admin = await requireAdmin();
+  const no = String(orderNo).slice(0, 40);
+  const text = String(note ?? "").normalize("NFC").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (NEEDS_NOTE(from, to) && !text) return { error: "กรุณากรอกเหตุผล" };
+  const err = await prisma.$transaction((tx) => moveStatusTx(tx, no, from, to, text, admin.id));
+  if (err) return { error: err };
+  await logAdmin(admin.id, "ORDER", `${no}: ${STATUS_LABEL[from]} → ${STATUS_LABEL[to]}${text ? ` (${text})` : ""}`);
+  return { ok: `${no} เปลี่ยนเป็น "${STATUS_LABEL[to]}" แล้ว` };
+}
+
+/** เปลี่ยนสถานะหลายรายการพร้อมกัน (BULK_TARGETS) — ข้ามรายการที่สถานะไม่ตรง แล้วรายงานจำนวน */
+export async function bulkSetStatus(orderNos: string[], to: OrderStatus): Promise<StatusResult> {
+  const admin = await requireAdmin();
+  const target = BULK_TARGETS.find((t) => t.to === to);
+  if (!target) return { error: "สถานะนี้เปลี่ยนแบบหลายรายการไม่ได้" };
+  const nos = [...new Set((Array.isArray(orderNos) ? orderNos : []).map((n) => String(n).slice(0, 40)))].slice(0, 200);
+  if (!nos.length) return { error: "ยังไม่ได้เลือกคำสั่งซื้อ" };
+  const rows = await prisma.order.findMany({ where: { orderNo: { in: nos } }, select: { orderNo: true, status: true } });
+  const done: string[] = [];
+  for (const o of rows) {
+    if (!target.from.includes(o.status)) continue;
+    const err = await prisma.$transaction((tx) => moveStatusTx(tx, o.orderNo, o.status, to, "เปลี่ยนหลายรายการ", admin.id));
+    if (!err) done.push(o.orderNo);
+  }
+  const skipped = nos.length - done.length;
+  if (done.length) await logAdmin(admin.id, "ORDER", `เปลี่ยนสถานะเป็น "${STATUS_LABEL[to]}" ${done.length} รายการ: ${done.join(", ")}`.slice(0, 900));
+  if (!done.length) return { error: `ไม่มีรายการที่เปลี่ยนเป็น "${STATUS_LABEL[to]}" ได้ (ต้องอยู่ในสถานะ ${target.from.map((s) => STATUS_LABEL[s]).join(" / ")})` };
+  return { ok: `เปลี่ยนเป็น "${STATUS_LABEL[to]}" แล้ว ${done.length} รายการ${skipped ? ` · ข้าม ${skipped} รายการที่สถานะไม่ตรง` : ""}` };
 }

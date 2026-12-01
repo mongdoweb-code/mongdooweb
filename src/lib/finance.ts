@@ -1,5 +1,6 @@
 // การเงินประจำวัน (ล็อต 14): ลูกหนี้ค้างชำระแยกอายุหนี้ + เงินรับเข้ารายวันจากทุกแหล่ง (ใช้ "ปิดยอด")
 // เงินเป็นสตางค์ · วันที่ตามเวลาไทย ("YYYY-MM-DD")
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import { fromYmd, ymdBkk } from "@/lib/doc-calc";
 import { prisma } from "@/lib/prisma";
@@ -79,7 +80,7 @@ export async function dailyReceipts(ymd: string) {
   const range = { gte: from, lt: to };
   const [orders, cod, pays, rcs, cns] = await Promise.all([
     prisma.order.findMany({
-      where: { paymentMethod: "TRANSFER", paidAt: range, status: { in: ["PAID", "SHIPPED"] } },
+      where: { paymentMethod: "TRANSFER", paidAt: range, status: { in: PAID_STATES } },
       orderBy: { paidAt: "asc" },
       select: { orderNo: true, customerName: true, totalSatang: true, paidAt: true },
     }),

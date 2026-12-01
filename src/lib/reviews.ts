@@ -3,6 +3,7 @@
 // - รีวิวได้ครั้งเดียวต่อ (คำสั่งซื้อ, สินค้า) — ฐานข้อมูลบังคับด้วย @@unique([orderId, productId])
 // - รีวิวใหม่ = รออนุมัติ (PENDING) ไม่แสดงหน้าร้านจนกว่าแอดมินอนุมัติ
 // - คะแนนเฉลี่ย/จำนวนรีวิวของสินค้า (Product.ratingAvg/ratingCount) คำนวณใหม่จากรีวิวที่อนุมัติแล้วใน transaction เดียวกับการเปลี่ยนสถานะ
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma, ReviewStatus } from "../../generated/prisma/client";
@@ -52,7 +53,7 @@ export async function verifiedOrder(orderNoRaw: string, phoneRaw: string, produc
   });
   if (!o || phoneDigits(o.phone) !== phone) throw new ReviewError("ไม่พบคำสั่งซื้อ ตรวจเลขที่และเบอร์โทรอีกครั้ง", 404, ["orderNo", "phone"]);
   if (!o.items.some((i) => i.productId === productId)) throw new ReviewError("คำสั่งซื้อนี้ไม่มีสินค้านี้ — รีวิวได้เฉพาะสินค้าที่ซื้อจริง", 403, ["orderNo"]);
-  if (o.status !== "PAID" && o.status !== "SHIPPED") throw new ReviewError("รีวิวได้หลังร้านยืนยันการชำระเงินแล้ว", 403, ["orderNo"]);
+  if (!PAID_STATES.includes(o.status)) throw new ReviewError("รีวิวได้หลังร้านยืนยันการชำระเงินแล้ว", 403, ["orderNo"]);
   return o;
 }
 

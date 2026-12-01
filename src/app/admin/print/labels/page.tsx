@@ -2,6 +2,7 @@
 // ตัวเลือก: size=A6|A4, boxes=จำนวนกล่อง, cod=บาท (เฉพาะ ?doc=), marks=fragile,noThrow,upright, items=1
 // เก็บเงินปลายทางของใบปะหน้าจากคำสั่งซื้อ = ยอดของคำสั่งซื้อนั้น (เฉพาะ COD) แยกทีละใบ — ไม่ใช้ค่า ?cod= ร่วมกัน
 // คำสั่งซื้อรับที่ร้านไม่มีใบปะหน้า (ไม่ต้องส่งพัสดุ)
+import { TO_SHIP } from "@/lib/order-status";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { addrText } from "@/lib/doc-calc";
@@ -37,7 +38,7 @@ export default async function PrintLabelsPage({ searchParams }: PageProps<"/admi
   } else {
     const nos = one(sp.orders).split(",").map((x) => x.trim()).filter(Boolean).slice(0, 200);
     const noPickup = { shippingMethod: { not: "pickup" } };
-    const where = nos.length ? { orderNo: { in: nos }, ...noPickup } : one(sp.status) === "PAID" ? { status: "PAID" as const, ...noPickup } : null;
+    const where = nos.length ? { orderNo: { in: nos }, ...noPickup } : one(sp.status) === "PAID" ? { status: { in: TO_SHIP }, ...noPickup } : null;
     if (where) {
       const orders = await prisma.order.findMany({ where, include: { items: true }, orderBy: { createdAt: "asc" }, take: 200 });
       for (const o of orders)

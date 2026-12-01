@@ -1,6 +1,7 @@
 // คูปองส่วนลด (U2/A2) ฝั่งฐานข้อมูล — ตรวจ + ใช้คูปองใน transaction เดียวกับการบันทึกคำสั่งซื้อ
 // กันใช้เกินจำนวนเมื่อมีคนกดพร้อมกัน: ล็อกแถวคูปอง (SELECT … FOR UPDATE) แล้วเพิ่ม usedCount แบบมีเงื่อนไข
 // ลูกค้าย้อนกลับไปแก้คำสั่งซื้อเดิม = คืนสิทธิ์ของรอบก่อนแล้วคิดใหม่ · ยกเลิกก่อนชำระ = คืนสิทธิ์ (releaseCouponTx)
+import { PAID_STATES } from "@/lib/order-status";
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { couponMessage, evaluateCoupon, normCouponCode, type CouponLine, type CouponReason, type CouponRule } from "@/lib/coupon-calc";
@@ -92,6 +93,6 @@ export async function couponUsage(couponId: string) {
     rows,
     orders: rows.length,
     discountSatang: rows.reduce((s, r) => s + r.discountSatang, 0),
-    salesSatang: rows.filter((r) => r.order.status === "PAID" || r.order.status === "SHIPPED").reduce((s, r) => s + r.order.totalSatang, 0),
+    salesSatang: rows.filter((r) => PAID_STATES.includes(r.order.status)).reduce((s, r) => s + r.order.totalSatang, 0),
   };
 }

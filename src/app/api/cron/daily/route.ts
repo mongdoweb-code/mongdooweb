@@ -5,6 +5,7 @@
 // 3) สรุปประจำวันทาง LINE (ShopSetting.lineDailySummary)
 // 4) สำรองข้อมูลทุกตารางไปที่ storage "backups/YYYY-MM-DD.zip" (A26) — วันละครั้ง ลบไฟล์เก่าเกิน ShopSetting.backupRetentionDays
 // เรียกซ้ำในวันเดียวกันได้อย่างปลอดภัย: ยกเลิกซ้ำไม่ได้ (มีเงื่อนไขสถานะ) และข้อ 2–3 ส่งวันละครั้ง (เครื่องหมายใน AdminLog)
+import { TO_SHIP } from "@/lib/order-status";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { logAdmin } from "@/lib/admin-log";
 import { releaseCouponTx } from "@/lib/coupons";
@@ -108,7 +109,7 @@ async function run(req: Request) {
       salesBetween(fromYmd(yesterday), fromYmd(today)),
       salesBetween(fromYmd(addDaysYmd(today, -2)), fromYmd(yesterday)),
       prisma.order.count({ where: { status: "PENDING_VERIFICATION" } }),
-      prisma.order.count({ where: { status: "PAID" } }),
+      prisma.order.count({ where: { status: { in: TO_SHIP } } }),
       prisma.order.count({ where: { status: "AWAITING_SLIP" } }),
       prisma.salesDocument.count({ where: { type: "INVOICE", ...statusWhere("overdue", today) } }),
       prisma.inquiry.count({ where: { status: "NEW" } }),

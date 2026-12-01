@@ -12,6 +12,7 @@ import {
   REJECT_REASONS,
   STATUS_LABEL,
   TABS,
+  OPTIONAL_TABS,
   filterQuery,
   getOrderDetail,
   listOrders,
@@ -44,20 +45,25 @@ import { LabelOptions } from "../_components/LabelOptions";
 import { docFromOrder } from "./docs/actions";
 import { addOrderNote, approveOrder, cancelOrder, markPaid, pickupOrder, refundOrder, rejectOrder, reopenOrder, shipOrder } from "./order-actions";
 import { BulkLabels, EditOrderForm } from "./orders/OrderForms";
+import { BulkStatus, FocusField, StatusMenu } from "./orders/StatusMenu";
+import { SENT_STATES, TO_SHIP, isPaidState, statusOptions, statusText } from "@/lib/order-status";
+import type { OrderStatus } from "../../../../generated/prisma/enums";
 import { confirmCodOrder, settleCod } from "./orders/cod-actions";
 import "../lot3.css";
 import { TaskPanel } from "./tasks/TaskPanel";
 import { DateRangeFilter } from "../_components/DateRangeFilter";
 
-type Mode = "reject" | "edit" | "pay" | "cancel" | "refund" | null;
-const MODES = ["reject", "edit", "pay", "cancel", "refund"] as const;
+type Mode = "reject" | "edit" | "pay" | "cancel" | "refund" | "ship" | null;
+const MODES = ["reject", "edit", "pay", "cancel", "refund", "ship"] as const;
 
 const baht = (satang: number) =>
   "฿" + (satang / 100).toLocaleString("th-TH", { minimumFractionDigits: satang % 100 ? 2 : 0, maximumFractionDigits: 2 });
 /** "YYYY-MM-DD" → "DD/MM/YYYY" */
 const dmy = (ymd: string) => ymd.split("-").reverse().join("/");
 
-const TAB_TONE: Record<Tab, SumTone> = { PENDING_VERIFICATION: "orange", COD: "orange", PAID: "blue", SHIPPED: "green", REJECTED: "red", AWAITING_SLIP: "gray", ALL: "violet" };
+const TAB_TONE: Record<Tab, SumTone> = { PENDING_VERIFICATION: "orange", COD: "orange", PAID: "blue", PROCESSING: "blue", ON_HOLD: "orange", SHIPPED: "green", DELIVERED: "green", REJECTED: "red", AWAITING_SLIP: "gray", CANCELLED: "gray", ALL: "violet" };
+/** แท็บที่ติ๊กเลือกหลายรายการได้ → เปลี่ยนสถานะได้เป็น… (พิมพ์ใบปะหน้าเฉพาะที่รอส่ง) */
+const BULK_TO: Partial<Record<Tab, OrderStatus[]>> = { PAID: ["PROCESSING"], PROCESSING: ["PAID"], ON_HOLD: ["PAID", "PROCESSING"], SHIPPED: ["DELIVERED"] };
 /** ยอดรวมของคำสั่งซื้อตามตัวกรอง → การ์ด/แถวท้ายตาราง (ใช้ SumTotals ร่วมกับหน้าเอกสารขาย) */
 function orderSumView(tab: Tab, t: OrderTotals, chips: string[], searching: boolean, cmp: Change | null): SumView {
   const stats: [string, string][] = [["จำนวน", `${t.count.toLocaleString("th-TH")} คำสั่งซื้อ`], ["ค่าส่ง", baht(t.shipping)]];
@@ -68,7 +74,7 @@ function orderSumView(tab: Tab, t: OrderTotals, chips: string[], searching: bool
     tone: TAB_TONE[tab],
     chips,
     rowChips: searching ? [...chips.slice(0, -1), "ผลการค้นหา"] : chips,
-    label: tab === "SHIPPED" ? "ยอดขายที่จัดส่งแล้ว" : tab === "COD" ? "ยอดเก็บเงินปลายทางรวม" : "ยอดคำสั่งซื้อรวม",
+    label: tab === "SHIPPED" ? "ยอดขายที่จัดส่งแล้ว" : tab === "DELIVERED" ? "ยอดขายที่สำเร็จแล้ว" : tab === "COD" ? "ยอดเก็บเงินปลายทางรวม" : tab === "CANCELLED" ? "ยอดที่ยกเลิก" : "ยอดคำสั่งซื้อรวม",
     amount: baht(t.total),
     stats,
     note: t.cancelled ? `ไม่รวมที่ยกเลิก ${t.cancelled.toLocaleString("th-TH")} รายการ` : "รวมทุกหน้าตามตัวกรอง",
@@ -106,7 +112,9 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
   const f = parseFilter(sp);
   const open = typeof sp.open === "string" ? sp.open.slice(0, 40) : null;
   const mode: Mode = MODES.find((m) => m === sp.mode) ?? null;
-  const bulk = f.tab === "PAID";
+  const bulkTo = BULK_TO[f.tab] ?? [];
+  const bulk = bulkTo.length > 0;
+  const owner = admin.role === "OWNER";
   const today = bkkToday();
   const span = orderSpan(f, today);
   const quick = f.range in RANGE_QUICK ? RANGE_QUICK[f.range as keyof typeof RANGE_QUICK] : null;
@@ -142,7 +150,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
               พิมพ์ใบปะหน้ารอส่ง ({stats.toShip})
             </a>
           )}
-          {count("PAID") > 0 && (
+          {count("PAID") + count("PROCESSING") > 0 && (
             <Link className="btn btn-outline" href="/admin/orders/shipping">ใส่เลขพัสดุหลายรายการ (CSV)</Link>
           )}
           {firstPending ? (
@@ -173,8 +181,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
         )}
         <a className="kpi" href={href({ tab: "PAID", page: 1 })}>
           <span>ชำระแล้ว รอจัดส่ง</span>
-          <b className="num">{count("PAID")}</b>
-          <small>ต้องใส่เลขพัสดุ</small>
+          <b className="num">{count("PAID") + count("PROCESSING")}</b>
+          <small>{count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ"}{count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : ""}</small>
         </a>
         <div className="kpi">
           <span>ยอดขายวันนี้ (ยืนยันแล้ว)</span>
@@ -195,7 +203,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
       <section className="panel">
         <div className="toolbar">
           <div className="tabs" role="tablist">
-            {TABS.map(([k, l]) => (
+            {TABS.filter(([k]) => !OPTIONAL_TABS.has(k) || f.tab === k || (k !== "ALL" && count(k) > 0)).map(([k, l]) => (
               <a key={k} className={`tab ${f.tab === k ? "on" : ""}`} role="tab" aria-selected={f.tab === k} href={href({ tab: k, page: 1 })}>
                 {l}
                 <em>{k === "ALL" ? allCount : count(k)}</em>
@@ -203,7 +211,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
             ))}
           </div>
           <form className="search" role="search" action="/admin">
-            {f.tab !== "PENDING_VERIFICATION" && <input type="hidden" name="tab" value={f.tab} />}
+            {f.tab !== "ALL" && <input type="hidden" name="tab" value={f.tab} />}
             {f.range !== "all" && <input type="hidden" name="range" value={f.range} />}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <label className="sr-only" htmlFor="q">ค้นหาคำสั่งซื้อ</label>
@@ -218,7 +226,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
         />
         {(f.range === "custom" || list.badRange) && (
           <form className="toolbar2" action="/admin">
-            {f.tab !== "PENDING_VERIFICATION" && <input type="hidden" name="tab" value={f.tab} />}
+            {f.tab !== "ALL" && <input type="hidden" name="tab" value={f.tab} />}
             {f.q && <input type="hidden" name="q" value={f.q} />}
             <input type="hidden" name="range" value="custom" />
             <DateRangeFilter key={`${f.from}|${f.to}`} from={f.from} to={f.to} />
@@ -226,10 +234,11 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
           </form>
         )}
         {bulk && list.rows.length > 0 && (
-          <>
+          <div className="bulk-wrap">
             <form id="bulkForm" hidden />
-            <BulkLabels formId="bulkForm" />
-          </>
+            {TO_SHIP.includes(f.tab as OrderStatus) && <BulkLabels formId="bulkForm" />}
+            <BulkStatus formId="bulkForm" targets={bulkTo} />
+          </div>
         )}
 
         <table className="tbl">
@@ -281,7 +290,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     <b>{baht(o.totalSatang)}</b>
                   </td>
                   <td className="c-st">
-                    <span className={`st st-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                    <span className={`st st-${o.status}`}>{statusText(o.status, o.refunded)}</span>
                   </td>
                   <td className="c-flags">
                     <div className="flags">
@@ -304,11 +313,14 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     <RowActions
                       name={o.orderNo}
                       before={
-                        ["PAID", "SHIPPED"].includes(o.status) ? (
+                        <>
+                        <StatusMenu orderNo={o.orderNo} status={o.status} label={statusText(o.status, o.refunded)} openHref={rowHref} options={statusOptions({ status: o.status, paymentMethod: o.paymentMethod, shippingMethod: o.shippingMethod, codSettled: o.codSettled }, owner)} />
+                        {o.status !== "ON_HOLD" && isPaidState(o.status) && o.shippingMethod !== "pickup" ? (
                           <a className="ra ra-print" href={`/admin/print/labels?orders=${encodeURIComponent(o.orderNo)}&size=A6&auto=1`} target="_blank" rel="noopener" data-tip="พิมพ์ใบปะหน้า" aria-label={`พิมพ์ใบปะหน้า ${o.orderNo}`}>
                             {Icons.print}
                           </a>
-                        ) : undefined
+                        ) : null}
+                        </>
                       }
                       viewHref={rowHref}
                       viewNewTab={false}
@@ -472,7 +484,8 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
               </CopyButton>
             </h2>
             <span className="sub">
-              <span className={`st st-${o.status}`}>{STATUS_LABEL[o.status]}</span> · {fmt(o.createdAt)}
+              <StatusMenu variant="pill" orderNo={o.orderNo} status={o.status} label={statusText(o.status, !!o.refundedAt)} openHref={here()}
+                options={statusOptions({ status: o.status, paymentMethod: o.paymentMethod, shippingMethod: o.shippingMethod, codSettled: !!o.codSettledAt }, owner)} /> · {fmt(o.createdAt)}
               {o.channel === "ADMIN" && " · สร้างจากหลังร้าน"}
               {o.paymentMethod === "COD" && <> · <span className="chip warn" id="codChip">เก็บเงินปลายทาง</span></>}
               {o.shippingMethod === "pickup" && <> · <span className="chip gray">รับที่ร้าน</span></>}
@@ -617,7 +630,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 </form>
               </div>
             )}
-            {o.paymentMethod === "COD" && o.status === "SHIPPED" && (
+            {o.paymentMethod === "COD" && SENT_STATES.includes(o.status) && (
               <div className="box" id="codSettleBox">
                 <h3>เงินเก็บปลายทาง</h3>
                 {o.codSettledAt ? (
@@ -672,7 +685,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 </form>
               </div>
             )}
-            {o.status === "PAID" && o.shippingMethod === "pickup" && (
+            {TO_SHIP.includes(o.status) && o.shippingMethod === "pickup" && (
               <div className="act" id="pickupBox">
                 <h3>ลูกค้ารับสินค้าที่ร้าน</h3>
                 <p className="l3-note">ไม่ต้องส่งพัสดุ — เมื่อลูกค้ามารับสินค้าแล้ว กดปุ่มด้านล่างเพื่อปิดคำสั่งซื้อ (สถานะ &quot;จัดส่งแล้ว&quot; · ไม่มีเลขพัสดุ)</p>
@@ -689,8 +702,8 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 </form>
               </div>
             )}
-            {o.status === "PAID" && o.shippingMethod !== "pickup" && (
-              <div className="act">
+            {TO_SHIP.includes(o.status) && o.shippingMethod !== "pickup" && (
+              <div className="act" id="shipBox">
                 <h3>จัดส่งสินค้า</h3>
                 <form action={shipOrder} className="ship-form">
                   <input type="hidden" name="orderNo" value={o.orderNo} />
@@ -705,6 +718,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                       <input id="trackNo" name="trackingNo" autoComplete="off" required minLength={6} placeholder="สแกนหรือพิมพ์เลขพัสดุ" style={trackErr ? { borderColor: "var(--c-err)" } : undefined} />
                     </div>
                   </div>
+                  {mode === "ship" && <FocusField id="trackNo" />}
                   {trackErr && <p className="err-msg" role="alert">กรุณากรอกเลขพัสดุให้ถูกต้อง (ตัวอักษร/ตัวเลขอย่างน้อย 6 ตัว)</p>}
                   <div className="act-row">
                     <button className="btn btn-dark" type="submit">บันทึกและแจ้งจัดส่ง</button>
@@ -712,13 +726,26 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 </form>
               </div>
             )}
-            {o.status === "SHIPPED" && (
+            {SENT_STATES.includes(o.status) && (
               <div className="box" id="shippedBox">
                 <h3>การจัดส่ง</h3>
                 <div className="track">
                   {o.carrier}
                   {o.trackingNo ? <><br /><b className="num">{o.trackingNo}</b></> : null}
                 </div>
+                {o.shippedAt && <p className="sub" style={{ marginTop: 6 }}>ส่งเมื่อ {fmt(o.shippedAt)}</p>}
+                {o.status === "DELIVERED" ? (
+                  <p className="ok-box" style={{ marginTop: 10 }} id="deliveredNote">ลูกค้าได้รับสินค้าแล้ว{o.deliveredAt ? ` · ${fmt(o.deliveredAt)}` : ""}</p>
+                ) : (
+                  <p className="l3-note" style={{ marginTop: 10 }}>ลูกค้าได้รับของแล้ว? เปลี่ยนสถานะเป็น &quot;สำเร็จ&quot; ได้จากป้ายสถานะด้านบน</p>
+                )}
+              </div>
+            )}
+            {o.status === "ON_HOLD" && (
+              <div className="warn-box" id="holdBox" role="status">
+                <b>พักไว้</b>{o.holdReason ? ` — ${o.holdReason}` : ""}
+                <br />
+                <span className="sub">ชำระเงินแล้ว (ตัดสต็อกแล้ว) · พร้อมส่งเมื่อไหร่ เปลี่ยนสถานะเป็น &quot;ชำระแล้ว · รอส่ง&quot; หรือ &quot;กำลังดำเนินการ&quot; จากป้ายสถานะด้านบน</span>
               </div>
             )}
             {o.status === "REJECTED" && (
@@ -834,7 +861,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                   </div>
                   <label className="chk-row">
                     <input type="checkbox" name="restock" defaultChecked />
-                    คืนสินค้าเข้าสต็อก{o.status === "SHIPPED" ? " (ได้รับสินค้าคืนแล้ว)" : ""}
+                    คืนสินค้าเข้าสต็อก{SENT_STATES.includes(o.status) ? " (ได้รับสินค้าคืนแล้ว)" : ""}
                   </label>
                   {liveDocs.length > 0 && (
                     <p className="warn-box">หลังยกเลิก ต้องยกเลิกเอกสารที่เกี่ยวข้องด้วย: {liveDocs.map((d) => d.docNo).join(", ")}</p>
@@ -870,7 +897,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                     ))}
                   </ul>
                 )}
-                {(o.status === "PAID" || o.status === "SHIPPED") && (
+                {isPaidState(o.status) && (
                   <div className="act-row" style={{ marginBottom: 12 }}>
                     {!o.documents.some((d) => d.type === "RECEIPT" && d.status !== "VOID") && (
                       <form action={docFromOrder}>
@@ -898,7 +925,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                     </form>
                   </div>
                 )}
-                {o.status !== "CANCELLED" && o.shippingMethod !== "pickup" && (o.status === "PAID" || o.status === "SHIPPED" || o.documents.length > 0) && (
+                {o.status !== "CANCELLED" && o.shippingMethod !== "pickup" && (isPaidState(o.status) || o.documents.length > 0) && (
                   // ยอดเก็บเงินปลายทาง = ยอดคำสั่งซื้อ COD (กำหนดตามคำสั่งซื้อ แก้ในใบปะหน้าไม่ได้)
                   <LabelOptions target={`orders=${encodeURIComponent(o.orderNo)}`} idKey={o.orderNo} codFixed={o.paymentMethod === "COD" ? o.totalSatang : 0}
                     to={{ name: o.customerName, phone: formatPhone(o.phone), addr: addrLine({ line: o.addressLine, sub: o.subdistrict, dist: o.district, prov: o.province }, { noZip: true }), zip: o.postalCode }} />
@@ -973,7 +1000,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 {editable ? (
                   <a className="btn btn-ghost btn-sm" href={here("edit")} id="editBtn">แก้ไข</a>
                 ) : (
-                  <span className="sub" style={{ fontWeight: 400 }} id="editLocked">{o.status === "SHIPPED" ? "จัดส่งแล้ว — แก้ไขไม่ได้" : "แก้ไขไม่ได้"}</span>
+                  <span className="sub" style={{ fontWeight: 400 }} id="editLocked">{SENT_STATES.includes(o.status) ? "จัดส่งแล้ว — แก้ไขไม่ได้" : "แก้ไขไม่ได้"}</span>
                 )}
               </h3>
               <div className="kv">

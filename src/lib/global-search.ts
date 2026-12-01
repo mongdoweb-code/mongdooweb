@@ -1,5 +1,6 @@
 // ค้นหาทั้งระบบหลังบ้าน (A27, Ctrl+K หรือ /) — คำสั่งซื้อ เอกสารขาย ลูกค้า สินค้า ใบสั่งซื้อ + ทางลัดไปหน้าต่างๆ
 // ตามสิทธิ์: พนักงานไม่เห็นหน้าเฉพาะเจ้าของร้าน/คำขอ PDPA และไม่มีข้อมูลต้นทุนในผลค้นหาเลย
+import { STATUS_LABEL } from "@/lib/order-status";
 import "server-only";
 import type { CurrentAdmin } from "@/lib/auth";
 import { phoneDigits } from "@/lib/format";
@@ -8,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 
 export type SearchHit = { group: string; title: string; detail: string; href: string };
 
-const ORDER_ST: Record<string, string> = { AWAITING_SLIP: "รอโอน", PENDING_VERIFICATION: "รอตรวจสลิป", PAID: "ชำระแล้ว", SHIPPED: "จัดส่งแล้ว", REJECTED: "สลิปไม่ผ่าน", CANCELLED: "ยกเลิก" };
+const ORDER_ST: Record<string, string> = STATUS_LABEL;
 const DOC_TH: Record<string, string> = { QUOTATION: "ใบเสนอราคา", INVOICE: "ใบแจ้งหนี้", RECEIPT: "ใบเสร็จ", CREDIT_NOTE: "ใบลดหนี้", DELIVERY: "ใบส่งของ" };
 
 /** หน้าหลังบ้านสำหรับ "ไปที่…" (ownerOnly = เฉพาะเจ้าของร้าน) */

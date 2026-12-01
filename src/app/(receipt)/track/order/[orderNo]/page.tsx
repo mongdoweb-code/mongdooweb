@@ -30,7 +30,10 @@ const STATUS: Record<string, string> = {
   AWAITING_SLIP: "รอชำระเงิน",
   PENDING_VERIFICATION: "รอตรวจสอบการชำระเงิน",
   PAID: "ชำระเงินแล้ว · รอจัดส่ง",
+  PROCESSING: "ชำระเงินแล้ว · กำลังเตรียมจัดส่ง",
+  ON_HOLD: "ชำระเงินแล้ว · กำลังเตรียมสินค้า",
   SHIPPED: "จัดส่งแล้ว",
+  DELIVERED: "ได้รับสินค้าแล้ว",
   REJECTED: "สลิปไม่ผ่าน · รอแนบสลิปใหม่",
   CANCELLED: "ยกเลิกแล้ว",
 };
@@ -43,7 +46,7 @@ export default async function PublicOrderPage({ params, searchParams }: PageProp
   const s = await getSettings();
   const pickup = o.shippingMethod === "pickup";
   const cod = o.paymentMethod === "COD";
-  const status = cod && o.status === "PENDING_VERIFICATION" ? "รอร้านยืนยัน (เก็บเงินปลายทาง)" : cod && o.status === "PAID" ? "ร้านยืนยันแล้ว · รอจัดส่ง" : STATUS[o.status];
+  const status = cod && o.status === "PENDING_VERIFICATION" ? "รอร้านยืนยัน (เก็บเงินปลายทาง)" : cod && o.status === "PAID" ? "ร้านยืนยันแล้ว · รอจัดส่ง" : cod && o.status === "PROCESSING" ? "ร้านยืนยันแล้ว · กำลังเตรียมจัดส่ง" : STATUS[o.status];
   const banks = parseBankAccounts(s.bankAccounts);
   const unpaid = !cod && ["AWAITING_SLIP", "REJECTED"].includes(o.status);
   const logo = (s.logoKey && mediaUrl(s.logoKey)) || "/img/doc-logo.png";
