@@ -2,8 +2,10 @@
 import { SHOP_THEME_BOOT } from "@/lib/shop-theme";
 import { getStorefrontExtras } from "@/lib/shop-public";
 import { TypographyStyle } from "@/components/TypographyStyle";
+import { SelectEnhancer } from "@/components/select-enhancer/SelectEnhancer";
 import "./checkout.css";
 import "../(shop)/shop-theme.css";
+import "@/components/select-enhancer/select-enhancer.css";
 import "./checkout-dark.generated.css";
 
 export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
@@ -15,6 +17,7 @@ export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
       <TypographyStyle css={extras.typoCss} url={extras.typoUrl} />
       {extras.gradCss && <style data-gradient>{extras.gradCss}</style>}
       {children}
+      <SelectEnhancer variant="shop" />
     </>
   );
 }

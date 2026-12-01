@@ -518,3 +518,53 @@ html[data-theme="dark"] .cod-pane {
     border: 1.5px solid var(--c-ink);
     background: #1C1E24
 }
+/*  src/components/select-enhancer/select-enhancer.css  */
+html[data-theme="dark"] .sx-shop {
+    background: var(--c-white);
+    color: var(--c-ink);
+    border: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .sx-shop .sx-search {
+    border-bottom: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .sx-shop .sx-search svg {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .sx-shop .sx-search input {
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .sx-shop .sx-count {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .sx-shop .sx-list {
+    outline: none
+}
+html[data-theme="dark"] .sx-shop .sx-group {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .sx-shop .sx-opt.hi {
+    background: var(--c-cream)
+}
+html[data-theme="dark"] .sx-shop .sx-opt.cur {
+    background: #261912;
+    color: #E68560
+}
+html[data-theme="dark"] .sx-shop .sx-opt.cur.hi {
+    background: #1F140F
+}
+html[data-theme="dark"] .sx-shop .sx-opt.dis {
+    color: var(--c-muted);
+    background: none
+}
+html[data-theme="dark"] .sx-shop .sx-none {
+    color: var(--c-muted)
+}
+@media (forced-colors:active) {
+    html[data-theme="dark"] .sx-shop .sx-opt.hi,
+html[data-theme="dark"] .sx-shop .sx-opt.cur {
+        outline: 2px solid Highlight
+    }
+}

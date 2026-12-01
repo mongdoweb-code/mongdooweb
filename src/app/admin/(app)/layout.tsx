@@ -6,7 +6,7 @@ import { SideToggle } from "../_components/AdminClient";
 import { AdminNav } from "../_components/AdminNav";
 import { TopTools } from "../_components/TopTools";
 import { SaveCenter } from "../_components/SaveCenter";
-import { SelectEnhancer } from "../_components/SelectEnhancer";
+import { SelectEnhancer } from "@/components/select-enhancer/SelectEnhancer";
 import { Ico, type IconKey } from "../_components/admin-icons";
 import { menuFor, type MenuBadge } from "@/lib/admin-menu";
 import { QuickBar } from "../_components/QuickBar";

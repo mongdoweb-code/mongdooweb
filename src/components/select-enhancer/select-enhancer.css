@@ -1,0 +1,27 @@
+/* ช่องเลือก (<select>) ของหน้าร้าน + หน้าชำระเงิน — ลูกศรเดียวกันทุกช่อง + รายการตามธีมร้าน (SelectEnhancer variant="shop")
+   ธีมกลางคืนสร้างอัตโนมัติ (npm run gen:shop-dark) · มือถือ/แท็บเล็ตใช้ตัวเลือกของเครื่อง (เฉพาะหน้าตาช่องที่เปลี่ยน) */
+html[data-theme] select:not([multiple]):not([size]):not([data-native]){-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A847A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px 16px!important;padding-right:40px!important;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,box-shadow .15s}
+html[data-theme] select:not([multiple]):not([size]):not([data-native]):hover:not(:disabled){border-color:#B9B3A8}
+html[data-theme] select:not([multiple]):not([size]):not([data-native])[aria-expanded="true"]{border-color:var(--c-orange);box-shadow:0 0 0 3px rgba(242,107,56,.18)}
+html[data-theme] select:disabled{cursor:not-allowed;opacity:.6}
+.sx-shop{position:fixed;z-index:1200;display:flex;flex-direction:column;background:var(--c-white);color:var(--c-ink);border:1px solid var(--c-line);border-radius:10px;box-shadow:0 16px 40px rgba(20,16,10,.18),0 2px 6px rgba(20,16,10,.08);overflow:hidden;font-size:15px;animation:sxs-in .12s ease-out}
+.sx-shop.up{transform:translateY(-100%);animation-name:sxs-in-up}
+@keyframes sxs-in{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
+@keyframes sxs-in-up{from{opacity:0;margin-top:4px}to{opacity:1;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.sx-shop{animation:none}}
+.sx-shop .sx-search{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--c-line);flex:none}
+.sx-shop .sx-search svg{width:17px;height:17px;color:var(--c-muted);flex:none}
+.sx-shop .sx-search input{flex:1;min-width:0;height:34px;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--c-ink)}
+.sx-shop .sx-count{font-size:12px;color:var(--c-muted);white-space:nowrap}
+.sx-shop .sx-list{list-style:none;margin:0;padding:6px;overflow:auto;outline:none;overscroll-behavior:contain;scrollbar-width:thin}
+.sx-shop .sx-group{padding:8px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--c-muted)}
+.sx-shop .sx-opt{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 12px;border-radius:8px;cursor:pointer;line-height:1.45}
+.sx-shop .sx-opt.in{padding-left:20px}
+.sx-shop .sx-lbl{flex:1;min-width:0}
+.sx-shop .sx-opt.hi{background:var(--c-cream)}
+.sx-shop .sx-opt.cur{background:#FFF1EA;color:#B5461C;font-weight:600}
+.sx-shop .sx-opt.cur.hi{background:#FFE6D9}
+.sx-shop .sx-opt.dis{color:var(--c-muted);opacity:.55;cursor:not-allowed;background:none}
+.sx-shop .sx-ok{width:17px;height:17px;flex:none}
+.sx-shop .sx-none{padding:16px 12px;color:var(--c-muted);font-size:14px;text-align:center}
+@media (forced-colors:active){.sx-shop .sx-opt.hi,.sx-shop .sx-opt.cur{outline:2px solid Highlight}}
