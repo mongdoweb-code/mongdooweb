@@ -31,6 +31,8 @@ import {
   type Tab,
 } from "@/lib/admin-orders";
 import { QUICK_LABEL, change, prevSpan, type Change } from "@/lib/date-ranges";
+import { cookies } from "next/headers";
+import { OrdersViewToggles } from "./OrdersViewToggles";
 import { QuickRanges, SumCard, SumRows, type SumTone, type SumView } from "../_components/SumTotals";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
@@ -98,6 +100,9 @@ const ICON = {
 export default async function OrdersPage({ searchParams }: PageProps<"/admin">) {
   const admin = await requireAdmin();
   const sp = await searchParams;
+  // แสดง/ซ่อน กราฟยอดขาย + รายละเอียดใต้การ์ดยอดรวม (จำค่าในคุกกี้ — OrdersViewToggles)
+  const vc = (await cookies()).get("mdw_orders_view")?.value ?? ""; // = คุกกี้ใน OrdersViewToggles.tsx
+  const view = { chart: !vc.includes("c0"), sum: !vc.includes("s0") };
   const f = parseFilter(sp);
   const open = typeof sp.open === "string" ? sp.open.slice(0, 40) : null;
   const mode: Mode = MODES.find((m) => m === sp.mode) ?? null;
@@ -118,7 +123,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
   const href = (patch: Parameters<typeof filterQuery>[1]) => `/admin${filterQuery(f, patch)}`;
 
   return (
-    <main className="main" id="page-orders">
+    <main className="main" id="page-orders" data-hide-chart={view.chart ? undefined : ""} data-hide-sumstats={view.sum ? undefined : ""}>
       <AutoRefresh pending={pend} />
       <div className="page-head">
         <div>
@@ -184,6 +189,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
         <SumCard v={sv} />
       </div>
 
+      <OrdersViewToggles initial={view} />
       <SalesChart days={stats.days} />
 
       <section className="panel">
