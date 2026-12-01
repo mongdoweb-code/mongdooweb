@@ -137,6 +137,19 @@ section{padding:96px 0}
 .mp-best .pr{font-weight:700}
 .mp-best button{height:40px;padding:0 12px;background:var(--c-black);color:#fff;font-size:13px;font-weight:600}
 .mp-best button:hover{background:var(--c-orange)}
+.mp-best b a{color:inherit}
+.mp-best b a:hover,.mp-best b a:focus-visible{color:var(--c-orange)}
+.mega-in.no-promo{grid-template-columns:1fr}
+/* สีกล่องตัวช่วยเลือกไฟ (หลังบ้าน → เมนูหมวดสินค้า) */
+.mp-finder.mp-f-orange{background:#B94A1B}
+.mp-finder.mp-f-orange::after{background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%)}
+.mp-finder.mp-f-orange small{color:#fff;opacity:.9}
+.mp-finder.mp-f-orange p{color:#fff5ee}
+.mp-finder.mp-f-orange b{color:#fff}
+.mp-finder.mp-f-orange a{border-bottom-color:currentColor}
+.mp-finder.mp-f-cream{background:var(--c-cream);color:var(--c-black);border:1px solid var(--c-line)}
+.mp-finder.mp-f-cream p{color:var(--c-muted)}
+.mp-finder.mp-f-cream a{color:var(--c-black)}
 .mega-foot{border-top:1px solid var(--c-line);background:#FBFAF7}
 .mega-foot .container{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;font-size:14px;color:var(--c-muted)}
 .mega-foot a{font-weight:600;color:var(--c-ink);display:inline-flex;align-items:center;min-height:44px}

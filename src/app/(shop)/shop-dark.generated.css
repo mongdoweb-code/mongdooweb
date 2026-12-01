@@ -158,6 +158,42 @@ html[data-theme="dark"] .mp-best button {
 html[data-theme="dark"] .mp-best button:hover {
     background: var(--c-orange)
 }
+html[data-theme="dark"] .mp-best b a {
+    color: inherit
+}
+html[data-theme="dark"] .mp-best b a:hover,
+html[data-theme="dark"] .mp-best b a:focus-visible {
+    color: var(--c-orange)
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange {
+    background: #B94A1B
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange::after {
+    background: radial-gradient(circle,rgba(255,255,255,.35),transparent 65%)
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange small {
+    color: #fff
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange p {
+    color: #fff5ee
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange b {
+    color: #fff
+}
+html[data-theme="dark"] .mp-finder.mp-f-orange a {
+    border-bottom-color: currentColor
+}
+html[data-theme="dark"] .mp-finder.mp-f-cream {
+    background: var(--c-cream);
+    color: var(--c-ink);
+    border: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .mp-finder.mp-f-cream p {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .mp-finder.mp-f-cream a {
+    color: var(--c-ink)
+}
 html[data-theme="dark"] .mega-foot {
     border-top: 1px solid var(--c-line);
     background: #1B1D23
