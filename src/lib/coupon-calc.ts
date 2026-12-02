@@ -16,7 +16,8 @@ export type CouponRule = {
   isActive: boolean;
 };
 
-export type CouponLine = { categoryId: string; lineSatang: number };
+/** extraCategoryIds = หมวดเพิ่มเติมของสินค้า (คูปองเฉพาะหมวดใช้ได้ถ้าหมวดใดหมวดหนึ่งตรง) */
+export type CouponLine = { categoryId: string; lineSatang: number; extraCategoryIds?: string[] };
 
 export type CouponResult =
   | { ok: true; discountSatang: number; eligibleSatang: number }
@@ -72,7 +73,7 @@ export function evaluateCoupon(c: CouponRule, lines: CouponLine[], now: Date = n
   const subtotal = lines.reduce((s, l) => s + l.lineSatang, 0);
   if (subtotal < c.minOrderSatang) return fail("minOrder");
   const scope = new Set(c.categoryIds);
-  const eligibleSatang = lines.filter((l) => !scope.size || scope.has(l.categoryId)).reduce((s, l) => s + l.lineSatang, 0);
+  const eligibleSatang = lines.filter((l) => !scope.size || scope.has(l.categoryId) || !!l.extraCategoryIds?.some((c) => scope.has(c))).reduce((s, l) => s + l.lineSatang, 0);
   if (eligibleSatang <= 0) return fail("noEligible");
   const discountSatang = discountFor(c, eligibleSatang);
   if (discountSatang <= 0) return fail("noEligible");

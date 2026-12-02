@@ -201,7 +201,7 @@ test("ส่งออกสินค้า CSV → แก้ → ตรวจ (p
   const res = await page.request.get("/admin/products/export");
   expect(res.status()).toBe(200);
   const lines = (await res.text()).replace(/^﻿/, "").trim().split(/\r\n/);
-  expect(lines[0]).toBe("sku,name,category,price,compare_at,stock,track_stock,in_stock,active,unit");
+  expect(lines[0]).toBe("sku,name,category,price,compare_at,stock,track_stock,in_stock,active,unit,extra_categories");
   const row = lines.find((l) => l.startsWith(P.sku + ","));
   expect(row).toBeTruthy();
   const newPrice = (P.price / 100 + 1).toFixed(2);

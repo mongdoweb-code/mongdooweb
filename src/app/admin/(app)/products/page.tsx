@@ -1,4 +1,5 @@
 // /admin/products — รายการสินค้า: ค้นหา กรองตามหมวด/สถานะ · ลากเรียงลำดับหน้าร้าน · ปักหมุด · เรียงตามคอลัมน์ · แบ่งหน้า
+import { productInCategory } from "@/lib/product-cats";
 import { PAID_STATES } from "@/lib/order-status";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -70,7 +71,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
     isService: false,
     AND: [
       statusWhere[status],
-      cat ? { categoryId: cat } : {},
+      cat ? productInCategory(cat) : {}, // หมวดหลักหรือหมวดเพิ่มเติม
       q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }, { keywords: { contains: q, mode: "insensitive" } }] } : {},
     ],
   };
@@ -94,9 +95,9 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
   const [rows, cats, counts, pinnedCount] = await Promise.all([
     pageIds
       ? prisma.product
-          .findMany({ where: { id: { in: pageIds } }, include: { category: { select: { nameTh: true } } } })
+          .findMany({ where: { id: { in: pageIds } }, include: { category: { select: { nameTh: true } }, extraCats: { select: { nameTh: true } } } })
           .then((list) => pageIds.map((id) => list.find((p) => p.id === id)!).filter(Boolean))
-      : prisma.product.findMany({ where, orderBy: orderBy[sortKey], skip: (page - 1) * per, take: per, include: { category: { select: { nameTh: true } } } }),
+      : prisma.product.findMany({ where, orderBy: orderBy[sortKey], skip: (page - 1) * per, take: per, include: { category: { select: { nameTh: true } }, extraCats: { select: { nameTh: true } } } }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, nameTh: true } }),
     prisma.product.groupBy({ by: ["isActive"], where: { isService: false }, _count: { _all: true } }),
     prisma.product.count({ where: { isService: false, isPinned: true } }),
@@ -172,7 +173,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
             </span>
           </div>
         </td>
-        <td className="sub p-cat" style={{ fontSize: 13 }}>{p.category.nameTh}</td>
+        <td className="sub p-cat" style={{ fontSize: 13 }}>{p.category.nameTh}{p.extraCats.length > 0 && <span className="pr-xcats" title={p.extraCats.map((c) => c.nameTh).join(", ")} data-xcats>+ {p.extraCats.length > 2 ? `${p.extraCats.slice(0, 2).map((c) => c.nameTh).join(", ")} +${p.extraCats.length - 2}` : p.extraCats.map((c) => c.nameTh).join(", ")}</span>}</td>
         <td className="r num">
           <InlineCell
             id={p.id} field="price" action={quickField} label={`ราคาขาย ${p.sku}`} value={p.priceSatang ? String(p.priceSatang / 100) : ""} placeholder="0 = สอบถามราคา"

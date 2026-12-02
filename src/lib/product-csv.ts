@@ -1,12 +1,13 @@
 // นำเข้า/ส่งออกสินค้าเป็น CSV — แก้ราคา สต็อก สถานะ ชื่อ หมวด หลายรายการในครั้งเดียว
 // จับคู่ด้วยรหัสสินค้า (SKU) · ช่องว่าง = ไม่เปลี่ยน · ตรวจทุกแถวก่อนยืนยัน
+import { EXTRA_CATS_MAX } from "@/lib/product-cats";
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { setStock } from "@/lib/stock";
 import { queueRestockIfAvailableNow } from "@/lib/stock-alerts";
 
-export const CSV_COLUMNS = ["sku", "name", "category", "price", "compare_at", "stock", "track_stock", "in_stock", "active", "unit"] as const;
+export const CSV_COLUMNS = ["sku", "name", "category", "price", "compare_at", "stock", "track_stock", "in_stock", "active", "unit", "extra_categories"] as const;
 export const CSV_HELP: Record<(typeof CSV_COLUMNS)[number], string> = {
   sku: "รหัสสินค้า (ใช้จับคู่ — ห้ามแก้)",
   name: "ชื่อสินค้า",
@@ -18,17 +19,18 @@ export const CSV_HELP: Record<(typeof CSV_COLUMNS)[number], string> = {
   in_stock: "มีสินค้า 1/0 (ใช้เมื่อไม่นับสต็อก)",
   active: "เปิดขาย 1/0",
   unit: "หน่วย เช่น ชิ้น ชุด ม้วน",
+  extra_categories: "หมวดเพิ่มเติม (สินค้าแสดงในหลายหมวด) คั่นด้วย | เช่น garden-light|uplight — ว่าง = ไม่เปลี่ยน · - = ล้างทั้งหมด",
 };
 
 const baht = (s: number | null) => (s == null ? "" : (s / 100).toFixed(2).replace(/\.00$/, ""));
 
 export async function exportRows() {
-  const list = await prisma.product.findMany({ where: { isService: false }, orderBy: [{ category: { sortOrder: "asc" } }, { name: "asc" }], include: { category: { select: { slug: true } } } });
+  const list = await prisma.product.findMany({ where: { isService: false }, orderBy: [{ category: { sortOrder: "asc" } }, { name: "asc" }], include: { category: { select: { slug: true } }, extraCats: { select: { slug: true } } } });
   return [
     [...CSV_COLUMNS],
     ...list.map((p) => [
       p.sku, p.name, p.category.slug, baht(p.priceSatang), baht(p.compareAtSatang), p.trackStock ? p.stock : "",
-      p.trackStock ? 1 : 0, p.inStock ? 1 : 0, p.isActive ? 1 : 0, p.unit,
+      p.trackStock ? 1 : 0, p.inStock ? 1 : 0, p.isActive ? 1 : 0, p.unit, p.extraCats.map((c) => c.slug).join("|"),
     ]),
   ];
 }
@@ -38,7 +40,7 @@ export type ImportRow = { line: number; sku: string; name: string; productId?: s
 type Update = { productId: string; data: Prisma.ProductUpdateInput; stock: number | null };
 
 const LABEL: Record<string, string> = {
-  name: "ชื่อ", category: "หมวด", price: "ราคา", compare_at: "ราคาก่อนลด", stock: "สต็อก", track_stock: "นับสต็อก", in_stock: "มีสินค้า", active: "เปิดขาย", unit: "หน่วย",
+  name: "ชื่อ", category: "หมวด", price: "ราคา", compare_at: "ราคาก่อนลด", stock: "สต็อก", track_stock: "นับสต็อก", in_stock: "มีสินค้า", active: "เปิดขาย", unit: "หน่วย", extra_categories: "หมวดเพิ่มเติม",
 };
 const yes = (v: string) => (/^(1|y|yes|true|ใช่|เปิด|on)$/i.test(v) ? true : /^(0|n|no|false|ไม่|ปิด|off)$/i.test(v) ? false : null);
 const money = (v: string) => {
@@ -50,7 +52,7 @@ const onOff = (b: boolean) => (b ? "ใช่" : "ไม่");
 /** ตรวจทุกแถว → รายการเปลี่ยนแปลง + ข้อผิดพลาด (ยังไม่บันทึก) */
 export async function checkImport(rows: Record<string, string>[]) {
   const [products, cats] = await Promise.all([
-    prisma.product.findMany({ where: { isService: false }, include: { category: { select: { slug: true, nameTh: true } } } }),
+    prisma.product.findMany({ where: { isService: false }, include: { category: { select: { slug: true, nameTh: true } }, extraCats: { select: { id: true, nameTh: true } } } }),
     prisma.category.findMany({ select: { id: true, slug: true, nameTh: true } }),
   ]);
   const bySku = new Map(products.map((p) => [p.sku.toLowerCase(), p]));
@@ -81,7 +83,26 @@ export async function checkImport(rows: Record<string, string>[]) {
     if (v("category")) {
       const c = catOf(v("category"));
       if (!c) errs.push(`ไม่พบหมวด "${v("category")}"`);
-      else if (c.id !== p.categoryId) { data.category = { connect: { id: c.id } }; add("category", p.category.nameTh, c.nameTh); }
+      else if (c.id !== p.categoryId) {
+        data.category = { connect: { id: c.id } };
+        add("category", p.category.nameTh, c.nameTh);
+        if (p.extraCats.some((x) => x.id === c.id)) data.extraCats = { disconnect: { id: c.id } }; // หมวดหลักใหม่ไม่ซ้ำในหมวดเพิ่มเติม
+      }
+    }
+    // หมวดเพิ่มเติม: ว่าง = ไม่เปลี่ยน · "-" = ล้าง · ไม่รวมหมวดหลัก (ของแถวนี้ถ้าเปลี่ยน)
+    if (v("extra_categories")) {
+      const primary = v("category") ? catOf(v("category"))?.id ?? p.categoryId : p.categoryId;
+      const parts = v("extra_categories") === "-" ? [] : v("extra_categories").split("|").map((x) => x.trim()).filter(Boolean);
+      const found = parts.map((x) => [x, catOf(x)] as const);
+      const missing = found.filter(([, c]) => !c).map(([x]) => x);
+      const ids = [...new Set(found.map(([, c]) => c?.id).filter((x): x is string => !!x && x !== primary))];
+      if (missing.length) errs.push(`ไม่พบหมวดเพิ่มเติม "${missing.join(", ")}"`);
+      else if (ids.length > EXTRA_CATS_MAX) errs.push(`หมวดเพิ่มเติมได้สูงสุด ${EXTRA_CATS_MAX} หมวด`);
+      else if ([...ids].sort().join() !== p.extraCats.map((c) => c.id).sort().join()) {
+        data.extraCats = { set: ids.map((id) => ({ id })) };
+        const nm = (id: string) => cats.find((c) => c.id === id)?.nameTh ?? id;
+        add("extra_categories", p.extraCats.map((c) => c.nameTh).join(", ") || "—", ids.map(nm).join(", ") || "—");
+      }
     }
     let price = p.priceSatang;
     if (v("price")) {

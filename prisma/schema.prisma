@@ -113,6 +113,7 @@ model Category {
   datasheetTemplate Json?
   products    Product[]
   specAttrs   SpecAttribute[]
+  extraProducts Product[] @relation("ProductExtraCategory") // สินค้าที่เพิ่มหมวดนี้เป็นหมวดเพิ่มเติม
 }
 
 /// พื้นที่ใช้งาน — ใช้ในตัวช่วยเลือกไฟ (CATALOG.use)
@@ -198,6 +199,8 @@ model Product {
 
   categoryId  String
   category    Category            @relation(fields: [categoryId], references: [id])
+  /// หมวดเพิ่มเติม (สินค้าแสดงในหลายหมวด) — categoryId = หมวดหลัก (ลิงก์/เบรดครัมบ์/สเปก/รายงาน) · src/lib/product-cats.ts
+  extraCats   Category[]          @relation("ProductExtraCategory")
   orderItems  OrderItem[]
   docItems    SalesDocumentItem[]
   stockMoves  StockMovement[]

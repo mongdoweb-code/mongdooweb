@@ -15,7 +15,7 @@ export default async function SalePage() {
   await requireAdmin();
   const now = new Date();
   const [cats, counts, rows] = await Promise.all([
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, nameTh: true } }),
+    prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, nameTh: true, _count: { select: { extraProducts: { where: { isService: false, priceSatang: { gt: 0 } } } } } } }),
     prisma.product.groupBy({ by: ["categoryId"], where: { isService: false, priceSatang: { gt: 0 } }, _count: { _all: true } }),
     prisma.product.findMany({
       where: { salePriceSatang: { not: null }, isService: false },
@@ -24,7 +24,9 @@ export default async function SalePage() {
       take: 500,
     }),
   ]);
-  const count = new Map(counts.map((c) => [c.categoryId, c._count._all]));
+  // นับรวมสินค้าที่ตั้งหมวดนี้เป็นหมวดเพิ่มเติม (ลดทั้งหมวดใช้กับสินค้าเหล่านั้นด้วย)
+  const primary = new Map(counts.map((c) => [c.categoryId, c._count._all]));
+  const count = new Map(cats.map((c) => [c.id, (primary.get(c.id) ?? 0) + c._count.extraProducts]));
   const status = (r: (typeof rows)[number]) =>
     r.saleEndsAt && r.saleEndsAt <= now ? "ended" : r.saleStartsAt && r.saleStartsAt > now ? "scheduled" : r.salePriceSatang! < r.priceSatang ? "on" : "invalid";
   const LABEL = { on: ["ลดอยู่", "ok"], scheduled: ["ตั้งเวลาไว้", "warn"], ended: ["หมดเวลาแล้ว", ""], invalid: ["ราคาลดไม่ต่ำกว่าราคาขาย", "bad"] } as const;

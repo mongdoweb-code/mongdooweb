@@ -5,7 +5,9 @@ import { useFormAction } from "../../_components/useFormAction";
 import { bulkEditProducts, type Lot9State } from "./lot9-actions";
 
 const OPS = [
-  ["category", "ย้ายหมวด"],
+  ["category", "ย้ายหมวดหลัก"],
+  ["addCat", "เพิ่มเข้าหมวด (หมวดเพิ่มเติม)"],
+  ["removeCat", "เอาออกจากหมวดเพิ่มเติม"],
   ["price", "ปรับราคา"],
   ["active", "เปิดขาย"],
   ["inactive", "ปิดขาย"],
@@ -48,8 +50,8 @@ export function BulkBar({ categories }: { categories: { id: string; name: string
           </option>
         ))}
       </select>
-      {op === "category" && (
-        <select name="categoryId" className="sel" aria-label="หมวดใหม่" {...bad("categoryId")}>
+      {(op === "category" || op === "addCat" || op === "removeCat") && (
+        <select name="categoryId" className="sel" aria-label={op === "category" ? "หมวดใหม่" : "หมวด"} {...bad("categoryId")}>
           <option value="">— เลือกหมวด —</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>

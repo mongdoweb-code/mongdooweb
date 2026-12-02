@@ -32,7 +32,7 @@ export async function siteMapCatalog(): Promise<SiteMapCategory[]> {
     prisma.category.findMany({ where: { isActive: true }, select: { id: true, slug: true, nameTh: true }, orderBy: { sortOrder: "asc" } }),
     prisma.product.findMany({
       where: { isActive: true, isService: false, category: { isActive: true } },
-      select: { id: true, slug: true, name: true, images: true, categoryId: true, updatedAt: true, variantGroupId: true, variantGroup: { select: { primaryId: true } } },
+      select: { id: true, slug: true, name: true, images: true, categoryId: true, extraCats: { select: { id: true } }, updatedAt: true, variantGroupId: true, variantGroup: { select: { primaryId: true } } },
       orderBy: [{ isPinned: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
     }),
   ]);
@@ -48,7 +48,7 @@ export async function siteMapCatalog(): Promise<SiteMapCategory[]> {
     slug: c.slug,
     name: c.nameTh,
     products: canonical
-      .filter((p) => p.categoryId === c.id)
+      .filter((p) => p.categoryId === c.id || p.extraCats.some((x) => x.id === c.id))
       .map((p) => ({ slug: p.slug, name: p.name, at: p.updatedAt.toISOString(), images: p.images.slice(0, 5) })),
   }));
 }

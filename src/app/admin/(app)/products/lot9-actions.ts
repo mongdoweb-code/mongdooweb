@@ -1,6 +1,7 @@
 "use server";
 // ล็อต 9 (หลังบ้าน): ไฟล์ดาวน์โหลด (A8), แก้หลายรายการพร้อมกัน (A12), ลดราคาตามเวลาทั้งหมวด (A3),
 // กลุ่มตัวเลือกสินค้า (A1) — ทุก action ตรวจสิทธิ์ บันทึก AdminLog และล้างแคชหน้าร้าน
+import { EXTRA_CATS_MAX, productInCategory } from "@/lib/product-cats";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { Prisma } from "../../../../../generated/prisma/client";
@@ -125,6 +126,17 @@ export async function bulkEditProducts(_prev: Lot9State, f: FormData): Promise<L
     if (!cat) return { error: "กรุณาเลือกหมวด", fields: ["categoryId"] };
     await prisma.product.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { categoryId: cat.id } });
     note = `ย้ายไปหมวด "${cat.nameTh}"`;
+    // หมวดหลักใหม่ไม่ต้องซ้ำในหมวดเพิ่มเติม
+    await prisma.$transaction(rows.map((r) => prisma.product.update({ where: { id: r.id }, data: { extraCats: { disconnect: { id: cat.id } } } })));
+  } else if (op === "addCat" || op === "removeCat") {
+    // หมวดเพิ่มเติม (สินค้าอยู่ได้หลายหมวด) — เพิ่ม: ข้ามสินค้าที่หมวดหลักเป็นหมวดนี้อยู่แล้ว/หมวดเพิ่มเติมครบจำนวน
+    const cat = await prisma.category.findUnique({ where: { id: str(f, "categoryId", 40) } });
+    if (!cat) return { error: "กรุณาเลือกหมวด", fields: ["categoryId"] };
+    const cur = await prisma.product.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { id: true, categoryId: true, extraCats: { select: { id: true } } } });
+    const todo = cur.filter((p) => (op === "addCat" ? p.categoryId !== cat.id && !p.extraCats.some((c) => c.id === cat.id) && p.extraCats.length < EXTRA_CATS_MAX : p.extraCats.some((c) => c.id === cat.id)));
+    skipped = cur.length - todo.length;
+    await prisma.$transaction(todo.map((p) => prisma.product.update({ where: { id: p.id }, data: { extraCats: op === "addCat" ? { connect: { id: cat.id } } : { disconnect: { id: cat.id } } } })));
+    note = op === "addCat" ? `เพิ่มเข้าหมวด "${cat.nameTh}" (หมวดเพิ่มเติม) ${todo.length} รายการ` : `เอาออกจากหมวดเพิ่มเติม "${cat.nameTh}" ${todo.length} รายการ`;
   } else if (op === "active" || op === "inactive") {
     await prisma.product.updateMany({ where: { id: { in: rows.map((r) => r.id) } }, data: { isActive: op === "active" } });
     note = op === "active" ? "เปิดขาย" : "ปิดขาย";
@@ -176,7 +188,9 @@ export async function bulkEditProducts(_prev: Lot9State, f: FormData): Promise<L
   await logProductDiffs(admin.id, `แก้หลายรายการ: ${note}`, before);
   refreshStorefront();
   refresh();
-  return { ok: `${note} แล้ว ${n} รายการ${skipped ? ` · ข้าม ${skipped} รายการที่เป็น "สอบถามราคา"` : ""}` };
+  const why = op === "addCat" ? "อยู่ในหมวดนี้แล้ว/หมวดเพิ่มเติมครบ" : op === "removeCat" ? "ไม่ได้อยู่ในหมวดเพิ่มเติมนี้" : "เป็น \"สอบถามราคา\"";
+  if (op === "addCat" || op === "removeCat") return { ok: `${note}${skipped ? ` · ข้าม ${skipped} รายการที่${why}` : ""}` };
+  return { ok: `${note} แล้ว ${n} รายการ${skipped ? ` · ข้าม ${skipped} รายการที่${why}` : ""}` };
 }
 
 // ---------------------------------------------------------------------------
@@ -188,7 +202,7 @@ export async function categorySale(_prev: Lot9State, f: FormData): Promise<Lot9S
   const cat = await prisma.category.findUnique({ where: { id: str(f, "categoryId", 40) } });
   if (!cat) return { error: "กรุณาเลือกหมวด", fields: ["categoryId"] };
   const products = await prisma.product.findMany({
-    where: { categoryId: cat.id, isService: false, ...(f.get("activeOnly") === "on" ? { isActive: true } : {}) },
+    where: { ...productInCategory(cat.id), isService: false, ...(f.get("activeOnly") === "on" ? { isActive: true } : {}) },
     select: { id: true, priceSatang: true },
   });
   const before = await snapshot(products.map((p) => p.id));
