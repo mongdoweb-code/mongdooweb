@@ -516,6 +516,7 @@ enum DateEra {
 enum SlideAlign {
   LEFT
   CENTER
+  RIGHT
 }
 
 model HeroSlide {
@@ -539,6 +540,11 @@ model HeroSlide {
   startAt   DateTime?
   endAt     DateTime?
   credit    String     @default("")
+  // ข้อความจัดรูปแบบ (หนา/เอียง/สี/ขนาด/ขึ้นบรรทัด) — null = ใช้ข้อความล้วนด้านบน · src/lib/slide-text.ts
+  eyebrowHtml  String?
+  titleHtml    String?
+  subtitleHtml String?
+  textStyle    Json? // รูปแบบกล่องข้อความ (SlideStyle) — null = หน้าตาเดิม
   updatedAt DateTime   @updatedAt
 
   @@index([isActive, sortOrder])

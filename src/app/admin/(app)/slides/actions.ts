@@ -7,6 +7,11 @@ import { requireAdmin, requireOwner } from "@/lib/auth";
 import { baseline, snapshot } from "@/lib/content-version";
 import { MediaError, saveImage } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
+import { sanitizeSlideHtml } from "@/lib/slide-html";
+import { SLIDE_LIMITS, escHtml, isSlideStyleDefault, parseSlideStyle, slideHtmlLines, slideHtmlText, type SlideField } from "@/lib/slide-text";
+import { Prisma } from "../../../../../generated/prisma/client";
+
+const DbNull = Prisma.DbNull;
 
 export type SlideState = { error?: string; fields?: string[]; ok?: string };
 const MAX_SLIDES = 8;
@@ -22,8 +27,24 @@ export async function saveSlide(_prev: SlideState, f: FormData): Promise<SlideSt
   const id = str(f, "id", 40);
   if (!id && (await prisma.heroSlide.count()) >= MAX_SLIDES) return { error: `มีสไลด์ครบ ${MAX_SLIDES} สไลด์แล้ว ลบสไลด์เก่าก่อน` };
   const bad: string[] = [];
-  const title = str(f, "title", 120);
+  // ข้อความ 3 ช่อง: มี HTML จากตัวแก้ไข → ทำความสะอาดแล้วได้ข้อความล้วนจากมัน · ไม่มี = ข้อความล้วนเดิม
+  const rich = (k: SlideField) => {
+    const raw = f.get(`${k}Html`);
+    if (typeof raw !== "string") return { text: str(f, k, SLIDE_LIMITS[k]), html: null as string | null };
+    const html = sanitizeSlideHtml(raw);
+    const text = slideHtmlText(html);
+    if (text.length > SLIDE_LIMITS[k] || slideHtmlLines(html) > SLIDE_LIMITS.lines[k]) bad.push(k);
+    // ไม่มีการจัดรูปแบบเลย = เก็บเป็นข้อความล้วนอย่างเดียว
+    return { text: text.slice(0, SLIDE_LIMITS[k]), html: html && html !== escHtml(text) ? html : null };
+  };
+  const ey = rich("eyebrow"), ti = rich("title"), su = rich("subtitle");
+  const title = ti.text;
   if (!title) bad.push("title");
+  let textStyle: Prisma.InputJsonValue | typeof DbNull = DbNull;
+  try {
+    const st = parseSlideStyle(JSON.parse(String(f.get("textStyle") ?? "{}")));
+    textStyle = isSlideStyleDefault(st) ? DbNull : (st as unknown as Prisma.InputJsonValue);
+  } catch {}
   const cta1Label = str(f, "cta1Label", 40);
   const cta1Href = str(f, "cta1Href", 300);
   if (!cta1Label) bad.push("cta1Label");
@@ -38,6 +59,7 @@ export async function saveSlide(_prev: SlideState, f: FormData): Promise<SlideSt
   if ((str(f, "startAt", 20) && !startAt) || (str(f, "endAt", 20) && !endAt) || (startAt && endAt && startAt >= endAt)) bad.push("endAt");
   const alt = str(f, "alt", 200);
   if (!alt) bad.push("alt");
+  if (bad.some((b) => b === "eyebrow" || b === "subtitle" || (b === "title" && title))) return { error: `ข้อความยาวเกินไป — ข้อความเล็ก ≤ ${SLIDE_LIMITS.eyebrow} ตัวอักษร/${SLIDE_LIMITS.lines.eyebrow} บรรทัด · หัวข้อ ≤ ${SLIDE_LIMITS.title}/${SLIDE_LIMITS.lines.title} บรรทัด · คำบรรยาย ≤ ${SLIDE_LIMITS.subtitle}/${SLIDE_LIMITS.lines.subtitle} บรรทัด`, fields: bad };
   if (bad.length) return { error: bad.includes("endAt") ? "วันเวลาสิ้นสุดต้องอยู่หลังวันเริ่ม" : bad.some((b) => b.endsWith("Href")) ? "ลิงก์ปุ่มต้องขึ้นต้นด้วย / # https:// tel: หรือ mailto:" : "กรุณาตรวจช่องที่มีกรอบสีแดง", fields: bad };
 
   let imageKey: string | null | undefined = undefined;
@@ -52,15 +74,19 @@ export async function saveSlide(_prev: SlideState, f: FormData): Promise<SlideSt
   const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, Math.round(Number.isFinite(n) ? n : a)));
   const data = {
     title,
-    eyebrow: str(f, "eyebrow", 60),
-    subtitle: str(f, "subtitle", 240),
+    eyebrow: ey.text,
+    subtitle: su.text,
+    titleHtml: ti.html,
+    eyebrowHtml: ey.html,
+    subtitleHtml: su.html,
+    textStyle,
     alt,
     credit: str(f, "credit", 120),
     cta1Label,
     cta1Href,
     cta2Label: cta2Label || null,
     cta2Href: cta2Label ? cta2Href : null,
-    align: f.get("align") === "CENTER" ? ("CENTER" as const) : ("LEFT" as const),
+    align: f.get("align") === "CENTER" ? ("CENTER" as const) : f.get("align") === "RIGHT" ? ("RIGHT" as const) : ("LEFT" as const),
     overlay: clamp(Number(str(f, "overlay", 3)), 30, 90),
     focalX: clamp(Number(str(f, "focalX", 3)), 0, 100),
     focalY: clamp(Number(str(f, "focalY", 3)), 0, 100),
@@ -124,8 +150,8 @@ export async function duplicateSlide(f: FormData) {
   if (!s) return;
   const last = await prisma.heroSlide.aggregate({ _max: { sortOrder: true } });
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, updatedAt, ...rest } = s;
-  const copy = await prisma.heroSlide.create({ data: { ...rest, title: `${s.title} (สำเนา)`.slice(0, 120), isActive: false, sortOrder: (last._max.sortOrder ?? 0) + 1 } });
+  const { id, updatedAt, textStyle, ...rest } = s;
+  const copy = await prisma.heroSlide.create({ data: { ...rest, textStyle: textStyle ?? DbNull, title: `${s.title} (สำเนา)`.slice(0, 120), isActive: false, sortOrder: (last._max.sortOrder ?? 0) + 1 } });
   await snapshot("SLIDES", admin.displayName);
   await logAdmin(admin.id, "SLIDES", `คัดลอกสไลด์ "${s.title}"`);
   redirect(`/admin/slides/${copy.id}`);
@@ -160,8 +186,13 @@ export async function rollbackSlides(f: FormData) {
           sortOrder: Number(r.sortOrder) || 0, isActive: !!r.isActive, imageKey: (r.imageKey as string) ?? null, imageUrl: (r.imageUrl as string) ?? null,
           focalX: Number(r.focalX) || 50, focalY: Number(r.focalY) || 50, alt: String(r.alt ?? ""), eyebrow: String(r.eyebrow ?? ""), title: String(r.title ?? ""),
           subtitle: String(r.subtitle ?? ""), cta1Label: String(r.cta1Label ?? ""), cta1Href: String(r.cta1Href ?? "#"), cta2Label: (r.cta2Label as string) ?? null,
-          cta2Href: (r.cta2Href as string) ?? null, align: r.align === "CENTER" ? "CENTER" : "LEFT", overlay: Number(r.overlay) || 55,
+          cta2Href: (r.cta2Href as string) ?? null, align: r.align === "CENTER" ? "CENTER" : r.align === "RIGHT" ? "RIGHT" : "LEFT", overlay: Number(r.overlay) || 55,
           startAt: date(r.startAt), endAt: date(r.endAt), credit: String(r.credit ?? ""),
+          // ข้อความจัดรูปแบบ (เวอร์ชันเก่าไม่มี = ข้อความล้วน) — ทำความสะอาดซ้ำทุกครั้ง
+          eyebrowHtml: typeof r.eyebrowHtml === "string" ? sanitizeSlideHtml(r.eyebrowHtml) || null : null,
+          titleHtml: typeof r.titleHtml === "string" ? sanitizeSlideHtml(r.titleHtml) || null : null,
+          subtitleHtml: typeof r.subtitleHtml === "string" ? sanitizeSlideHtml(r.subtitleHtml) || null : null,
+          textStyle: r.textStyle && typeof r.textStyle === "object" ? (parseSlideStyle(r.textStyle) as unknown as Prisma.InputJsonValue) : DbNull,
         },
       }),
     ),

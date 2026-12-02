@@ -4534,6 +4534,103 @@ html[data-adm-theme="dark"] .mg-warn {
 html[data-adm-theme="dark"] .mg-unsaved {
     color: #F18355
 }
+/*  src/app/admin/(app)/slides/slide-editor.css  */
+html[data-adm-theme="dark"] .sr-head .cnt {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sr-head .cnt.over {
+    color: var(--c-err)
+}
+html[data-adm-theme="dark"] .sr-bar {
+    border: 1.5px solid var(--c-line);
+    border-bottom: 0;
+    background: #1A1C22
+}
+html[data-adm-theme="dark"] .sr-tb {
+    border: 0;
+    background: none;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .sr-tb:hover {
+    background: #131418
+}
+html[data-adm-theme="dark"] .sr-tb[aria-pressed="true"] {
+    background: #1F140F;
+    color: #F18355
+}
+html[data-adm-theme="dark"] .sr-tb:disabled {
+    background: none
+}
+html[data-adm-theme="dark"] .sr-tb:focus-visible {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .sr-sep {
+    background: var(--c-line)
+}
+html[data-adm-theme="dark"] .sr-menu {
+    background: #1E2127;
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .sr-menu button {
+    border: 0;
+    background: none;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .sr-menu button:hover {
+    background: #17191E
+}
+html[data-adm-theme="dark"] .sr-ed {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    outline: none
+}
+html[data-adm-theme="dark"] .sr-ed:focus {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .sr-ed:empty::before {
+    color: #A09B92
+}
+html[data-adm-theme="dark"] .sr.bad .sr-ed,
+html[data-adm-theme="dark"] .sr.bad .sr-bar {
+    border-color: var(--c-err)
+}
+html[data-adm-theme="dark"] .sr-hint {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .slx h4 {
+    color: var(--c-muted);
+    border-top: 1px dashed var(--c-line)
+}
+html[data-adm-theme="dark"] .slx h4:first-of-type {
+    border-top: 0
+}
+html[data-adm-theme="dark"] .slx-seg>div {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .slx-seg button {
+    border: 0;
+    background: #1E2127;
+    color: var(--c-ink);
+    border-right: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .slx-seg button:last-child {
+    border-right: 0
+}
+html[data-adm-theme="dark"] .slx-seg button.on {
+    background: #141414;
+    color: #fff
+}
+html[data-adm-theme="dark"] .slx-seg button:focus-visible {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .slx-range label b {
+    color: #F18355
+}
+html[data-adm-theme="dark"] .slx-sw {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    color: var(--c-ink)
+}
 /*  src/app/admin/(app)/products/gallery-editor.css  */
 html[data-adm-theme="dark"] .gle-hint {
     color: var(--c-muted)

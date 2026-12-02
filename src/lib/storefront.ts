@@ -1,5 +1,6 @@
 // ข้อมูลหน้าร้านจากฐานข้อมูล แปลงเป็นรูปแบบเดียวกับต้นแบบ (CATALOG / DEFAULT_CATEGORIES / DEFAULT_SLIDES)
 // เพื่อให้สคริปต์ที่ย้ายมา (public/js/*.js) ใช้ได้โดยไม่ต้องแก้ตรรกะ
+import { parseSlideStyle, slideBtnClass, slideStyleClasses, slideStyleVars } from "@/lib/slide-text";
 import { PAID_STATES } from "@/lib/order-status";
 import { dsCompare, dsEmpty, dsStyleOf, parseDatasheet } from "@/lib/datasheet";
 import { parseGallery } from "@/lib/product-gallery";
@@ -239,12 +240,25 @@ export async function getHomeSlides() {
     subtitle: s.subtitle,
     cta1: { label: s.cta1Label, href: s.cta1Href },
     cta2: s.cta2Label && s.cta2Href ? { label: s.cta2Label, href: s.cta2Href } : null,
-    align: s.align === "CENTER" ? "center" : "left",
+    align: s.align === "CENTER" ? "center" : s.align === "RIGHT" ? "right" : "left",
     overlay: s.overlay,
     startAt: s.startAt?.toISOString() ?? null,
     endAt: s.endAt?.toISOString() ?? null,
     credit: s.credit,
+    // ข้อความจัดรูปแบบ (ทำความสะอาดแล้วตอนบันทึก) + รูปแบบกล่องข้อความ (ตัวแปร CSS) — home.js ตรวจซ้ำ
+    ...(s.eyebrowHtml ? { eyebrowHtml: s.eyebrowHtml } : {}),
+    ...(s.titleHtml ? { titleHtml: s.titleHtml } : {}),
+    ...(s.subtitleHtml ? { subtitleHtml: s.subtitleHtml } : {}),
+    ...slideLook(s.textStyle),
   }));
+}
+
+/** รูปแบบกล่องข้อความสไลด์ → { vars, cls, btn1, btn2 } (ไม่มีค่า = หน้าตาเดิม ไม่ส่งอะไร) */
+function slideLook(raw: unknown) {
+  if (!raw) return {};
+  const st = parseSlideStyle(raw);
+  const vars = slideStyleVars(st), cls = slideStyleClasses(st);
+  return { ...(vars ? { vars } : {}), ...(cls ? { cls } : {}), btn1: slideBtnClass(st.btn1), btn2: slideBtnClass(st.btn2) };
 }
 
 /** JSON สำหรับฝังใน <script type="application/json"> — กัน </script> ปิดแท็กก่อนเวลา */

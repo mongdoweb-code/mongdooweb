@@ -50,6 +50,33 @@ function finderResult(a){
 /* =========================================================
    HERO SLIDER (U1–U10)
    ========================================================= */
+/* ข้อความสไลด์จัดรูปแบบ (หลังบ้าน → สไลด์): ทำความสะอาดซ้ำด้วยกฎเดียวกับ src/lib/slide-text.ts (cleanSlideHtmlDom)
+   แท็ก b i u s br span + สไตล์ใน SLIDE_RULES เท่านั้น · อย่างอื่นเหลือแต่ข้อความ */
+const SLIDE_RULES = {
+  'color': /^#[0-9a-f]{6}$/i, 'background-color': /^#[0-9a-f]{6}$/i, 'font-size': /^(0\.[6-9]|1(\.\d{1,2})?|2)em$/,
+  'font-weight': /^(400|500|600|700|800|900)$/, 'font-style': /^(italic|normal)$/, 'text-decoration': /^(underline|line-through)$/,
+  'letter-spacing': /^-?0?\.\d{1,2}em$/
+};
+function slideStyleAttr(style){
+  return String(style || '').split(';').map(p => { const i = p.indexOf(':'); return i < 0 ? null : [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim().toLowerCase()]; })
+    .filter(kv => kv && SLIDE_RULES[kv[0]] && SLIDE_RULES[kv[0]].test(kv[1])).map(kv => kv[0] + ':' + kv[1]).join(';');
+}
+function cleanSlideHtml(html){
+  if (typeof html !== 'string' || !html) return '';
+  const t = document.createElement('template');
+  t.innerHTML = html.slice(0, 4000);
+  const walk = node => [...node.childNodes].map(n => {
+    if (n.nodeType === 3) return esc(n.textContent);
+    if (n.nodeType !== 1) return '';
+    const tag = n.tagName.toLowerCase(), inner = walk(n);
+    if (tag === 'br') return '<br>';
+    if (tag === 'b' || tag === 'i' || tag === 'u' || tag === 's'){ const st = slideStyleAttr(n.getAttribute('style')); return `<${tag}${st ? ` style="${esc(st)}"` : ''}>${inner}</${tag}>`; }
+    if (tag === 'span'){ const st = slideStyleAttr(n.getAttribute('style')); return st ? `<span style="${esc(st)}">${inner}</span>` : inner; }
+    return inner;
+  }).join('');
+  return walk(t.content);
+}
+const SLIDE_BTN = ['btn-primary', 'btn-light', 's-btn-white', 's-btn-dark'];
 function normSlide(s, i){
   if (!s || typeof s !== 'object') return null;
   const title = str(s.title, 120);
@@ -60,9 +87,13 @@ function normSlide(s, i){
     id: str(s.id, 64) || ('slide' + i), active: !!s.active, order: num(s.order, i),
     image: safeImg(s.image), focal: { x: clamp(num(f.x, 50), 0, 100), y: clamp(num(f.y, 50), 0, 100) },
     alt: str(s.alt, 200), eyebrow: str(s.eyebrow, 60), title, subtitle: str(s.subtitle, 240),
-    cta1: cta(s.cta1), cta2: cta(s.cta2), align: s.align === 'center' ? 'center' : 'left',
+    cta1: cta(s.cta1), cta2: cta(s.cta2), align: s.align === 'center' || s.align === 'right' ? s.align : 'left',
     overlay: clamp(num(s.overlay, 50), 0, 90), startAt: s.startAt || null, endAt: s.endAt || null,
-    credit: str(s.credit, 120), _i: i
+    credit: str(s.credit, 120), _i: i,
+    eyebrowHtml: cleanSlideHtml(s.eyebrowHtml), titleHtml: cleanSlideHtml(s.titleHtml), subtitleHtml: cleanSlideHtml(s.subtitleHtml),
+    vars: typeof s.vars === 'string' && /^[-\w:;.%#(), ]*$/.test(s.vars) ? s.vars.slice(0, 600) : '',
+    cls: typeof s.cls === 'string' && /^[a-z- ]*$/.test(s.cls) ? s.cls : '',
+    btn1: SLIDE_BTN.includes(s.btn1) ? s.btn1 : 'btn-primary', btn2: SLIDE_BTN.includes(s.btn2) ? s.btn2 : 'btn-light'
   };
 }
 function inSchedule(s, now){
@@ -114,16 +145,16 @@ const Slider = (() => {
       img = `<img class="s-img" ${pre}src="${esc(u ? u.src : s.image)}"${u ? ` ${pre}srcset="${esc(u.srcset)}" sizes="100vw"` : ''}
         alt="${esc(s.alt)}" width="1920" height="1080" decoding="async" draggable="false" ${attrs}>`;
     }
-    const c1 = s.cta1 ? `<a class="btn btn-primary" href="${esc(s.cta1.href)}">${esc(s.cta1.label)} <span class="arr" aria-hidden="true">→</span></a>` : '';
-    const c2 = s.cta2 ? `<a class="btn btn-light" href="${esc(s.cta2.href)}">${esc(s.cta2.label)}</a>` : '';
-    return `<div class="slide align-${s.align}${s.image ? '' : ' img-broken'}" role="group" aria-roledescription="slide" aria-label="${i + 1} จาก ${n}"
-        data-id="${esc(s.id)}" style="--fb:${fallbackColor(s, i)};--ov:${ov};--fx:${s.focal.x}%;--fy:${s.focal.y}%">
+    const c1 = s.cta1 ? `<a class="btn ${s.btn1}" href="${esc(s.cta1.href)}">${esc(s.cta1.label)} <span class="arr" aria-hidden="true">→</span></a>` : '';
+    const c2 = s.cta2 ? `<a class="btn ${s.btn2}" href="${esc(s.cta2.href)}">${esc(s.cta2.label)}</a>` : '';
+    return `<div class="slide align-${s.align}${s.cls ? ' ' + s.cls : ''}${s.image ? '' : ' img-broken'}" role="group" aria-roledescription="slide" aria-label="${i + 1} จาก ${n}"
+        data-id="${esc(s.id)}" style="--fb:${fallbackColor(s, i)};--ov:${ov};--fx:${s.focal.x}%;--fy:${s.focal.y}%${s.vars ? ';' + esc(s.vars) : ''}">
       <div class="s-media">${img}</div>
       <div class="s-shade" aria-hidden="true"></div>
       <div class="container s-inner"><div class="s-copy">
-        ${s.eyebrow ? `<p class="s-eyebrow" style="--i:0">${esc(s.eyebrow)}</p>` : ''}
-        <${tag} class="s-title" style="--i:1">${esc(s.title)}</${tag}>
-        ${s.subtitle ? `<p class="s-sub" style="--i:2">${esc(s.subtitle)}</p>` : ''}
+        ${s.eyebrow ? `<p class="s-eyebrow" style="--i:0"><span>${s.eyebrowHtml || esc(s.eyebrow)}</span></p>` : ''}
+        <${tag} class="s-title" style="--i:1">${s.titleHtml || esc(s.title)}</${tag}>
+        ${s.subtitle ? `<p class="s-sub" style="--i:2">${s.subtitleHtml || esc(s.subtitle)}</p>` : ''}
         ${c1 || c2 ? `<div class="s-ctas" style="--i:3">${c1}${c2}</div>` : ''}
       </div></div>
       ${s.credit ? `<span class="s-credit">${esc(s.credit)}</span>` : ''}
