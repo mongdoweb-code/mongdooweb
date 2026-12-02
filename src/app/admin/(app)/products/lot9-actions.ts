@@ -12,6 +12,7 @@ import { parseBkk } from "@/lib/product-extras";
 import { parseTiers, priceAfterPercent } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { queueRestockIfAvailableNow } from "@/lib/stock-alerts";
+import { STOCK_REASONS, alertLowStock, moveStock, setStock, type StockResult } from "@/lib/stock";
 import { MAX_OPTIONS, parseOptionNames, suggestGroups, validateGroup } from "@/lib/variants";
 
 export type Lot9State = { error?: string; ok?: string; fields?: string[] };
@@ -128,6 +129,41 @@ export async function bulkEditProducts(_prev: Lot9State, f: FormData): Promise<L
     note = `ย้ายไปหมวด "${cat.nameTh}"`;
     // หมวดหลักใหม่ไม่ต้องซ้ำในหมวดเพิ่มเติม
     await prisma.$transaction(rows.map((r) => prisma.product.update({ where: { id: r.id }, data: { extraCats: { disconnect: { id: cat.id } } } })));
+  } else if (op === "stockAdd" || op === "stockSet" || op === "stockAdj" || op === "stockTrack") {
+    // สต็อกหลายรายการ (หน้าสต็อก) — ทุกการเปลี่ยนผ่าน src/lib/stock.ts (มีประวัติ) ใน transaction เดียว
+    const raw = str(f, "qty", 12).replace(/,/g, "");
+    const qty = /^-?\d{1,7}$/.test(raw) ? Number(raw) : NaN;
+    const noteIn = str(f, "note", 200);
+    if (op === "stockAdd" && !(qty >= 1 && qty <= 1_000_000)) return { error: "จำนวนรับเข้าต้องเป็นจำนวนเต็มมากกว่า 0", fields: ["qty"] };
+    if ((op === "stockSet" || op === "stockTrack") && !(qty >= 0 && qty <= 1_000_000)) return { error: "ใส่จำนวนคงเหลือ 0 ขึ้นไป", fields: ["qty"] };
+    if (op === "stockAdj" && !(qty !== 0 && Math.abs(qty) <= 1_000_000)) return { error: "ใส่จำนวนที่เพิ่ม (+) หรือลด (−) เช่น -2", fields: ["qty"] };
+    if (op === "stockAdj" && noteIn.length < 3) return { error: "กรุณาระบุเหตุผลการปรับ เช่น สินค้าชำรุด", fields: ["note"] };
+    const cur = await prisma.product.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: { id: true, trackStock: true, stock: true, inStock: true, isActive: true } });
+    const todo = cur.filter((p) => (op === "stockTrack" ? !p.trackStock : p.trackStock));
+    skipped = cur.length - todo.length;
+    const reason = op === "stockAdd" ? "RESTOCK" : op === "stockAdj" ? "ADJUST" : "COUNT";
+    const meta = { reason, adminId: admin.id, note: noteIn || (op === "stockTrack" ? "เริ่มนับสต็อก (หลายรายการ)" : "ปรับหลายรายการ"), ref: op === "stockAdd" && noteIn ? noteIn.slice(0, 60) : null } as const;
+    const results: StockResult[] = await prisma.$transaction(async (tx) => {
+      const out: StockResult[] = [];
+      for (const p of todo) {
+        if (op === "stockTrack") {
+          await tx.product.update({ where: { id: p.id }, data: { trackStock: true, stock: 0 } });
+          const r = await setStock(tx, p.id, qty, meta);
+          if (qty === 0) await tx.product.update({ where: { id: p.id }, data: { inStock: false } });
+          if (r) out.push(r);
+        } else if (op === "stockSet") {
+          const r = await setStock(tx, p.id, qty, meta);
+          if (r) out.push(r);
+        } else out.push(...(await moveStock(tx, [{ productId: p.id, delta: qty }], meta)));
+      }
+      return out;
+    });
+    // สินค้ากลับมามีของ → แจ้งลูกค้าที่ฝากเบอร์ไว้ · ลดถึงเกณฑ์ → แจ้ง LINE ร้าน
+    const after = await prisma.product.findMany({ where: { id: { in: todo.map((p) => p.id) } }, select: { id: true, trackStock: true, stock: true, inStock: true, isActive: true } });
+    for (const p of todo) { const now = after.find((x) => x.id === p.id); if (now) queueRestockIfAvailableNow(p, now); }
+    await alertLowStock(results).catch(() => {});
+    const label = { stockAdd: `รับของเข้า +${qty}`, stockSet: `ตั้งยอดคงเหลือ ${qty}`, stockAdj: `ปรับ ${qty > 0 ? "+" : ""}${qty} (${noteIn})`, stockTrack: `เริ่มนับสต็อก ยอดเริ่มต้น ${qty}` }[op];
+    note = `${label} — ${STOCK_REASONS[reason]} ${results.length} รายการ`;
   } else if (op === "addCat" || op === "removeCat") {
     // หมวดเพิ่มเติม (สินค้าอยู่ได้หลายหมวด) — เพิ่ม: ข้ามสินค้าที่หมวดหลักเป็นหมวดนี้อยู่แล้ว/หมวดเพิ่มเติมครบจำนวน
     const cat = await prisma.category.findUnique({ where: { id: str(f, "categoryId", 40) } });
@@ -188,6 +224,7 @@ export async function bulkEditProducts(_prev: Lot9State, f: FormData): Promise<L
   await logProductDiffs(admin.id, `แก้หลายรายการ: ${note}`, before);
   refreshStorefront();
   refresh();
+  if (op.startsWith("stock")) return { ok: `${note}${skipped ? ` · ข้าม ${skipped} รายการที่${op === "stockTrack" ? "นับสต็อกอยู่แล้ว" : "ยังไม่ได้นับสต็อก"}` : ""}` };
   const why = op === "addCat" ? "อยู่ในหมวดนี้แล้ว/หมวดเพิ่มเติมครบ" : op === "removeCat" ? "ไม่ได้อยู่ในหมวดเพิ่มเติมนี้" : "เป็น \"สอบถามราคา\"";
   if (op === "addCat" || op === "removeCat") return { ok: `${note}${skipped ? ` · ข้าม ${skipped} รายการที่${why}` : ""}` };
   return { ok: `${note} แล้ว ${n} รายการ${skipped ? ` · ข้าม ${skipped} รายการที่${why}` : ""}` };
