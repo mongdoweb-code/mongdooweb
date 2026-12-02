@@ -3081,8 +3081,13 @@ html[data-adm-theme="dark"] .xc-pop {
     background: #1E2127;
     border: 1px solid var(--c-line)
 }
-html[data-adm-theme="dark"] .xc-q {
-    border: 1.5px solid var(--c-line)
+html[data-adm-theme="dark"] .xc .xc-q {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    outline: none
+}
+html[data-adm-theme="dark"] .xc .xc-q:focus {
+    border-color: #F26B38
 }
 html[data-adm-theme="dark"] .xc-list label:hover {
     background: #17191E
