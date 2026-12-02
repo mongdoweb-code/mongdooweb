@@ -2368,7 +2368,7 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 @media (forced-colors:active){.sx-opt.hi,.sx-opt.cur{outline:2px solid Highlight}}
 /* หมวดเพิ่มเติมของสินค้า (products/ExtraCatsPicker.tsx) */
 .xc{position:relative}
-.xc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:42px;padding:5px;border:1.5px solid var(--c-line);background:#fff}
+.xc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:42px;padding:5px;border:1.5px solid var(--c-line);border-radius:8px;background:#fff}
 .xc-chip{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;border-radius:999px;background:#FFF1EA;color:#9A3412;font-size:13px;font-weight:600}
 .xc-chip button{width:22px;height:22px;border:0;background:none;border-radius:50%;cursor:pointer;color:inherit;font-size:14px;line-height:1}
 .xc-chip button:hover{background:#FFDCC8}
@@ -2377,7 +2377,8 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .xc-add{height:30px;padding:0 12px;border:1.5px dashed #C9C3B8;border-radius:999px;background:none;color:var(--c-muted);font:inherit;font-size:13px;cursor:pointer}
 .xc-add:hover,.xc-add[aria-expanded="true"]{border-color:#F26B38;color:#C2410C}
 .xc-pop{position:absolute;z-index:40;top:100%;left:0;margin-top:6px;width:min(360px,100%);background:#fff;border:1px solid var(--c-line);border-radius:10px;box-shadow:0 14px 36px rgba(20,16,10,.18);display:grid}
-.xc-q{margin:8px;height:36px;border:1.5px solid var(--c-line);padding:0 10px;font:inherit;font-size:14px}
+.xc .xc-q{width:auto;margin:8px;height:38px;border:1.5px solid var(--c-line);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.xc .xc-q:focus{border-color:#F26B38;box-shadow:0 0 0 3px rgba(242,107,56,.16)}
 .xc-list{list-style:none;margin:0;padding:0 6px;max-height:280px;overflow:auto}
 .xc-list label{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14px}
 .xc-list label:hover{background:#F6F3EE}
@@ -2385,4 +2386,6 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .xc-list input{accent-color:#F26B38;width:16px;height:16px}
 .xc-none{padding:12px;color:var(--c-muted);font-size:13px;text-align:center}
 .xc-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid var(--c-line)}
+.xc-foot .btn{border-radius:8px;min-width:72px}
+.xc-pop{overflow:hidden}
 .pr-xcats{display:block;font-size:11.5px;color:var(--c-muted)}
