@@ -81,16 +81,17 @@ export function cleanNotice(p: NoticeInput, validCats: Set<string>): { data?: No
 }
 
 /** ข้อความนี้แสดงอัตโนมัติกับสินค้านี้ไหม (ไม่ต้องติ๊ก) */
-export function autoApplies(n: Pick<NoticeRow, "scope" | "categoryIds" | "skipAccessory" | "isActive">, p: { categoryId: string; isAccessory: boolean }) {
+export function autoApplies(n: Pick<NoticeRow, "scope" | "categoryIds" | "skipAccessory" | "isActive">, p: { categoryId: string; isAccessory: boolean; extraCategoryIds?: string[] }) {
   if (!n.isActive || n.scope === "MANUAL") return false;
   if (n.skipAccessory && p.isAccessory) return false;
-  return n.scope === "ALL" || n.categoryIds.includes(p.categoryId);
+  // หมวดหลักหรือหมวดเพิ่มเติม (สินค้าอยู่ได้หลายหมวด)
+  return n.scope === "ALL" || n.categoryIds.includes(p.categoryId) || !!p.extraCategoryIds?.some((c) => n.categoryIds.includes(c));
 }
 
 /** ข้อความที่สินค้านี้แสดงจริง (ตามลำดับในคลัง) */
 export function noticesFor(
   lib: NoticeRow[],
-  p: { categoryId: string; isAccessory: boolean; noticeIds: string[]; noticeOff: string[] },
+  p: { categoryId: string; isAccessory: boolean; noticeIds: string[]; noticeOff: string[]; extraCategoryIds?: string[] },
 ): NoticeView[] {
   return lib
     .filter((n) => n.isActive && (p.noticeIds.includes(n.id) || (autoApplies(n, p) && !p.noticeOff.includes(n.id))))

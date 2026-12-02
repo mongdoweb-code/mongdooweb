@@ -1,5 +1,6 @@
 // ข้อมูลหน้าร้านจากฐานข้อมูล แปลงเป็นรูปแบบเดียวกับต้นแบบ (CATALOG / DEFAULT_CATEGORIES / DEFAULT_SLIDES)
 // เพื่อให้สคริปต์ที่ย้ายมา (public/js/*.js) ใช้ได้โดยไม่ต้องแก้ตรรกะ
+import { allCategoryIds, inCategory } from "@/lib/product-cats";
 import { parseSlideStyle, slideBtnClass, slideStyleClasses, slideStyleVars } from "@/lib/slide-text";
 import { PAID_STATES } from "@/lib/order-status";
 import { dsCompare, dsEmpty, dsStyleOf, parseDatasheet } from "@/lib/datasheet";
@@ -36,6 +37,8 @@ export type CatalogItem = {
   name: string;
   cat: string;
   catId: string;
+  /** หมวดเพิ่มเติม (slug) — สินค้าแสดงในหน้าหมวดเหล่านี้ด้วย (inCategory) */
+  cats?: string[];
   specs: string[];
   price: number;
   compareAt?: number;
@@ -103,7 +106,7 @@ export async function getShopData() {
     prisma.product.findMany({
       where: { isActive: true, isService: false, category: { isActive: true } },
       orderBy: PRODUCT_ORDER,
-      include: { category: { select: { slug: true, nameTh: true } } },
+      include: { category: { select: { slug: true, nameTh: true } }, extraCats: { where: { isActive: true }, select: { slug: true } } },
     }),
     getPublicShopInfo(),
     getSynonymGroups(),
@@ -146,6 +149,7 @@ export async function getShopData() {
       name: p.name,
       cat: p.category.nameTh,
       catId: p.category.slug,
+      ...(p.extraCats.length ? { cats: p.extraCats.map((c) => c.slug).filter((x) => x !== p.category.slug) } : {}),
       specs: specValues(p.specs).slice(0, 3),
       price: bahtFromSatang(dp.priceSatang),
       ...(dp.compareAtSatang ? { compareAt: bahtFromSatang(dp.compareAtSatang) } : {}),
@@ -170,16 +174,18 @@ export async function getShopData() {
   // จำนวนสินค้า + รูปตัวแทนของแต่ละหมวด (catalog เรียงขายดี/ยอดเข้าชมแล้ว → ตัวแรกที่มีรูป)
   const bySlug = new Map(shopCategories.map((c) => [c.slug, c]));
   for (const p of catalog) {
-    const c = bySlug.get(p.catId);
-    if (!c) continue;
-    c.count++;
-    if (!c.img && p.img) c.img = p.img;
+    for (const slug of allCategoryIds(p.catId, p.cats)) {
+      const c = bySlug.get(slug);
+      if (!c) continue;
+      c.count++;
+      if (!c.img && p.img) c.img = p.img;
+    }
   }
   // ชิปยอดนิยมบนการ์ดหมวด: แสดงเฉพาะคำที่มีสินค้าในหมวดตรงจริง (กดแล้วต้องเจอสินค้า) สูงสุด 3 คำ
   // คำที่ตรงกับตัวกรองหน้าหมวด (แสงขาว / RGB / การใช้งาน) → ลิงก์ตัวกรองซึ่งแม่นกว่า · คำอื่น → ผลค้นหา
   const norm = (t: string) => t.toLowerCase().replace(/\s+/g, "");
   for (const c of shopCategories) {
-    const items = catalog.filter((p) => p.catId === c.slug);
+    const items = catalog.filter((p) => inCategory(p, c.slug));
     const texts = items.map((p) => norm([p.name, p.kw ?? "", ...p.specs].join(" ")));
     const base = `/category/${encodeURIComponent(c.slug)}`;
     const tags: { t: string; h: string }[] = [];
@@ -309,6 +315,7 @@ export async function getProductDetail(slug: string) {
     where: { slug, isActive: true, isService: false, category: { isActive: true } },
     include: {
       category: { select: { id: true, slug: true, nameTh: true, nameEn: true } },
+      extraCats: { select: { id: true } },
       variantGroup: {
         include: {
           products: {
@@ -332,7 +339,7 @@ export async function getProductDetail(slug: string) {
   // ลายน้ำ (ตั้งค่าร้าน): รูปประกอบใต้ Data Sheet (เปิดต่อสินค้า) + รูปสินค้าหลักในหน้านี้ (ถ้าเลือก) · การ์ดสินค้าอยู่ใน getShopData
   const wm = parseWatermark(dsSet?.watermark);
   const datasheet = parseDatasheet(p.datasheet);
-  const notices = noticesFor(await getNoticeLibrary(), p);
+  const notices = noticesFor(await getNoticeLibrary(), { ...p, extraCategoryIds: p.extraCats.map((c) => c.id) });
 
   // กลุ่มตัวเลือก (U1): สมาชิกที่เปิดขาย ≥ 2 ตัวเท่านั้นจึงแสดงปุ่มเลือก
   let variants: VariantGroupView | null = null;
@@ -532,7 +539,7 @@ function priceRange(v: string | undefined): [number, number] | null {
 
 export function filterCatalog(catalog: CatalogItem[], f: ProductFilter, meta?: ListingMeta) {
   let list = catalog;
-  if (f.category) list = list.filter((p) => p.catId === f.category);
+  if (f.category) list = list.filter((p) => inCategory(p, f.category!));
   // สี "any" (ใช้ได้ทั้งสองแบบ) นับรวมด้วย แต่ไม่รวมอุปกรณ์เสริมที่ไม่ใช่ตัวโคม
   if (f.color && f.color in COLOR_FILTERS) list = list.filter((p) => p.color === f.color || (p.color === "any" && !p.acc));
   if (f.use && f.use in USE_FILTERS) list = list.filter((p) => p.use.includes(f.use!));

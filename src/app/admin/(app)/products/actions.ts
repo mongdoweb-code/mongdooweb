@@ -1,5 +1,6 @@
 "use server";
 // เพิ่ม/แก้ไข/ลบสินค้า — ราคาเป็นสตางค์, คำอธิบายล้าง HTML, รูปย่อเป็น WebP, ล้างแคชหน้าร้าน
+import { parseExtraCats } from "@/lib/product-cats";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { Prisma, type LightColor, type UseArea } from "../../../../../generated/prisma/client";
@@ -47,6 +48,9 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
   if (!sku) bad.push("sku");
   const categoryId = str(f, "categoryId", 40);
   if (!(await prisma.category.findUnique({ where: { id: categoryId } }))) bad.push("categoryId");
+  // หมวดเพิ่มเติม (สินค้าแสดงในหลายหมวด) — เฉพาะหมวดที่มีอยู่จริง ไม่รวมหมวดหลัก
+  const extraIds = parseExtraCats(f.get("extraCats"), categoryId);
+  const extraCats = extraIds.length ? (await prisma.category.findMany({ where: { id: { in: extraIds } }, select: { id: true } })).map((c) => c.id) : [];
   const price = money(str(f, "price", 20)) ?? 0;
   if (Number.isNaN(price)) bad.push("price");
   const compareAt = money(str(f, "compareAt", 20));
@@ -168,12 +172,13 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
   void _stock;
   let saved;
   if (id) {
-    const old = await prisma.product.findUnique({ where: { id } });
-    if (!old) return { error: "ไม่พบสินค้า" };
+    const old0 = await prisma.product.findUnique({ where: { id }, include: { extraCats: { select: { id: true } } } });
+    if (!old0) return { error: "ไม่พบสินค้า" };
+    const { extraCats: oldExtra, ...old } = old0;
     saved = await prisma.$transaction(async (tx) => {
       // เลิกนับสต็อก: บันทึกการล้างยอดก่อน
       if (old.trackStock && !trackStock && old.stock !== 0) await setStock(tx, id, 0, { reason: "EDIT", adminId: admin.id, note: "เลิกนับสต็อก" });
-      const u = await tx.product.update({ where: { id }, data: { ...rest, ...(trackStock ? {} : { inStock, stock: 0 }) } });
+      const u = await tx.product.update({ where: { id }, data: { ...rest, extraCats: { set: extraCats.map((x) => ({ id: x })) }, ...(trackStock ? {} : { inStock, stock: 0 }) } });
       if (trackStock && !old.trackStock) await setStock(tx, id, stock, { reason: "COUNT", adminId: admin.id, note: "เริ่มนับสต็อก" });
       else if (trackStock && stock !== stock0) await setStock(tx, id, stock, { reason: "EDIT", adminId: admin.id, note: "แก้จำนวนในหน้าแก้ไขสินค้า" });
       if (trackStock) await tx.product.update({ where: { id }, data: { inStock: (await tx.product.findUniqueOrThrow({ where: { id }, select: { stock: true } })).stock > 0 } });
@@ -182,13 +187,13 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
     // A29: เก็บค่าก่อน/หลังของฟิลด์ที่เปลี่ยน (ดูได้ที่ /admin/log?entity=Product:<id>)
     const now = await prisma.product.findUniqueOrThrow({ where: { id }, select: { id: true, trackStock: true, stock: true, inStock: true, isActive: true } });
     queueRestockIfAvailableNow(old, now); // U9: สินค้าไม่นับสต็อกติ๊ก "มีของ" อีกครั้ง / กลับมาเปิดขาย → แจ้งลูกค้าที่รอ
-    const diff = diffOf(old, { ...saved, stock: now.stock });
+    const diff = diffOf({ ...old, extraCats: oldExtra.map((c) => c.id).sort().join(",") }, { ...saved, stock: now.stock, extraCats: [...extraCats].sort().join(",") });
     await logAdmin(admin.id, "PRODUCT", `แก้ไขสินค้า ${sku} — ${name}`, { entity: `Product:${id}`, diff });
     if (old.slug !== slug) await recordSlugChange(`/product/${old.slug}`, `/product/${slug}`); // ลิงก์เดิม → 301 อัตโนมัติ (A13)
   } else {
     const sortOrder = await topSortOrder(); // สินค้าใหม่อยู่บนสุด ลากย้ายได้ในหน้ารายการ
     saved = await prisma.$transaction(async (tx) => {
-      const c = await tx.product.create({ data: { ...rest, sortOrder, stock: 0, inStock: trackStock ? false : inStock } });
+      const c = await tx.product.create({ data: { ...rest, sortOrder, stock: 0, inStock: trackStock ? false : inStock, extraCats: { connect: extraCats.map((x) => ({ id: x })) } } });
       if (trackStock && stock > 0) await setStock(tx, c.id, stock, { reason: "COUNT", adminId: admin.id, note: "สต็อกเริ่มต้นตอนเพิ่มสินค้า" });
       return c;
     });
@@ -286,8 +291,9 @@ export async function togglePin(f: FormData) {
 export async function duplicateProduct(f: FormData) {
   const admin = await requireAdmin();
   const id = str(f, "id", 40);
-  const p = await prisma.product.findUnique({ where: { id } });
-  if (!p) redirect("/admin/products");
+  const p0 = await prisma.product.findUnique({ where: { id }, include: { extraCats: { select: { id: true } } } });
+  if (!p0) redirect("/admin/products");
+  const { extraCats: pExtra, ...p } = p0;
   let n = 1;
   let sku = `${p.sku}-copy`.slice(0, 60);
   let slug = `${p.slug.slice(0, 180).replace(/-+$/, "")}-copy`;
@@ -301,7 +307,7 @@ export async function duplicateProduct(f: FormData) {
   void [_id, _c, _u, _w, _l, _v, _s, _ra, _rc, _vg, _vo];
   const json = (v: Prisma.JsonValue) => (v === null ? Prisma.DbNull : (v as Prisma.InputJsonValue));
   const copy = await prisma.product.create({
-    data: { ...rest, specs: json(specs), tierPrices: json(tierPrices), attrs: json(attrs), datasheet: datasheet == null ? Prisma.DbNull : json(datasheet), gallery: gallery == null ? Prisma.DbNull : json(gallery), downloads: downloads as Prisma.InputJsonValue, badges: badges as Prisma.InputJsonValue, sku, slug, name: `${p.name} (สำเนา)`.slice(0, 250), sortOrder: await topSortOrder(), isPinned: false, isActive: false, isBestSeller: false, stock: 0, inStock: !p.trackStock && p.inStock },
+    data: { ...rest, specs: json(specs), tierPrices: json(tierPrices), attrs: json(attrs), datasheet: datasheet == null ? Prisma.DbNull : json(datasheet), gallery: gallery == null ? Prisma.DbNull : json(gallery), downloads: downloads as Prisma.InputJsonValue, badges: badges as Prisma.InputJsonValue, sku, slug, name: `${p.name} (สำเนา)`.slice(0, 250), sortOrder: await topSortOrder(), isPinned: false, isActive: false, isBestSeller: false, stock: 0, inStock: !p.trackStock && p.inStock, extraCats: { connect: pExtra } },
   });
   await logAdmin(admin.id, "PRODUCT", `ทำสำเนาสินค้า ${p.sku} → ${sku}`);
   redirect(`/admin/products/${copy.id}?copied=1`);

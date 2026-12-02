@@ -222,7 +222,7 @@ export type OrderSummary = {
 export const orderPrintUrl = (orderNo: string, token: string | null) => (token ? `/track/order/${encodeURIComponent(orderNo)}?t=${encodeURIComponent(token)}` : null);
 export const newPublicToken = () => randomBytes(32).toString("base64url");
 
-type PricedItem = { productId: string; nameSnapshot: string; priceSatang: number; qty: number; categoryId: string; weightGram: number };
+type PricedItem = { productId: string; nameSnapshot: string; priceSatang: number; qty: number; categoryId: string; extraCategoryIds: string[]; weightGram: number };
 
 /** ตะกร้า { slug: qty } → ราคาปัจจุบันจากฐานข้อมูล (โยน OrderError เมื่อสั่งไม่ได้) */
 async function priceItems(rawItems: unknown) {
@@ -234,6 +234,7 @@ async function priceItems(rawItems: unknown) {
   if (!wanted.length) throw new OrderError("ตะกร้าว่าง กรุณาเลือกสินค้าก่อน");
   const products = await prisma.product.findMany({
     where: { slug: { in: wanted.map(([s]) => s) }, isActive: true, isService: false, category: { isActive: true } },
+    include: { extraCats: { select: { id: true } } },
   });
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const missing = wanted.filter(([s]) => !bySlug.has(s));
@@ -246,13 +247,13 @@ async function priceItems(rawItems: unknown) {
   }
   const items: PricedItem[] = wanted.map(([slug, qty]) => {
     const p = bySlug.get(slug)!;
-    return { productId: p.id, nameSnapshot: p.name, priceSatang: unitPriceSatang(p, qty), qty, categoryId: p.categoryId, weightGram: Math.max(0, p.weightGram ?? 0) };
+    return { productId: p.id, nameSnapshot: p.name, priceSatang: unitPriceSatang(p, qty), qty, categoryId: p.categoryId, extraCategoryIds: p.extraCats.map((c) => c.id), weightGram: Math.max(0, p.weightGram ?? 0) };
   });
   return {
     items,
     subtotalSatang: items.reduce((s, i) => s + i.priceSatang * i.qty, 0),
     totalGram: items.reduce((s, i) => s + i.weightGram * i.qty, 0),
-    couponLines: items.map((i) => ({ categoryId: i.categoryId, lineSatang: i.priceSatang * i.qty })),
+    couponLines: items.map((i) => ({ categoryId: i.categoryId, extraCategoryIds: i.extraCategoryIds, lineSatang: i.priceSatang * i.qty })),
   };
 }
 

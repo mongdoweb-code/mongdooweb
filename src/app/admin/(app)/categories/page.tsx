@@ -30,7 +30,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
   const sp = await searchParams;
   const edit = typeof sp.edit === "string" ? sp.edit : null;
   const [cats, versions] = await Promise.all([
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isActive: true } } } } } }),
+    prisma.category.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isActive: true } }, extraProducts: { where: { isActive: true } } } } } }),
     listVersions("CATEGORIES", 8),
   ]);
   const allCounts = new Map((await prisma.product.groupBy({ by: ["categoryId"], _count: { _all: true } })).map((g) => [g.categoryId, g._count._all]));
@@ -122,7 +122,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
           </div>
         </td>
         <td className="sub" style={{ fontSize: 13 }}>{GROUP[c.group]}</td>
-        <td className="r num">{c._count.products}</td>
+        <td className="r num">{c._count.products}{c._count.extraProducts > 0 && <small className="sub" style={{ display: "block", fontWeight: 400 }} title="สินค้าที่หมวดหลักอยู่ที่อื่น แต่ตั้งหมวดนี้เป็นหมวดเพิ่มเติม">+{c._count.extraProducts} เพิ่มเติม</small>}</td>
         <td>
           {/* สวิตช์กดได้ทันที: เปิดหมวด / แสดงหน้าแรก */}
           <div className="sw-stack">

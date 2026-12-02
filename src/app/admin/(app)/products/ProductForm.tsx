@@ -1,5 +1,6 @@
 "use client";
 // ฟอร์มเพิ่ม/แก้ไขสินค้า: ข้อมูลหลัก ราคา สต็อก รูป (เรียงลำดับ/ลบ/อัปโหลดหลายรูป) สเปก คำอธิบาย ตัวช่วยเลือกไฟ SEO
+import { ExtraCatsPicker } from "./ExtraCatsPicker";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmSubmit } from "../../_components/AdminClient";
@@ -43,7 +44,7 @@ const SECTIONS: NavSection[] = [
 ];
 
 export type ProductValues = {
-  id: string; name: string; slug: string; sku: string; categoryId: string; unit: string;
+  id: string; name: string; slug: string; sku: string; categoryId: string; extraCats: string[]; unit: string;
   price: string; compareAt: string; trackStock: boolean; stock: number; inStock: boolean;
   isActive: boolean; isBestSeller: boolean; badge: string; badges: Badge[]; shortDescription: string; description: string;
   keywords: string; seoTitle: string; seoDescription: string; weightGram: string;
@@ -129,12 +130,14 @@ export function ProductForm({ v, categories, saved, copied, owner, siteHost, sho
                   <small>ภาษาไทย อังกฤษตัวเล็ก ตัวเลข คั่นด้วย - (เว้นวรรคเปลี่ยนเป็น - ให้อัตโนมัติ) · เปลี่ยนแล้วลิงก์เดิมจะพามาหน้านี้อัตโนมัติ (301)</small></div>
               </div>
               <div className="two">
-                <div className="field"><label htmlFor="categoryId">หมวดหมู่</label>
+                <div className="field"><label htmlFor="categoryId">หมวดหลัก</label>
                   <select id="categoryId" name="categoryId" value={cat} onChange={(e) => setCat(e.target.value)} required {...bad("categoryId")}>
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select></div>
+                  </select>
+                  <small>ใช้กับลิงก์/เส้นทางหน้า สเปก และรายงานยอดขายตามหมวด</small></div>
                 <div className="field"><label htmlFor="unit">หน่วย</label><input id="unit" name="unit" defaultValue={v.unit} maxLength={20} placeholder="ชิ้น / ชุด / ม้วน" /></div>
               </div>
+              <ExtraCatsPicker categories={categories} primary={cat} init={v.extraCats} onMakePrimary={(id) => setCat(id)} />
             </div>
 
             <ProductMedia images={v.images} video={v.video} onBusy={setMediaBusy} invalid={{ images: state.fields?.includes("newImages"), video: state.fields?.includes("video") }} />

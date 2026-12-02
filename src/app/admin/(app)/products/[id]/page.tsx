@@ -53,7 +53,7 @@ export default async function ProductEditPage({ params, searchParams }: PageProp
   let v: ProductValues;
   if (id === "new") {
     v = {
-      id: "", name: "", slug: "", sku: "", categoryId: categories[0]?.id ?? "", unit: "ชิ้น", price: "", compareAt: "",
+      id: "", name: "", slug: "", sku: "", categoryId: categories[0]?.id ?? "", extraCats: [], unit: "ชิ้น", price: "", compareAt: "",
       trackStock: false, stock: 0, inStock: true, isActive: true, isBestSeller: false, badge: "", badges: [], shortDescription: "", description: "",
       keywords: "", seoTitle: "", seoDescription: "", weightGram: "", specs: [], images: [], video: null, useAreas: [], lightColor: "ANY",
       includesPsu: false, isAccessory: false, orders: 0,
@@ -63,10 +63,10 @@ export default async function ProductEditPage({ params, searchParams }: PageProp
       notices: { ids: [], off: [] },
     };
   } else {
-    const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { orderItems: true, docItems: true } }, variantGroup: true } });
+    const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { orderItems: true, docItems: true } }, variantGroup: true, extraCats: { select: { id: true } } } });
     if (!p) notFound();
     v = {
-      id: p.id, name: p.name, slug: p.slug, sku: p.sku, categoryId: p.categoryId, unit: p.unit,
+      id: p.id, name: p.name, slug: p.slug, sku: p.sku, categoryId: p.categoryId, extraCats: p.extraCats.map((c) => c.id), unit: p.unit,
       price: baht(p.priceSatang), compareAt: baht(p.compareAtSatang), trackStock: p.trackStock, stock: p.stock, inStock: p.inStock,
       isActive: p.isActive, isBestSeller: p.isBestSeller, badge: p.badge ?? "", badges: badgesOf(p), shortDescription: p.shortDescription ?? "",
       description: p.description ?? "", keywords: p.keywords ?? "", seoTitle: p.seoTitle ?? "", seoDescription: p.seoDescription ?? "",

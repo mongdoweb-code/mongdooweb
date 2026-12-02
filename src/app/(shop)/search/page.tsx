@@ -1,6 +1,7 @@
 // ผลค้นหาสินค้า (/search?q=...) — ค้นจากชื่อ รหัสสินค้า หมวด สเปก และคำพ้องไทย/อังกฤษ (แก้ได้ที่ /admin/search)
 // พิมพ์ผิดเล็กน้อยยังเจอ (ผลใกล้เคียง) · บันทึกคำค้น + จำนวนผล (ไม่เก็บข้อมูลผู้ใช้) ไว้ดูคำที่ค้นไม่เจอในหลังบ้าน
 // ไม่เจอ → คำค้นแนะนำ + หมวดยอดนิยม + ปุ่มถามร้านทาง LINE (พิมพ์คำค้นไว้ให้)
+import { inCategory } from "@/lib/product-cats";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   const { items, approx } = q ? smartSearch(catalog, categories, q, synonyms) : { items: [], approx: false };
   // บันทึกหลังส่งหน้าแล้ว (ไม่ทำให้หน้าช้า)
   if (q) after(() => logSearch(q, items.length));
-  const popular = categories.filter((c) => c.visible && catalog.some((p) => p.catId === c.slug)).slice(0, 8);
+  const popular = categories.filter((c) => c.visible && catalog.some((p) => inCategory(p, c.slug))).slice(0, 8);
   const lineHref = lineMessageUrl(info.lineId, `สวัสดีครับ/ค่ะ กำลังหาสินค้า: ${q || "ไฟ LED"} มีรุ่นที่แนะนำไหมครับ/คะ`, info.lineUrl);
 
   return (

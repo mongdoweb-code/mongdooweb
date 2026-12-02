@@ -3051,6 +3051,55 @@ html[data-adm-theme="dark"] .sx-opt.cur {
         outline: 2px solid Highlight
     }
 }
+html[data-adm-theme="dark"] .xc-chips {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .xc-chip {
+    background: #261912;
+    color: #EC7F5B
+}
+html[data-adm-theme="dark"] .xc-chip button {
+    border: 0;
+    background: none;
+    color: inherit
+}
+html[data-adm-theme="dark"] .xc-chip button:hover {
+    background: #1A110C
+}
+html[data-adm-theme="dark"] .xc-add {
+    border: 1.5px dashed #3B3833;
+    background: none;
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .xc-add:hover,
+html[data-adm-theme="dark"] .xc-add[aria-expanded="true"] {
+    border-color: #F26B38;
+    color: #F18355
+}
+html[data-adm-theme="dark"] .xc-pop {
+    background: #1E2127;
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .xc-q {
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .xc-list label:hover {
+    background: #17191E
+}
+html[data-adm-theme="dark"] .xc-list label.on {
+    background: #261912;
+    color: #EC7F5B
+}
+html[data-adm-theme="dark"] .xc-none {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .xc-foot {
+    border-top: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .pr-xcats {
+    color: var(--c-muted)
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

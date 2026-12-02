@@ -1,5 +1,6 @@
 // หมวดสินค้าทั้งหมด (/categories): ทุกหมวดที่มีสินค้า จัดกลุ่มแบบเมนูหมวดสินค้า (งานน้ำ · สวนและภายนอก · อาคารและภายใน · อุปกรณ์และตกแต่ง)
 // ลิงก์จาก: เมนู "หมวดสินค้า" (คลิก) · "หมวดสินค้าทั้งหมด" ในส่วนหมวดหมู่ยอดนิยมหน้าแรก · ท้ายเมนูเลื่อนลง
+import { inCategory } from "@/lib/product-cats";
 import type { Metadata } from "next";
 import { getShopData } from "@/lib/storefront";
 import { PageHead } from "../_components/PageHead";
@@ -16,7 +17,7 @@ export default async function CategoriesPage() {
   const { categories, catalog } = await getShopData();
   const cats = categories
     .map((c) => {
-      const items = catalog.filter((p) => p.catId === c.slug);
+      const items = catalog.filter((p) => inCategory(p, c.slug));
       return { ...c, n: items.length, pic: c.img ?? items.find((p) => p.img)?.img ?? null };
     })
     .filter((c) => c.n > 0)
