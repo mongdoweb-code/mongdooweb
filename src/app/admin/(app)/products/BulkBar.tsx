@@ -15,10 +15,18 @@ const OPS = [
   ["clearSale", "ยกเลิกราคาลด"],
 ] as const;
 
-export function BulkBar({ categories }: { categories: { id: string; name: string }[] }) {
+/** การปรับสต็อกหลายรายการ (หน้าสต็อก) — ใช้ action เดียวกัน (bulkEditProducts) */
+const STOCK_OPS = [
+  ["stockAdd", "รับของเข้า (+ จำนวน)"],
+  ["stockSet", "ตั้งยอดคงเหลือ (นับได้)"],
+  ["stockAdj", "ปรับ ± (ชำรุด/สูญหาย)"],
+  ["stockTrack", "เริ่มนับสต็อก"],
+] as const;
+
+export function BulkBar({ categories, stock }: { categories: { id: string; name: string }[]; stock?: boolean }) {
   const [state, onSubmit, pending] = useFormAction<Lot9State>(bulkEditProducts, {});
   const [n, setN] = useState(0);
-  const [op, setOp] = useState<string>("price");
+  const [op, setOp] = useState<string>(stock ? "stockAdd" : "price");
   const [mode, setMode] = useState("pct");
 
   useEffect(() => {
@@ -44,12 +52,25 @@ export function BulkBar({ categories }: { categories: { id: string; name: string
         สิ่งที่ต้องการแก้
       </label>
       <select id="bulkOp" name="op" className="sel" value={op} onChange={(e) => setOp(e.target.value)}>
-        {OPS.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
+        {stock && (
+          <optgroup label="สต็อก">
+            {STOCK_OPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </optgroup>
+        )}
+        <optgroup label={stock ? "สินค้า" : "แก้สินค้า"}>
+          {OPS.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </optgroup>
       </select>
+      {(op === "stockAdd" || op === "stockSet" || op === "stockAdj" || op === "stockTrack") && (
+        <>
+          <input name="qty" className="sel" style={{ width: 110 }} inputMode="numeric" placeholder={op === "stockAdj" ? "เช่น -2 หรือ 5" : op === "stockAdd" ? "จำนวนรับเข้า" : "คงเหลือ"} aria-label="จำนวน" {...bad("qty")} data-bulk-qty />
+          <input name="note" className="sel" style={{ width: 200 }} maxLength={200} placeholder={op === "stockAdj" ? "เหตุผล (จำเป็น)" : op === "stockAdd" ? "อ้างอิง เช่น PO / ผู้ขาย (ไม่บังคับ)" : "หมายเหตุ (ไม่บังคับ)"} aria-label="หมายเหตุ" {...bad("note")} />
+        </>
+      )}
       {(op === "category" || op === "addCat" || op === "removeCat") && (
         <select name="categoryId" className="sel" aria-label={op === "category" ? "หมวดใหม่" : "หมวด"} {...bad("categoryId")}>
           <option value="">— เลือกหมวด —</option>

@@ -3105,6 +3105,27 @@ html[data-adm-theme="dark"] .xc-foot {
 html[data-adm-theme="dark"] .pr-xcats {
     color: var(--c-muted)
 }
+html[data-adm-theme="dark"] .stk-sum {
+    background: #1C1E24;
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .stk-sum small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .stk-thr {
+    border-bottom: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .stk-thr input[type=number] {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .stk-pos {
+    color: var(--c-ok)
+}
+html[data-adm-theme="dark"] .tabs .tab em.hot {
+    background: #1F140F;
+    color: #F18355
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

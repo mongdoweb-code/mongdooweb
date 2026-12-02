@@ -12,7 +12,8 @@ export type SortToolbarProps = {
   /** null = ซ่อนปุ่ม · disabled = แสดงจางพร้อมเหตุผล */
   dir: { desc: boolean; href: string | null; disabled?: string } | null;
   per: { label?: string; options: { n: number; href: string; on: boolean }[] };
-  views: {
+  /** ไม่ใส่ = ไม่มีปุ่มสลับมุมมอง (เช่น หน้าสต็อกที่มีแต่ตาราง) */
+  views?: {
     value: string;
     cookie: string;
     mode: "attr" | "refresh";
@@ -36,7 +37,7 @@ const ICON: Record<ViewIcon, React.ReactNode> = {
 export function SortToolbar({ sort, dir, per, views }: SortToolbarProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState(views.value);
+  const [view, setView] = useState(views?.value ?? "");
   const box = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -67,6 +68,7 @@ export function SortToolbar({ sort, dir, per, views }: SortToolbarProps) {
 
   const pickView = (v: string) => {
     setView(v);
+    if (!views) return;
     saveCookie(views.cookie, v);
     if (views.mode === "attr" && views.target) document.querySelectorAll<HTMLElement>(views.target).forEach((el) => (el.dataset.view = v));
     else router.refresh();
@@ -122,7 +124,7 @@ export function SortToolbar({ sort, dir, per, views }: SortToolbarProps) {
         ))}
       </div>
 
-      <div className="stb-seg stb-view" role="group" aria-label="มุมมอง">
+      {views && <div className="stb-seg stb-view" role="group" aria-label="มุมมอง">
         {views.options.map((o) => (
           <button
             key={o.value}
@@ -137,7 +139,7 @@ export function SortToolbar({ sort, dir, per, views }: SortToolbarProps) {
             <svg viewBox="0 0 24 24" aria-hidden="true">{ICON[o.icon]}</svg>
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -2389,3 +2389,13 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .xc-foot .btn{border-radius:8px;min-width:72px}
 .xc-pop{overflow:hidden}
 .pr-xcats{display:block;font-size:11.5px;color:var(--c-muted)}
+/* หน้าสต็อก (stock/page.tsx) — ตารางเดียวกับหน้าสินค้า + แถบยอดรวม + เกณฑ์ใกล้หมด */
+.stk-sum{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;padding:10px 16px;margin:0 16px 10px;background:#FCFBF9;border:1px solid var(--c-line);border-radius:10px;font-size:13.5px}
+.stk-sum small{display:block;font-size:11.5px;color:var(--c-muted);font-weight:600}
+.stk-sum b{font-size:17px}
+.stk-thr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;border-bottom:1px solid var(--c-line);font-size:13.5px}
+.stk-thr label[for]{font-weight:600}
+.stk-thr input[type=number]{width:90px;height:36px;border:1.5px solid var(--c-line);border-radius:8px;padding:0 10px;background:#fff;font:inherit}
+.stk-pos{color:var(--c-ok)}
+.tabs .tab em.hot{background:#FFE6D9;color:#C2410C}
+.stk-moves-f .sel{min-width:160px}
