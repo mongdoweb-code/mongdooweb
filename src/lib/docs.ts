@@ -11,6 +11,7 @@ import { mediaUrl } from "@/lib/media";
 import { customerForOrder, nextCustomerCode as nextCode, type OrderForCustomer } from "@/lib/order-customer";
 import { prisma } from "@/lib/prisma";
 import { bankLabel, parseBankAccounts } from "@/lib/settings";
+import { SHIP_LINE_IMG, isShipSku } from "./doc-ship-img";
 
 export type Tx = Prisma.TransactionClient;
 export const DOC_TYPES = ["QUOTATION", "INVOICE", "RECEIPT", "CREDIT_NOTE", "DELIVERY"] as const satisfies DocTypeT[];
@@ -133,11 +134,12 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
   };
 }
 
-/** รูปหน้ารายการ: "" = ไม่แสดง · key ที่เลือกเอง · ไม่ได้เลือก = รูปแรกของสินค้า (ขนาดย่อ) */
-export function docItemImg(i: { image: string | null; product?: { images: string[] } | null }) {
+/** รูปหน้ารายการ: "" = ไม่แสดง · key ที่เลือกเอง · ไม่ได้เลือก = รูปแรกของสินค้า (ขนาดย่อ) · ค่าส่งไม่มีรูป = รถขนส่ง */
+export function docItemImg(i: { image: string | null; sku?: string | null; product?: { images: string[] } | null }) {
   if (i.image === "") return "";
   const key = i.image ?? i.product?.images[0];
-  return key ? (mediaUrl(key, "sm") ?? "") : "";
+  if (!key) return i.image == null && isShipSku(i.sku) ? SHIP_LINE_IMG : "";
+  return mediaUrl(key, "sm") ?? "";
 }
 
 /** ใบปะหน้าจากเอกสาร (ส่งของที่ ถ้ามี ไม่งั้นที่อยู่ลูกค้า) — ไม่รวมค่าส่ง/ค่าบริการ */

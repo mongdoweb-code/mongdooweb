@@ -49,7 +49,7 @@ test("ตัวอย่าง A4: รูปสินค้า · วันท�
   await page.goto(`/admin/docs/QUOTATION/${DOC}`);
   const sheet = page.locator(".sheet" + V).first();
   await expect(sheet.locator(".sh-tbl tbody tr").first().locator(".it-img img")).toHaveAttribute("src", /\/media\/products\/.+-sm\.webp$|^https:/);
-  await expect(sheet.locator(".sh-tbl tbody tr").nth(1).locator(".it-img img")).toHaveCount(0); // ค่าส่ง: ช่องว่าง
+  await expect(sheet.locator(".sh-tbl tbody tr").nth(1).locator(".it-img img")).toHaveAttribute("src", "/img/doc-truck.png"); // ค่าส่ง: รูปรถขนส่งเริ่มต้น
   await expect(sheet.locator(".sh-ct svg")).toHaveCount(await sheet.locator(".sh-ct").count());
   expect(await sheet.locator(".sh-ct").count()).toBeGreaterThanOrEqual(2);
   // แถบท้ายแบบ A (ค่าเริ่มต้น) = กรอบเหลี่ยม
@@ -71,7 +71,8 @@ test("ตัวแก้ไข: เปลี่ยนรูปหน้ารา
   await btn.click();
   await page.getByRole("dialog", { name: "รูปรายการที่ 1" }).getByRole("button", { name: "ไม่แสดงรูป" }).click();
   await expect(btn.locator("img")).toHaveCount(0);
-  await expect(page.locator(".de-pv .sh-tbl .it-img img" + V)).toHaveCount(0);
+  // เหลือเฉพาะรูปรถขนส่งของรายการค่าส่ง (รูปสินค้าแถวแรกหายแล้ว)
+  await expect(page.locator(".de-pv .sh-tbl .it-img img:not([src='/img/doc-truck.png'])" + V)).toHaveCount(0);
   await page.locator('button[name=intent][value=save]' + V).click();
   await expect.poll(async () => (await q<{ image: string | null }>(`SELECT image FROM "SalesDocumentItem" WHERE "documentId"=$1 AND "sortOrder"=1`, [DOC]))[0]?.image).toBe("");
 });
