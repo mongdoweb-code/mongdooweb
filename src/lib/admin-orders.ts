@@ -4,6 +4,8 @@ import type { OrderStatus, Prisma } from "../../generated/prisma/client";
 import { PAID_STATES, STATUS_LABEL, TO_SHIP } from "@/lib/order-status";
 import { nextCustomerCode } from "@/lib/docs";
 import { prisma } from "@/lib/prisma";
+import { CARRIER_PRESETS, activeCarrierNames, normalizeCarrierName, type Carrier } from "@/lib/carriers";
+import { getCarriers } from "@/lib/carriers-db";
 import { quickSpan, type QuickKey, type Span } from "@/lib/date-ranges";
 
 export { STATUS_LABEL } from "@/lib/order-status";
@@ -33,7 +35,8 @@ export const REJECT_REASONS = [
   "ไม่พบยอดเงินเข้าบัญชี",
   "อื่นๆ",
 ];
-export const CARRIERS = ["Kerry Express", "Flash Express", "ไปรษณีย์ไทย (EMS)", "J&T Express"];
+/** ชื่อขนส่งเริ่มต้น (รายการจริงแก้ได้ที่ /admin/settings/carriers — ใช้ getCarriers()) */
+export const CARRIERS = CARRIER_PRESETS.filter((c) => c.on).map((c) => c.name);
 
 export const RANGES = { all: "ทั้งหมด", today: "วันนี้", yest: "เมื่อวาน", "7": "7 วันล่าสุด", "30": "30 วันล่าสุด", month: "เดือนนี้", last: "เดือนก่อน", year: "ปีนี้", custom: "กำหนดเอง" } as const;
 /** ช่วงในลิงก์ (?range=) ↔ ปุ่มช่วงเวลาด่วนที่ใช้ร่วมกับหน้าเอกสารขาย */
@@ -396,32 +399,24 @@ export async function customerForTaxInvoice(
 
 export const TRACKING_RE = /^[A-Z0-9-]{6,40}$/;
 export const normTracking = (s: string) => s.toUpperCase().replace(/\s+/g, "");
-const CARRIER_ALIAS: [RegExp, string][] = [
-  [/kerry|เคอรี่|kex/i, "Kerry Express"],
-  [/flash|แฟลช/i, "Flash Express"],
-  [/ems|thai\s*post|thailand\s*post|ไปรษณีย์|ปณ/i, "ไปรษณีย์ไทย (EMS)"],
-  [/j\s*&\s*t|jnt|เจแอนด์ที/i, "J&T Express"],
-];
-/** ชื่อขนส่งจาก CSV → ชื่อมาตรฐานในระบบ (null = ไม่รู้จัก) */
-export function normalizeCarrier(s: string) {
-  const t = s.trim();
-  if (!t) return null;
-  const exact = CARRIERS.find((c) => c.toLowerCase() === t.toLowerCase());
-  if (exact) return exact;
-  return CARRIER_ALIAS.find(([re]) => re.test(t))?.[1] ?? null;
+/** ชื่อขนส่งจาก CSV → ชื่อขนส่งที่เปิดใช้ในระบบ (null = ไม่รู้จัก) — ใช้ชื่อ/ชื่อเรียกอื่นจาก /admin/settings/carriers */
+export function normalizeCarrier(s: string, list: Carrier[]) {
+  return normalizeCarrierName(list, s);
 }
 
 export type ShipRow = { line: number; orderNo: string; carrier: string; trackingNo: string; customerName?: string; error?: string };
 
 /** ตรวจไฟล์ CSV เลขพัสดุ (เลขที่คำสั่งซื้อ, ขนส่ง, เลขพัสดุ) — ทุกแถวต้องเป็นคำสั่งซื้อที่ชำระแล้ว รอจัดส่ง */
 export async function checkShipRows(rows: Record<string, string>[]): Promise<ShipRow[]> {
+  const carriers = await getCarriers();
+  const active = activeCarrierNames(carriers);
   const pick = (r: Record<string, string>, keys: string[]) => keys.map((k) => r[k]).find((v) => v != null && v !== "") ?? "";
   const parsed: ShipRow[] = rows.slice(0, 500).map((r, i) => {
     const rawCarrier = pick(r, ["carrier", "ขนส่ง", "บริษัทขนส่ง"]);
     return {
       line: i + 2,
       orderNo: pick(r, ["orderno", "order_no", "order", "เลขที่", "เลขที่คำสั่งซื้อ"]).toUpperCase().trim(),
-      carrier: normalizeCarrier(rawCarrier) ?? rawCarrier,
+      carrier: normalizeCarrier(rawCarrier, carriers) ?? rawCarrier,
       trackingNo: normTracking(pick(r, ["trackingno", "tracking_no", "tracking", "เลขพัสดุ"])),
     };
   });
@@ -439,7 +434,7 @@ export async function checkShipRows(rows: Record<string, string>[]): Promise<Shi
     else if (!o) p.error = "ไม่พบคำสั่งซื้อนี้";
     else if (seen.has(p.orderNo)) p.error = "เลขที่คำสั่งซื้อซ้ำในไฟล์";
     else if (!TO_SHIP.includes(o.status)) p.error = `สถานะปัจจุบัน "${STATUS_LABEL[o.status]}" — ใส่เลขพัสดุได้เฉพาะคำสั่งซื้อที่รอจัดส่ง`;
-    else if (!CARRIERS.includes(p.carrier)) p.error = p.carrier ? `ไม่รู้จักขนส่ง "${p.carrier}"` : "ไม่ได้ระบุขนส่ง";
+    else if (!active.includes(p.carrier)) p.error = p.carrier ? `ไม่รู้จักขนส่ง "${p.carrier}"` : "ไม่ได้ระบุขนส่ง";
     else if (!TRACKING_RE.test(p.trackingNo)) p.error = "เลขพัสดุไม่ถูกต้อง (A–Z, 0–9, - อย่างน้อย 6 ตัว)";
     else if (seenTrack.has(p.trackingNo)) p.error = "เลขพัสดุซ้ำในไฟล์";
     seen.add(p.orderNo);

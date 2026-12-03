@@ -350,7 +350,7 @@ test("U23–U24 ติดตาม: ต้องใช้เบอร์, ไท
   const card = page.locator(".order-card" + V);
   await expect(card).toContainText("จัดส่งแล้ว");
   expect(await page.locator(".trk-steps li.done" + V).count()).toBe(4);
-  await expect(card.locator(".trk-ship a")).toHaveAttribute("href", /kerryexpress\.com.*KEX123456789/);
+  await expect(card.locator(".trk-ship a[data-track-link]")).toHaveAttribute("href", /kex-express\.com.*KEX123456789/);
   const link = card.locator(".trk-docs a").first();
   await expect(link).toHaveAttribute("href", new RegExp(`^/track/receipt/${rcId}\\?t=[A-Za-z0-9_-]{43}$`));
   const url = (await link.getAttribute("href"))!;

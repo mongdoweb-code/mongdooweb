@@ -28,6 +28,7 @@ export default async function SettingsPage() {
           <Link className="btn btn-outline" href="/admin/settings/login">หน้าเข้าสู่ระบบ</Link>
           <Link className="btn btn-outline" href="/admin/settings/fonts">ตัวอักษร (ฟอนต์)</Link>
           <Link className="btn btn-outline" href="/admin/settings/gradient">สีไล่ระดับ (Gradient)</Link>
+          <Link className="btn btn-outline" href="/admin/settings/carriers">ขนส่ง &amp; ลิงก์ติดตาม</Link>
           <Link className="btn btn-outline" href="/admin/users">ผู้ใช้หลังบ้าน</Link>
           <Link className="btn btn-outline" href="/admin/system">สถานะระบบ / สำรองข้อมูล</Link>
         </div>

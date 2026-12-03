@@ -436,6 +436,8 @@ model ShopSetting {
   signerName     String  @default("") // ชื่อผู้ลงนามฝั่งร้าน ใต้เส้นลงชื่อ เช่น "นายสมชาย ใจดี"
   signerTitle    String  @default("") // ตำแหน่ง เช่น "ผู้จัดการฝ่ายขาย"
   shipLineImg    String? // รูปหน้ารายการค่าส่ง: null = รูปรถขนส่งเริ่มต้น · "" = ไม่แสดง · storage key (logo/…) = รูปที่อัปโหลดเอง
+  carriers       Json    @default("{}") // ขนส่ง + ลิงก์ติดตามพัสดุ (src/lib/carriers.ts) — {} = รายการเริ่มต้น
+  carrierHealth  Json    @default("{}") // ผลตรวจลิงก์ติดตามพัสดุอัตโนมัติ (src/lib/carrier-health.ts) ต่อ id ขนส่ง
   quotePayInfo   Boolean @default(true) // ใบเสนอราคา: แสดงบัญชีธนาคาร
   quoteOnlineQr  Boolean @default(true) // ใบเสนอราคา/ใบแจ้งหนี้: QR เปิดดู/ยืนยันออนไลน์
   docTagline     String? @db.Text // แถบข้อความท้ายเอกสารทุกใบ (null = ข้อความเดิม DOC_TAGLINE)

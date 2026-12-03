@@ -17,6 +17,7 @@ export const SOURCES = [
   "src/app/admin/_components/date-range.css",
   "src/app/admin/(app)/settings/fonts/typography.css",
   "src/app/admin/(app)/settings/gradient/gradient.css",
+  "src/app/admin/(app)/settings/carriers/carriers.css",
   "src/app/admin/(app)/home/footer/footer.css",
   "src/app/admin/(app)/home/mega/mega.css",
   "src/app/admin/(app)/slides/slide-editor.css",

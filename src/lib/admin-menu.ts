@@ -73,6 +73,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: "log", href: "/admin/log", label: "บันทึกการใช้งาน", icon: "log", group: G5 },
 
   { key: "settings", href: "/admin/settings", label: "ตั้งค่าร้าน", icon: "settings", group: G6, ownerOnly: true },
+  { key: "carriers", href: "/admin/settings/carriers", label: "ขนส่ง & ลิงก์ติดตาม", icon: "truck", group: G6, ownerOnly: true },
   { key: "login-page", href: "/admin/settings/login", label: "หน้าเข้าสู่ระบบ", icon: "login", group: G6, ownerOnly: true },
   { key: "users", href: "/admin/users", label: "ผู้ใช้หลังบ้าน", icon: "users", group: G6, ownerOnly: true },
   { key: "line", href: "/admin/line", label: "แจ้งเตือน LINE", icon: "line", group: G6, ownerOnly: true },

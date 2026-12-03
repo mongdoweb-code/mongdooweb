@@ -2,6 +2,8 @@
 import { RANGES, STATUS_LABEL, TABS, bkkToday, listOrders, orderSpan, parseFilter } from "@/lib/admin-orders";
 import { routeAdmin } from "@/lib/auth";
 import { formatPhone } from "@/lib/orders";
+import { carrierTrackUrl } from "@/lib/carriers";
+import { getCarriers } from "@/lib/carriers-db";
 import { prisma } from "@/lib/prisma";
 
 // กัน CSV/formula injection: ค่าที่ขึ้นต้นด้วย = + - @ ใส่ ' นำหน้า
@@ -22,7 +24,8 @@ export async function GET(req: Request) {
     include: { items: true },
     orderBy: { createdAt: "asc" },
   });
-  const head = ["เลขที่", "วันที่", "สถานะ", "ชื่อผู้รับ", "เบอร์โทร", "ที่อยู่", "รหัสไปรษณีย์", "รายการ", "วิธีส่ง", "ยอดรวม", "ขนส่ง", "เลขพัสดุ", "หมายเหตุ", "การชำระเงิน", "คูปอง", "ส่วนลด", "ค่าธรรมเนียม COD", "ค่าส่งพื้นที่ห่างไกล"];
+  const carriers = await getCarriers();
+  const head = ["เลขที่", "วันที่", "สถานะ", "ชื่อผู้รับ", "เบอร์โทร", "ที่อยู่", "รหัสไปรษณีย์", "รายการ", "วิธีส่ง", "ยอดรวม", "ขนส่ง", "เลขพัสดุ", "หมายเหตุ", "การชำระเงิน", "คูปอง", "ส่วนลด", "ค่าธรรมเนียม COD", "ค่าส่งพื้นที่ห่างไกล", "ลิงก์ติดตามพัสดุ"];
   const lines = orders.map((o) =>
     [
       o.orderNo,
@@ -43,6 +46,7 @@ export async function GET(req: Request) {
       (o.discountSatang / 100).toFixed(2),
       (o.codFeeSatang / 100).toFixed(2),
       (o.remoteFeeSatang / 100).toFixed(2),
+      carrierTrackUrl(carriers, o.carrier, o.trackingNo) ?? "",
     ].map(q).join(","),
   );
   // หัวไฟล์: ตัวกรอง · ท้ายไฟล์: ยอดรวม/เฉลี่ย ไม่นับคำสั่งซื้อที่ยกเลิก — ตรงกับการ์ดยอดรวมในหน้าคำสั่งซื้อ

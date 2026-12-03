@@ -5,7 +5,7 @@
 // - ส่งแต่ละแม่แบบครั้งเดียวต่อคำสั่งซื้อ (ดูจาก EmailLog ที่ SENT แล้ว)
 import "server-only";
 import nodemailer from "nodemailer";
-import { carrierTrackUrl } from "@/lib/carriers";
+import { trackUrlOf } from "@/lib/carriers-db";
 import { siteUrl } from "@/lib/line";
 import { prisma } from "@/lib/prisma";
 import { parseTemplates, renderTemplate, templateFor, type EmailTemplate, TEMPLATE_LABEL } from "@/lib/email-templates";
@@ -76,10 +76,11 @@ export async function sendOrderEmail(orderNo: string, template: EmailTemplate) {
     if (await prisma.emailLog.findFirst({ where: { orderId: o.id, template, status: "SENT" }, select: { id: true } })) return;
     const t = templateFor(parseTemplates(s.emailTemplates), template, o);
     const trackUrl = `${siteUrl()}/track?no=${encodeURIComponent(o.orderNo)}`;
+    const parcelUrl = await trackUrlOf(o.carrier, o.trackingNo);
     const vars = {
       orderNo: o.orderNo, name: o.customerName, total: baht(o.totalSatang), shop: s.legalName, trackUrl,
       orderUrl: o.publicToken ? `${siteUrl()}/track/order/${encodeURIComponent(o.orderNo)}?t=${o.publicToken}` : trackUrl,
-      tracking: o.shippingMethod === "pickup" ? "รับที่ร้าน (ไม่มีเลขพัสดุ)" : o.trackingNo ? `${o.trackingNo}${o.carrier ? ` (${o.carrier})` : ""}${carrierTrackUrl(o.carrier, o.trackingNo) ? ` ${carrierTrackUrl(o.carrier, o.trackingNo)}` : ""}` : "-",
+      tracking: o.shippingMethod === "pickup" ? "รับที่ร้าน (ไม่มีเลขพัสดุ)" : o.trackingNo ? `${o.trackingNo}${o.carrier ? ` (${o.carrier})` : ""}${parcelUrl ? ` ${parcelUrl}` : ""}` : "-",
     };
     const r = await deliver(o.email, renderTemplate(t.subject, vars), renderTemplate(t.body, vars));
     await prisma.emailLog.create({ data: { to: o.email, template, orderId: o.id, status: r.status, error: r.error ?? null } });

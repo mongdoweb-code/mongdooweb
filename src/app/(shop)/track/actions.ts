@@ -3,7 +3,7 @@
 // ต้องตรงทั้งสองค่าจึงแสดงผล และจำกัดจำนวนครั้งต่อ IP กันการสุ่มเดาเลขที่
 import { PAID_STATES } from "@/lib/order-status";
 import { after } from "next/server";
-import { carrierTrackUrl } from "@/lib/carriers";
+import { trackUrlOf } from "@/lib/carriers-db";
 import { claimsOfOrder } from "@/lib/claims";
 import { notifyCustomerCancel } from "@/lib/order-notify";
 import { CUSTOMER_CANCEL_REASONS, OrderError, canCustomerCancel, cancelByCustomer, orderPrintUrl, slipTotals } from "@/lib/orders";
@@ -87,7 +87,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
       totalBaht: order.totalSatang / 100,
       carrier: order.carrier,
       trackingNo: order.trackingNo,
-      trackUrl: carrierTrackUrl(order.carrier, order.trackingNo),
+      trackUrl: await trackUrlOf(order.carrier, order.trackingNo),
       shippedAt: order.shippedAt?.toISOString() ?? null,
       cancelReason: order.status === "CANCELLED" ? order.cancelReason : null,
       taxInvoice: !!order.taxInvoice,

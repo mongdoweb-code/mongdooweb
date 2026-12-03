@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { addrText, bahtText, money } from "@/lib/doc-calc";
+import { trackUrlOf } from "@/lib/carriers-db";
 import { formatPhone } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { getPublicOrder } from "@/lib/public-orders";
@@ -44,6 +45,7 @@ export default async function PublicOrderPage({ params, searchParams }: PageProp
   const o = await getPublicOrder(decodeURIComponent(orderNo), tokenOf(sp));
   if (!o) notFound();
   const s = await getSettings();
+  const parcelUrl = await trackUrlOf(o.carrier, o.trackingNo);
   const pickup = o.shippingMethod === "pickup";
   const cod = o.paymentMethod === "COD";
   const status = cod && o.status === "PENDING_VERIFICATION" ? "รอร้านยืนยัน (เก็บเงินปลายทาง)" : cod && o.status === "PAID" ? "ร้านยืนยันแล้ว · รอจัดส่ง" : cod && o.status === "PROCESSING" ? "ร้านยืนยันแล้ว · กำลังเตรียมจัดส่ง" : STATUS[o.status];
@@ -90,7 +92,7 @@ export default async function PublicOrderPage({ params, searchParams }: PageProp
                 <dt>สถานะ</dt><dd id="osStatus">{status}</dd>
                 <dt>การจัดส่ง</dt><dd>{o.shippingName}</dd>
                 <dt>การชำระเงิน</dt><dd>{cod ? "เก็บเงินปลายทาง (COD)" : "โอนเงิน / พร้อมเพย์"}</dd>
-                {o.trackingNo && <><dt>เลขพัสดุ</dt><dd>{o.carrier} {o.trackingNo}</dd></>}
+                {o.trackingNo && <><dt>เลขพัสดุ</dt><dd>{o.carrier} {parcelUrl ? <a className="os-track" href={parcelUrl} target="_blank" rel="noopener noreferrer" data-track-link>{o.trackingNo}</a> : o.trackingNo}</dd></>}
               </dl>
             </section>
 

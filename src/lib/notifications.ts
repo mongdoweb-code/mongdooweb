@@ -2,17 +2,19 @@
 // ชนิด: คำสั่งซื้อใหม่ · สลิปรอตรวจ (คำสั่งซื้อ + ลิงก์ใบแจ้งหนี้) · คำขอจากลูกค้า · เคลม/คืนสินค้า · รีวิวรออนุมัติ · สินค้าใกล้หมด
 //       · งานใหม่ (มอบหมายให้ฉัน หรืองานรวมที่ไม่ได้มอบหมายใคร — รวมงานที่ฉันสร้างเอง) · งานเกินกำหนด
 //       · คำขอข้อมูลส่วนบุคคล (เจ้าของร้านเท่านั้น)
+//       · ลิงก์ติดตามพัสดุมีปัญหา (CARRIER — เจ้าของร้าน: แสดงจนกว่าจะแก้ลิงก์/ตรวจผ่าน, เวลา = ตั้งแต่เริ่มมีปัญหา)
 //       · สินค้ากลับมามีของแต่ยังมีลูกค้าฝากแจ้งที่ร้านยังไม่ได้แจ้ง (RESTOCK — แสดงจนกว่าจะกด "แจ้งแล้ว" ที่ /admin/stock-alerts;
 //         นับเป็น "ยังไม่อ่าน" เมื่อสินค้าถูกแก้/เติมสต็อกหลังเวลาที่กดอ่าน)
 // unreadCount ใช้แค่ COUNT (เรียกทุก 60 วินาทีจากกระดิ่ง) · feed ดึงรายการล่าสุดของแต่ละชนิดมารวมกัน
 import "server-only";
 import type { CurrentAdmin } from "@/lib/auth";
+import { HEALTH_LABEL, healthOf, needsAttention, parseCarriers, parseHealth } from "@/lib/carriers";
 import { prisma } from "@/lib/prisma";
 
-export type NotifKind = "ORDER" | "SLIP" | "DOC_SLIP" | "INQUIRY" | "CLAIM" | "REVIEW" | "LOW_STOCK" | "RESTOCK" | "TASK" | "TASK_DUE" | "PDPA";
+export type NotifKind = "ORDER" | "SLIP" | "DOC_SLIP" | "INQUIRY" | "CLAIM" | "REVIEW" | "LOW_STOCK" | "RESTOCK" | "TASK" | "TASK_DUE" | "PDPA" | "CARRIER";
 export const NOTIF_LABEL: Record<NotifKind, string> = {
   ORDER: "คำสั่งซื้อใหม่", SLIP: "สลิปรอตรวจ", DOC_SLIP: "สลิปจากใบแจ้งหนี้", INQUIRY: "คำขอจากลูกค้า", CLAIM: "เคลม/คืนสินค้า",
-  REVIEW: "รีวิวรออนุมัติ", LOW_STOCK: "สินค้าใกล้หมด", RESTOCK: "สินค้ากลับมามีของ — ลูกค้ารอ", TASK: "งานใหม่", TASK_DUE: "งานเกินกำหนด", PDPA: "คำขอข้อมูลส่วนบุคคล",
+  REVIEW: "รีวิวรออนุมัติ", LOW_STOCK: "สินค้าใกล้หมด", RESTOCK: "สินค้ากลับมามีของ — ลูกค้ารอ", TASK: "งานใหม่", TASK_DUE: "งานเกินกำหนด", PDPA: "คำขอข้อมูลส่วนบุคคล", CARRIER: "ลิงก์ติดตามพัสดุมีปัญหา",
 };
 export type NotifItem = { id: string; kind: NotifKind; title: string; detail: string; at: string; href: string; unread: boolean };
 
@@ -53,6 +55,17 @@ async function waitingRestock(take = 20) {
     LIMIT ${take}`;
 }
 
+/** ขนส่งที่ลิงก์ติดตามมีปัญหา (ย้ายเว็บ / เสียติดกัน) — เฉพาะเจ้าของร้าน (คนแก้ลิงก์ได้) */
+async function carrierIssues(admin: CurrentAdmin) {
+  if (admin.role !== "OWNER") return [];
+  const s = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { carriers: true, carrierHealth: true } });
+  const h = parseHealth(s?.carrierHealth);
+  return parseCarriers(s?.carriers).list.flatMap((c) => {
+    const r = healthOf(h, c);
+    return r && needsAttention(r, c) ? [{ id: c.id, name: c.name, r, at: new Date(r.since ?? r.at) }] : [];
+  });
+}
+
 /** จำนวนแจ้งเตือนที่ยังไม่อ่าน (เบา — COUNT ล้วน) */
 export async function unreadCount(admin: CurrentAdmin) {
   const since = await sinceOf(admin.id);
@@ -74,7 +87,8 @@ export async function unreadCount(admin: CurrentAdmin) {
     admin.role === "OWNER" ? prisma.dataRequest.count({ where: { createdAt: after, status: "NEW" } }) : 0,
     waitingRestock(200),
   ]);
-  return orders + slips + docSlips + inquiries + claims + reviews + Number(low[0]?.n ?? 0) + tasks + due + pdpa + restock.filter((r) => r.updatedAt > since).length;
+  const carrier = (await carrierIssues(admin)).filter((c) => c.at > since).length;
+  return carrier + orders + slips + docSlips + inquiries + claims + reviews + Number(low[0]?.n ?? 0) + tasks + due + pdpa + restock.filter((r) => r.updatedAt > since).length;
 }
 
 const baht = (s: number) => `฿${(s / 100).toLocaleString("th-TH", { maximumFractionDigits: 2 })}`;
@@ -99,6 +113,7 @@ export async function notificationFeed(admin: CurrentAdmin, limit = 40): Promise
     admin.role === "OWNER" ? prisma.dataRequest.findMany({ where: { createdAt: after, status: "NEW" }, orderBy: { createdAt: "desc" }, take, select: { id: true, kind: true, name: true, createdAt: true } }) : [],
     waitingRestock(take),
   ]);
+  const carriers = await carrierIssues(admin);
   const items: (Omit<NotifItem, "at" | "unread"> & { atDate: Date })[] = [
     ...orders.map((o) => ({ id: `o-${o.id}`, kind: "ORDER" as const, title: `${NOTIF_LABEL.ORDER} ${o.orderNo}`, detail: `${o.customerName} · ${baht(o.totalSatang)}${o.paymentMethod === "COD" ? " · เก็บเงินปลายทาง" : ""}`, atDate: o.createdAt, href: `/admin?tab=ALL&open=${o.orderNo}` })),
     ...slips.map((s) => ({ id: `s-${s.id}`, kind: "SLIP" as const, title: `${NOTIF_LABEL.SLIP} ${s.order.orderNo}`, detail: `${s.order.customerName} · แจ้งโอน ${baht(s.declaredAmountSatang)}`, atDate: s.uploadedAt, href: `/admin?tab=PENDING_VERIFICATION&open=${s.order.orderNo}` })),
@@ -114,6 +129,7 @@ export async function notificationFeed(admin: CurrentAdmin, limit = 40): Promise
       atDate: t.createdAt, href: t.assigneeId ? "/admin/tasks" : "/admin/tasks?tab=open",
     })),
     ...due.map((t) => ({ id: `td-${t.id}`, kind: "TASK_DUE" as const, title: `${NOTIF_LABEL.TASK_DUE}: ${t.title}`, detail: `ครบกำหนด ${bkk(t.dueAt!)} — ยังไม่เสร็จ`, atDate: t.dueAt!, href: "/admin/tasks?tab=overdue" })),
+    ...carriers.map((c) => ({ id: `cr-${c.id}`, kind: "CARRIER" as const, title: `${NOTIF_LABEL.CARRIER}: ${c.name}`, detail: `${HEALTH_LABEL[c.r.status]} — ${c.r.note}${c.r.suggest ? " · มีลิงก์ใหม่แนะนำ" : ""}`, atDate: c.at, href: "/admin/settings/carriers" })),
     ...pdpa.map((d) => ({ id: `p-${d.id}`, kind: "PDPA" as const, title: NOTIF_LABEL.PDPA, detail: d.name, atDate: d.createdAt, href: `/admin/data-requests/${d.id}` })),
   ];
   items.sort((a, b) => b.atDate.getTime() - a.atDate.getTime());

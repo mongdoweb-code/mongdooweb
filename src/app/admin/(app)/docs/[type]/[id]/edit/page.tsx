@@ -5,7 +5,8 @@ import { requireAdmin } from "@/lib/auth";
 import { docDateTime, fromYmd, ymdBkk } from "@/lib/doc-calc";
 import { DOC_META } from "@/lib/doc-render";
 import { CREDIT_REASONS, LINKED_WHERE, quoteEditBlock, DOC_INCLUDE, PAY_METHODS, UNITS, asSnap, custSnapshot, defaultTerms, docPath, isDocType, refLine, shopHead, todayYmd, ymdOf } from "@/lib/docs";
-import { CARRIERS } from "@/lib/admin-orders";
+import { activeCarrierNames } from "@/lib/carriers";
+import { getCarriers } from "@/lib/carriers-db";
 import { parseTiers, unitPriceSatang } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
@@ -19,7 +20,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
   const owner = admin.role === "OWNER";
   const [{ type, id }, sp] = await Promise.all([params, searchParams]);
   if (!isDocType(type)) notFound();
-  const s = await getSettings();
+  const [s, carrierList] = await Promise.all([getSettings(), getCarriers()]);
   const today = todayYmd();
   const plus = (n: number) => ymdBkk(new Date(fromYmd(today).getTime() + n * 864e5));
 
@@ -96,7 +97,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       vatRateBp={s.vatRateBp}
       refText={ref}
       printedAt={docDateTime(new Date(), s.dateEra)}
-      lists={{ methods: PAY_METHODS, carriers: CARRIERS, units: UNITS, reasons: CREDIT_REASONS }}
+      lists={{ methods: PAY_METHODS, carriers: activeCarrierNames(carrierList), units: UNITS, reasons: CREDIT_REASONS }}
       showCost={owner}
       copied={typeof sp.copied === "string" && id !== "new" ? sp.copied.slice(0, 40) : undefined}
     />

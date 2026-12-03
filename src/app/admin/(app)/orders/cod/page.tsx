@@ -5,6 +5,8 @@ import type { Prisma } from "../../../../../../generated/prisma/client";
 import { STATUS_LABEL } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";
 import { formatPhone } from "@/lib/format";
+import { carrierTrackUrl } from "@/lib/carriers";
+import { getCarriers } from "@/lib/carriers-db";
 import { prisma } from "@/lib/prisma";
 import { settleCod, unsettleCod } from "../cod-actions";
 
@@ -22,6 +24,7 @@ function codWhere(view: View): Prisma.OrderWhereInput {
 export default async function CodPage({ searchParams }: PageProps<"/admin/orders/cod">) {
   await requireAdmin();
   const sp = await searchParams;
+  const carriers = await getCarriers();
   const view: View = typeof sp.view === "string" && sp.view in VIEWS ? (sp.view as View) : "open";
   const [rows, sums] = await Promise.all([
     prisma.order.findMany({ where: codWhere(view), orderBy: { shippedAt: "asc" }, take: 500 }),
@@ -74,7 +77,7 @@ export default async function CodPage({ searchParams }: PageProps<"/admin/orders
                 {view === "open" && <td className="c-sel"><input type="checkbox" className="cb" form="codForm" name="pick" value={o.orderNo} aria-label={`เลือก ${o.orderNo}`} /></td>}
                 <td><Link className="link" href={`/admin?tab=ALL&open=${o.orderNo}`}>{o.orderNo}</Link></td>
                 <td>{o.customerName}<span className="sub">{formatPhone(o.phone)}</span></td>
-                <td>{o.carrier ?? "—"}<span className="sub">{o.trackingNo ?? ""}</span></td>
+                <td>{o.carrier ?? "—"}<span className="sub">{carrierTrackUrl(carriers, o.carrier, o.trackingNo) ? <a className="link" href={carrierTrackUrl(carriers, o.carrier, o.trackingNo)!} target="_blank" rel="noopener noreferrer" data-track-link>{o.trackingNo}</a> : o.trackingNo ?? ""}</span></td>
                 <td>{fmt(o.shippedAt)}</td>
                 <td className="r num"><b>{baht(o.totalSatang)}</b></td>
                 <td>{STATUS_LABEL[o.status]}</td>

@@ -133,17 +133,18 @@ export function TrackForm() {
                     เลขพัสดุ{o.carrier ? ` · ${o.carrier}` : ""}
                     {o.shippedAt ? ` · ส่งเมื่อ ${day(o.shippedAt)}` : ""}
                   </small>
-                  <b>{o.trackingNo}</b>
+                  <b>{o.trackUrl ? <a className="trk-no" href={o.trackUrl} target="_blank" rel="noopener noreferrer" data-track-link>{o.trackingNo}</a> : o.trackingNo}</b>
                 </div>
-                {o.trackUrl ? (
-                  <a className="btn btn-primary btn-sm" href={o.trackUrl} target="_blank" rel="noopener noreferrer">
-                    ติดตามพัสดุกับ{o.carrier ? ` ${o.carrier}` : "ขนส่ง"}
-                  </a>
-                ) : (
-                  <button className="btn btn-outline btn-sm" type="button" onClick={() => navigator.clipboard?.writeText(o.trackingNo!)}>
+                <div className="trk-ship-acts">
+                  {o.trackUrl && (
+                    <a className="btn btn-primary btn-sm" href={o.trackUrl} target="_blank" rel="noopener noreferrer">
+                      ติดตามพัสดุกับ{o.carrier ? ` ${o.carrier}` : "ขนส่ง"}
+                    </a>
+                  )}
+                  <button className="btn btn-outline btn-sm" type="button" onClick={(e) => { navigator.clipboard?.writeText(o.trackingNo!); e.currentTarget.textContent = "คัดลอกแล้ว"; }}>
                     คัดลอกเลขพัสดุ
                   </button>
-                )}
+                </div>
               </div>
             )}
 

@@ -126,3 +126,6 @@
   .cart-notice{margin:10px 16px 0}
 }
 .trk-ship-ic{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px;display:inline-block}
+.trk-no{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.trk-no:hover{color:var(--c-brand,#ea580c)}
+.trk-ship-acts{display:flex;flex-wrap:wrap;gap:8px}
