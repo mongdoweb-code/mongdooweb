@@ -211,6 +211,7 @@ export const CHECKOUT_BODY = `<a href="#content" class="skip">ข้ามไป
         <summary><h2>สรุปคำสั่งซื้อ</h2><span class="tot-mini" id="totMini"></span></summary>
         <div class="sum-body">
           <div id="sumItems"></div>
+          <div class="pair-warn" id="pairWarn" data-pair-warn hidden aria-live="polite"></div>
           <div class="coupon" id="couponBox">
             <label for="coupon">โค้ดส่วนลด</label>
             <div class="coupon-row">

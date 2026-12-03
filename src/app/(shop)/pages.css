@@ -335,6 +335,37 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .pdp-ask{margin:-8px 0 16px}
 .pdp-line{min-width:260px}
 .pdp-pair .sec-head{margin-bottom:28px}
+/* ซื้อคู่กัน: ติ๊กเลือก + รวมราคา + ใส่ตะกร้าทั้งชุด (PairBundle.tsx) */
+.pb-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.pb-items{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px}
+.pb-it{position:relative;width:184px;display:flex;flex-direction:column;gap:4px;border:1.5px solid var(--c-line);border-radius:10px;padding:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.pb-it.is-on,.pb-main{border-color:var(--c-ink)}
+.pb-it.is-on{box-shadow:0 0 0 3px rgba(242,107,56,.16);border-color:var(--c-orange)}
+.pb-it.is-off{opacity:.6}
+.pb-plus{position:absolute;left:-15px;top:62px;width:16px;text-align:center;font-weight:700;color:var(--c-muted)}
+.pb-chk{position:absolute;opacity:0;width:24px;height:24px;top:8px;right:8px;margin:0;z-index:2;cursor:pointer}
+.pb-tick{position:absolute;top:8px;right:8px;z-index:1;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--c-line);background:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;color:transparent;cursor:pointer}
+.pb-tick.on,.pb-it.is-on .pb-tick{background:var(--c-orange);border-color:var(--c-orange);color:#fff}
+.pb-main .pb-tick{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+.pb-chk:focus-visible+.pb-tick{outline:2px solid var(--c-orange);outline-offset:2px}
+.pb-ph{display:block;aspect-ratio:1;border-radius:8px;background:#F5F3EF;overflow:hidden;margin-bottom:4px}
+.pb-ph img{width:100%;height:100%;object-fit:contain;display:block}
+.pb-ph .ph{width:100%;height:100%}
+.pb-tag{font-size:11.5px;font-weight:700;color:var(--c-muted)}
+.pb-note{font-size:11.5px;font-weight:600;color:#8A5A00;line-height:1.4}
+.pb-nm{font-size:13.5px;font-weight:500;line-height:1.45;color:var(--c-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+a.pb-nm:hover{color:var(--c-orange)}
+.pb-pr{font-weight:700;font-size:15px;margin-top:auto}
+.pb-one{align-self:flex-start;border:1.5px solid var(--c-line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--c-ink)}
+.pb-one:hover{border-color:var(--c-orange);color:var(--c-orange)}
+.pb-sum{position:sticky;top:96px;border:1.5px solid var(--c-line);border-radius:12px;padding:16px;background:var(--c-cream);display:flex;flex-direction:column;gap:8px}
+.pb-row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.pb-total{border-top:1px solid var(--c-line);padding-top:10px;font-size:16px}
+.pb-total b{font-size:22px;color:#B5461C}
+.pb-add{width:100%;justify-content:center}
+.pb-hint{font-size:12px;color:var(--c-muted);text-align:center}
+@media (max-width:900px){.pb-grid{grid-template-columns:1fr}.pb-sum{position:static}}
+@media (max-width:560px){.pb-items{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pb-it{width:auto}.pb-plus{display:none}}
 .recent-clear{background:none;font:inherit;font-size:15px}
 
 /* แถบใส่ตะกร้าติดล่างจอ (มือถือเท่านั้น) — ยกปุ่มลอย (LINE/ตะกร้า) และ toast ขึ้นไม่ให้ทับ */
@@ -575,7 +606,7 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .cat-intro.long:not(.open) .cat-intro-body{max-height:7.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 /* ก่อนวัดความยาว (ยังไม่ hydrate) ก็ย่อไว้ก่อน ไม่ให้หน้ากระโดด */
 .cat-intro:not(.long):not(.open) .cat-intro-body{max-height:7.2em;overflow:hidden}
-.cat-intro-more{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 14px;border:1.5px solid var(--c-line);border-radius:999px;background:#FFFFFF;color:var(--c-orange-dk,#D9562A);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cat-intro-more{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 14px;border:1.5px solid var(--c-line);border-radius:999px;background:#FFFFFF;color:#B5461C;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .cat-intro-more:hover{border-color:var(--c-orange)}
 .cat-intro.open .cat-intro-more svg{transform:rotate(180deg)}
 @media (max-width:640px){.cat-intro{padding:16px 16px 12px;margin-bottom:18px}.cat-intro .cat-intro-body{font-size:15px}}

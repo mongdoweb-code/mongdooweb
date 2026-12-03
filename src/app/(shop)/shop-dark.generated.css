@@ -788,6 +788,22 @@ html[data-theme="dark"] .up-item+.up-item {
 html[data-theme="dark"] .up-item small {
     color: var(--c-muted)
 }
+html[data-theme="dark"] .pair-warn {
+    border: 1.5px solid #4E3023;
+    background: #281A13
+}
+html[data-theme="dark"] .pair-warn p {
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .pair-warn p b {
+    color: #E8805F
+}
+html[data-theme="dark"] .pair-warn p+.up-item {
+    border-top: 0
+}
+html[data-theme="dark"] .pair-warn small {
+    color: var(--c-muted)
+}
 html[data-theme="dark"] .up-item button {
     border: 1.5px solid var(--c-black)
 }
@@ -1306,6 +1322,76 @@ html[data-theme="dark"] .pdp-qty-note {
 html[data-theme="dark"] .pdp-qty-note .low {
     color: #F1BB55
 }
+html[data-theme="dark"] .pb-it {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-theme="dark"] .pb-it.is-on,
+html[data-theme="dark"] .pb-main {
+    border-color: var(--c-ink)
+}
+html[data-theme="dark"] .pb-it.is-on {
+    border-color: var(--c-orange)
+}
+html[data-theme="dark"] .pb-plus {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .pb-tick {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    color: transparent
+}
+html[data-theme="dark"] .pb-tick.on,
+html[data-theme="dark"] .pb-it.is-on .pb-tick {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: #fff
+}
+html[data-theme="dark"] .pb-main .pb-tick {
+    background: #3A404B;
+    border-color: var(--c-ink);
+    color: #fff
+}
+html[data-theme="dark"] .pb-chk:focus-visible+.pb-tick {
+    outline: 2px solid var(--c-orange)
+}
+html[data-theme="dark"] .pb-ph {
+    background: #17191E
+}
+html[data-theme="dark"] .pb-tag {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .pb-note {
+    color: #F1BB55
+}
+html[data-theme="dark"] .pb-nm {
+    color: var(--c-ink)
+}
+html[data-theme="dark"] a.pb-nm:hover {
+    color: var(--c-orange)
+}
+html[data-theme="dark"] .pb-one {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .pb-one:hover {
+    border-color: var(--c-orange);
+    color: var(--c-orange)
+}
+html[data-theme="dark"] .pb-sum {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-cream)
+}
+html[data-theme="dark"] .pb-total {
+    border-top: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .pb-total b {
+    color: #E68560
+}
+html[data-theme="dark"] .pb-hint {
+    color: var(--c-muted)
+}
 html[data-theme="dark"] .recent-clear {
     background: none
 }
@@ -1554,7 +1640,7 @@ html[data-theme="dark"] .cat-intro .cat-intro-body {
 html[data-theme="dark"] .cat-intro-more {
     border: 1.5px solid var(--c-line);
     background: #1E2127;
-    color: var(--c-orange-dk,#E38363)
+    color: #E68560
 }
 html[data-theme="dark"] .cat-intro-more:hover {
     border-color: var(--c-orange)

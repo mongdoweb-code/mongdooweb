@@ -233,6 +233,22 @@ html[data-theme="dark"] .rows .grand span {
 html[data-theme="dark"] .nudge {
     background: var(--c-cream)
 }
+html[data-theme="dark"] .pair-warn {
+    border: 1.5px solid #4E3023;
+    background: #281A13
+}
+html[data-theme="dark"] .pair-warn p b {
+    color: #E8805F
+}
+html[data-theme="dark"] .pair-warn .pw-item {
+    border-top: 1px solid var(--c-line)
+}
+html[data-theme="dark"] .pair-warn .pw-item small {
+    color: var(--c-muted)
+}
+html[data-theme="dark"] .pair-warn>small {
+    color: var(--c-muted)
+}
 html[data-theme="dark"] .nudge .bar {
     background: var(--c-cream-dk)
 }

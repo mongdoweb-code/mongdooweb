@@ -110,6 +110,20 @@ const thumb = (p, tag = 'div') => p.img
 /* ราคา 0 = ต้องสอบถามราคา, สินค้าหมด/ต้องสอบถาม = สั่งออนไลน์ไม่ได้ */
 const priceTxt = p => p.price > 0 ? baht(p.price) : 'สอบถามราคา';
 const canBuy = p => !!p && p.price > 0 && p.inStock !== false;
+/* ซื้อคู่กัน: ป้ายแรงดัน "AC24V"/"DC12V"/"12V" (CATALOG.need = โคมที่ต้องใช้หม้อแปลง, CATALOG.psu = หม้อแปลง) — ตรงกับ src/lib/pairs.ts */
+const PAIR_WARN = SHOP_CFG.pairWarn !== false;
+const pwOf = s => { const m = /^(AC|DC)?(12|24)V$/.exec(s || ''); return m ? { v: m[2], ac: m[1] ? m[1] === 'AC' : null } : null; };
+const samePw = (a, b) => !!a && !!b && a.v === b.v && (a.ac === null || b.ac === null || a.ac === b.ac);
+/** โคมในตะกร้าที่ยังไม่มีหม้อแปลงแรงดันเดียวกัน → [{ need, names, psus (ถูกสุด ≤2) }] รวมตามแรงดัน */
+function missingPsu(ids){
+  const have = ids.map(byId).filter(p => p && p.psu).map(p => pwOf(p.psu));
+  const by = {};
+  ids.map(byId).filter(p => p && p.need && !have.some(h => samePw(pwOf(p.need), h))).forEach(p => { (by[p.need] = by[p.need] || []).push(p.name); });
+  return Object.keys(by).map(need => ({
+    need, names: by[need].length > 1 ? `${by[need][0]} และอีก ${by[need].length - 1} รายการ` : by[need][0],
+    psus: CATALOG.filter(p => p.psu && samePw(pwOf(need), pwOf(p.psu)) && canBuy(p)).sort((a, b) => a.price - b.price).slice(0, 2),
+  }));
+}
 const maxQty = p => Math.max(0, Math.min(999, p && p.maxQty != null ? p.maxQty : 999));
 const FINDER_ACC = MDW_DATA.finderAcc || {};
 let lastPointer = 'mouse';
@@ -548,11 +562,19 @@ function renderCart(){
         <button class="ci-del" data-del="${esc(id)}" aria-label="ลบ ${esc(p.name)} ออกจากตะกร้า">ลบ</button>
       </div>
     </div>`; }).join('');
-  // สินค้าที่ซื้อคู่กัน: หม้อแปลง (เฉพาะเมื่อมีโคมที่ไม่ใช่ชุดพร้อมใช้) และท่อหดกันน้ำ ที่ยังไม่อยู่ในตะกร้า
+  // ซื้อคู่กัน: โคมที่ต้องใช้หม้อแปลงแต่ยังไม่มีหม้อแปลงแรงดันเดียวกันในตะกร้า → เตือน + หม้อแปลงตรงรุ่น (ปิดได้ในหลังบ้าน)
   const ids = Object.keys(cart);
-  const needPsu = ids.some(id => !byId(id).acc && !byId(id).kit);
-  const ups = [needPsu && FINDER_ACC.psu, FINDER_ACC.shrink].map(id => id && byId(id)).filter(p => canBuy(p) && !cart[p.id]);
-  body.innerHTML = items + (ups.length ? `
+  const miss = PAIR_WARN ? missingPsu(ids) : [];
+  // แบบเดิม (ปิดการเตือน): แนะนำหม้อแปลงทั่วไปเมื่อมีโคมที่ไม่ใช่ชุดพร้อมใช้ · ท่อหดกันน้ำเสมอ
+  const needPsu = !PAIR_WARN && ids.some(id => !byId(id).acc && !byId(id).kit);
+  const warnIds = new Set(miss.flatMap(m => m.psus.map(p => p.id)));
+  const ups = [needPsu && FINDER_ACC.psu, FINDER_ACC.shrink].map(id => id && byId(id)).filter(p => canBuy(p) && !cart[p.id] && !warnIds.has(p.id));
+  body.innerHTML = items + (miss.length ? `
+    <div class="pair-warn" data-pair-warn>${miss.map(m => `
+      <p><b>⚠️ ${esc(m.names)} ต้องใช้หม้อแปลง ${esc(m.need)}</b> — ยังไม่มีในตะกร้า</p>${m.psus.map(p => `
+      <div class="up-item"><div><b>${esc(p.name)}</b><small>${baht(unitPrice(p, 1))}</small></div>
+      <button data-up="${esc(p.id)}" aria-label="เพิ่ม ${esc(p.name)}">+ เพิ่ม</button></div>`).join('') || '<small>สอบถามรุ่นหม้อแปลงที่เหมาะได้ทาง LINE</small>'}`).join('')}
+    </div>` : '') + (ups.length ? `
     <div class="upsell"><h3>มักซื้อคู่กัน</h3>${ups.map(p => `
       <div class="up-item"><div><b>${esc(p.name)}</b><small>${baht(p.price)}</small></div>
       <button data-up="${esc(p.id)}" aria-label="เพิ่ม ${esc(p.name)}">+ เพิ่ม</button></div>`).join('')}
@@ -1143,6 +1165,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 })();
 
 /* แจ้งสคริปต์ของแต่ละหน้า (เช่น home.js) ว่าส่วนกลางพร้อมแล้ว */
+/* ให้ส่วน React ของหน้าร้าน (ซื้อคู่กัน) ใส่ตะกร้า/อ่านราคาปัจจุบัน/เปิดตะกร้าได้ */
+window.mdwCart = { add: (id, qty = 1, mode = 'silent') => addToCart(id, qty, mode), price: id => { const p = byId(id); return p ? unitPrice(p, 1) : null; }, open: () => openCart() };
 window.mdwShellReady = true;
 document.dispatchEvent(new Event('mdw:shell'));
 

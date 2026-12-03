@@ -16,6 +16,7 @@ import { SaveResultPopup } from "../../_components/SaveResultPopup";
 import type { Datasheet, DsGroup } from "@/lib/datasheet";
 import type { Gallery } from "@/lib/product-gallery";
 import { GalleryEditor } from "./GalleryEditor";
+import { PairsBox, type PairsBoxData } from "./PairsBox";
 import type { WmPreview } from "@/app/(shop)/product/[slug]/ProductGallery";
 import { DatasheetEditor } from "./DatasheetEditor";
 import { NoticePicker } from "./NoticePicker";
@@ -34,6 +35,7 @@ const SECTIONS: NavSection[] = [
   { id: "sec-specs", label: "สเปกสินค้า" },
   { id: "sec-datasheet", label: "Data Sheet" },
   { id: "sec-gallery", label: "รูปภาพประกอบ" },
+  { id: "sec-pairs", label: "ซื้อคู่กัน" },
   { id: "specBox", label: "สเปกตามหมวด" },
   { id: "sec-desc", label: "คำอธิบาย" },
   { id: "downloadsBox", label: "ไฟล์ดาวน์โหลด" },
@@ -66,9 +68,9 @@ export type DatasheetLists = { shopStyle: string; templates: Record<string, DsGr
 
 const USE = [["POOL", "สระว่ายน้ำ"], ["POND", "บ่อปลา/บ่อน้ำ"], ["FOUNTAIN", "น้ำพุ"], ["GARDEN", "สวน"]];
 
-export function ProductForm({ v, categories, saved, copied, owner, siteHost, shortText, specDefs, ds, noticeLib, badgeSuggest = [], children }: {
+export function ProductForm({ v, categories, saved, copied, owner, siteHost, shortText, specDefs, ds, noticeLib, badgeSuggest = [], pairs, children }: {
   v: ProductValues; categories: { id: string; name: string }[]; saved: boolean; copied?: boolean; owner?: boolean; siteHost?: string; shortText?: string;
-  specDefs: SpecDef[]; ds: DatasheetLists; noticeLib: NoticeRow[]; badgeSuggest?: string[]; children?: React.ReactNode;
+  specDefs: SpecDef[]; ds: DatasheetLists; noticeLib: NoticeRow[]; badgeSuggest?: string[]; pairs?: PairsBoxData; children?: React.ReactNode;
 }) {
   const [state, onSubmit, pending] = useFormAction<ProductFormState>(saveProduct, saved ? { ok: "เพิ่มสินค้าแล้ว" } : copied ? { ok: "ทำสำเนาแล้ว — สำเนานี้ปิดขายอยู่ แก้ไขแล้วเปิดขายได้" } : {}, { popup: false }); // มีป๊อปอัปของตัวเอง (ดูหน้าสินค้า + ไปช่องที่ผิด)
   const [name, setName] = useState(v.name);
@@ -159,6 +161,8 @@ export function ProductForm({ v, categories, saved, copied, owner, siteHost, sho
             <DatasheetEditor init={v.datasheet} categoryId={cat} shopStyle={ds.shopStyle} templates={ds.templates} products={ds.products.filter((p) => p.id !== v.id)} specs={specs} />
 
             <GalleryEditor init={v.gallery} urls={v.galleryUrls} productName={v.name} watermark={v.watermark} />
+
+            {pairs && <PairsBox selfId={v.id} data={pairs} />}
 
             <SpecFields v={v.extras} defs={specDefs} categoryId={cat} fields={state.fields} />
 

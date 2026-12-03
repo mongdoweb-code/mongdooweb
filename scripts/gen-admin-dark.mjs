@@ -22,6 +22,7 @@ export const SOURCES = [
   "src/app/admin/(app)/home/mega/mega.css",
   "src/app/admin/(app)/slides/slide-editor.css",
   "src/app/admin/(app)/products/gallery-editor.css",
+  "src/app/admin/(app)/products/pairs.css",
   "src/app/admin/(app)/customers/customers.css",
   "src/app/admin/(app)/_lot10/lot10.css",
   "src/app/admin/(app)/coupons/coupons.css",

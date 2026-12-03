@@ -4942,6 +4942,156 @@ html[data-adm-theme="dark"] .gle-wmrow {
 html[data-adm-theme="dark"] .gle-wmrow small {
     color: var(--c-muted)
 }
+/*  src/app/admin/(app)/products/pairs.css  */
+html[data-adm-theme="dark"] .pr-set {
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pr-warn {
+    background: #261212;
+    color: #D67070
+}
+html[data-adm-theme="dark"] .pr-mode {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-white)
+}
+html[data-adm-theme="dark"] .pr-mode small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-mode.on {
+    border-color: var(--c-orange);
+    background: #2A1C14
+}
+html[data-adm-theme="dark"] .pr-mode:focus-within {
+    outline: 2px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .pr-sec h4 small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-empty {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-item {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-white)
+}
+html[data-adm-theme="dark"] .pr-item.pin {
+    border-color: var(--c-orange);
+    background: #2A1C14
+}
+html[data-adm-theme="dark"] .pr-item.bad {
+    border-color: #452A2A
+}
+html[data-adm-theme="dark"] .pr-th {
+    background: var(--c-cream)
+}
+html[data-adm-theme="dark"] .pr-nm small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-bad {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .pr-note {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-white);
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .pr-acts button {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-white);
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .pr-acts button:hover:not(:disabled) {
+    border-color: var(--c-orange);
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pr-why {
+    background: #15161A;
+    color: #BBB3AE
+}
+html[data-adm-theme="dark"] .pr-why.w-cobuy {
+    background: #121924;
+    color: #6690E0
+}
+html[data-adm-theme="dark"] .pr-why.w-psu {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .pr-add {
+    border: 1.5px dashed var(--c-line);
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-add input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .pr-results {
+    background: var(--c-white);
+    border: 1.5px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .pr-results button {
+    border: 0;
+    background: none;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .pr-results button:hover,
+html[data-adm-theme="dark"] .pr-results button:focus-visible {
+    background: var(--c-cream)
+}
+html[data-adm-theme="dark"] .pr-results small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pr-pv {
+    background: var(--c-cream)
+}
+html[data-adm-theme="dark"] .pv-kpi {
+    background: var(--c-white);
+    border-top: 3px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .pv-kpi span {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pv-kpi.g {
+    border-top-color: #1E8E5A
+}
+html[data-adm-theme="dark"] .pv-kpi.r {
+    border-top-color: #C0392B
+}
+html[data-adm-theme="dark"] .pv-kpi.b {
+    border-top-color: #2557B8
+}
+html[data-adm-theme="dark"] .pv-src label {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-white)
+}
+html[data-adm-theme="dark"] .pv-sub {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pv-mini img,
+html[data-adm-theme="dark"] .pv-mini span.ph {
+    background: var(--c-cream)
+}
+html[data-adm-theme="dark"] .pv-pill.m-auto {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .pv-pill.m-mix {
+    background: #161224;
+    color: #8570D6
+}
+html[data-adm-theme="dark"] .pv-pill.m-manual {
+    background: #251912;
+    color: #F18355
+}
+html[data-adm-theme="dark"] .pv-pill.m-off {
+    background: #16181C;
+    color: #A8A8A8
+}
+html[data-adm-theme="dark"] .pv-pill.warn {
+    background: #241212;
+    color: #DD7469
+}
 /*  src/app/admin/(app)/customers/customers.css  */
 html[data-adm-theme="dark"] .cux-hero {
     color: #fff;

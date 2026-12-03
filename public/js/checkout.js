@@ -61,8 +61,41 @@ const cur = () => srv && step >= 2 ? srv : quote;
 const total = () => cur() ? cur().totalSatang / 100 : subtotal() + shipCost();
 const thumbHtml = p => p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : `<div class="${phClass(p)}"></div>`;
 
+/* ---------- ซื้อคู่กัน: โคมที่ยังไม่มีหม้อแปลงแรงดันเดียวกัน (เหมือนตะกร้าใน shell.js / src/lib/pairs.ts) ---------- */
+const pwOf = s => { const m = /^(AC|DC)?(12|24)V$/.exec(s || ''); return m ? { v: m[2], ac: m[1] ? m[1] === 'AC' : null } : null; };
+const samePw = (a, b) => !!a && !!b && a.v === b.v && (a.ac === null || b.ac === null || a.ac === b.ac);
+function renderPairWarn(){
+  const box = $('#pairWarn');
+  if (!box) return;
+  const ids = knownCart().map(([id]) => id);
+  const have = ids.map(byId).filter(p => p.psu).map(p => pwOf(p.psu));
+  const by = {};
+  if (BOOT.pairWarn !== false) ids.map(byId).filter(p => p.need && !have.some(h => samePw(pwOf(p.need), h))).forEach(p => { (by[p.need] = by[p.need] || []).push(p.name); });
+  const needs = Object.keys(by);
+  box.hidden = !needs.length;
+  // เพิ่มได้เฉพาะก่อนบันทึกคำสั่งซื้อ (ขั้นที่ 1) — หลังจากนั้นแค่แจ้งให้ทราบ
+  const canAdd = step === 1 && !orderNo;
+  box.innerHTML = needs.map(need => {
+    const psus = CATALOG.filter(p => p.psu && samePw(pwOf(need), pwOf(p.psu))).sort((a, b) => a.price - b.price).slice(0, 2);
+    const names = by[need].length > 1 ? `${by[need][0]} และอีก ${by[need].length - 1} รายการ` : by[need][0];
+    return `<p><b>⚠️ ${esc(names)} ต้องใช้หม้อแปลง ${esc(need)}</b> — ยังไม่มีในคำสั่งซื้อ</p>` + (psus.length ? psus.map(p => `
+      <div class="pw-item"><span>${esc(p.name)} <small>${baht(p.price)}</small></span>${canAdd ? `<button type="button" class="btn btn-outline" data-co-add="${esc(p.id)}">+ เพิ่ม</button>` : ''}</div>`).join('') : '<small>สอบถามรุ่นหม้อแปลงที่เหมาะได้ทาง LINE</small>');
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-co-add]');
+  if (!b || step !== 1 || orderNo) return;
+  const id = b.dataset.coAdd;
+  if (!byId(id)) return;
+  cart[id] = (cart[id] || 0) + 1;
+  store.set('mdw_cart', cart);
+  renderHdrCart(); renderShipOpts(); renderSummary();
+  if (typeof refreshQuote === 'function') refreshQuote();
+});
+
 /* ---------- render: summary ---------- */
 function renderSummary(){
+  renderPairWarn();
   $('#sumItems').innerHTML = knownCart().map(([id,q]) => { const p = byId(id); return `
     <div class="si"><div class="si-thumb">${thumbHtml(p)}<em>${q}</em></div>
     <div class="si-name">${esc(p.name)}</div><div class="si-price">${baht(p.price*q)}</div></div>`; }).join('');

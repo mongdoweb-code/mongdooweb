@@ -21,19 +21,22 @@ import {
   getShopData,
   jsonForScript,
   lineMessageUrl,
-  pairedProducts,
   powerLabel,
   powerOf,
 } from "@/lib/storefront";
 import { optionLabel, selectorRows } from "@/lib/variants";
 import { PageHead } from "../../_components/PageHead";
 import { PriceBadge } from "../../_components/PriceBits";
-import { ProductCard, ProductGrid, formatBaht } from "../../_components/ProductCard";
+import { ProductGrid, formatBaht } from "../../_components/ProductCard";
 import { RecentlyViewed } from "../../_components/RecentlyViewed";
 import { PdpPrice } from "./PdpPrice";
 import { BuyBox, Gallery } from "./ProductBuy";
 import { ProductReviews } from "../_reviews/ProductReviews";
 import { StockAlertForm } from "../_reviews/StockAlertForm";
+import { PairBundle } from "./PairBundle";
+import { buildPairs, relatedProducts } from "@/lib/pairs";
+import { getCoBought, getPairSettings } from "@/lib/pairs-db";
+import { inCategory } from "@/lib/product-cats";
 
 // สินค้า/หมวดที่เพิ่มใหม่หลัง build (ไม่อยู่ใน generateStaticParams) ให้ render ตอนเปิดหน้าได้
 export const instant = false;
@@ -186,11 +189,16 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const p = await getProductDetail(slug);
   // URL เดิมของเว็บ WooCommerce ถูก redirect ที่ src/proxy.ts ก่อนถึงหน้านี้แล้ว
   if (!p) notFound();
-  const [{ catalog }, info] = await Promise.all([getShopData(), getPublicShopInfo()]);
-  const pairs = pairedProducts(p, catalog, 4, htmlToText(`${p.shortDescription ?? ""} ${p.description ?? ""}`));
+  const [{ catalog }, info, pairSet, cobuy] = await Promise.all([getShopData(), getPublicShopInfo(), getPairSettings(), getCoBought()]);
+  // ซื้อคู่กัน: ตามโหมดของสินค้า (อัตโนมัติ/ผสม/กำหนดเอง/ปิด) + แหล่งคู่ที่ร้านเปิดไว้ + คู่ที่ลูกค้าซื้อจริง (src/lib/pairs.ts)
+  const pairs = buildPairs({
+    product: p, catalog, text: htmlToText(`${p.shortDescription ?? ""} ${p.description ?? ""}`),
+    settings: pairSet, cfg: p.pairCfg, pins: p.pairPins, hide: p.pairHide, cobuy: cobuy[p.slug] ?? [],
+  });
   const paired = new Set(pairs.map((x) => x.item.id));
-  // สินค้าในหมวดเดียวกัน (ไม่รวมตัวเองและที่อยู่ใน "ซื้อคู่กัน" แล้ว) สูงสุด 4 ชิ้น
-  const related = catalog.filter((x) => x.id !== p.slug && x.catId === p.category.slug && !paired.has(x.id)).slice(0, 4);
+  const mainItem = catalog.find((x) => x.id === p.slug);
+  // สินค้าในหมวดเดียวกัน (ไม่ซ้ำกับซื้อคู่กัน · รวมสินค้าหลายหมวด · ไม่แสดงสินค้าหมด) ตามตั้งค่าร้าน
+  const related = relatedProducts(p, catalog, paired, pairSet.related, p.price, inCategory);
   const selfHref = `/product/${encodeURIComponent(p.slug)}`;
   const catHref = `/category/${encodeURIComponent(p.category.slug)}`;
   const canBuy = p.price > 0 && p.inStock;
@@ -365,21 +373,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
         </div>
 
-        {pairs.length > 0 && (
-          <section className="pdp-related pdp-pair" aria-labelledby="pair-h">
-            <div className="sec-head">
-              <h2 className="sec-title" id="pair-h">
-                ซื้อคู่กัน
-              </h2>
-              <p className="sec-sub">อุปกรณ์ที่ใช้กับรุ่นนี้ได้ เลือกใส่ตะกร้าพร้อมกันได้เลย</p>
-            </div>
-            <div className="prod-grid">
-              {pairs.map((x) => (
-                <ProductCard key={x.item.id} p={x.item} note={x.reason} />
-              ))}
-            </div>
-          </section>
-        )}
+        {pairs.length > 0 && mainItem && <PairBundle main={mainItem} items={pairs} title={pairSet.title} sub={pairSet.sub} />}
 
         <Suspense fallback={null}>
           <ProductVideos slug={p.slug} />
@@ -405,7 +399,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <section className="pdp-related" aria-labelledby="related-h">
             <div className="sec-head">
               <h2 className="sec-title" id="related-h">
-                สินค้าในหมวดเดียวกัน
+                {pairSet.related.title}
               </h2>
               <a className="link-more" href={catHref}>
                 ดูทั้งหมวด

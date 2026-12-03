@@ -152,6 +152,13 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--c-ink)}
 .rows .grand span{color:var(--c-ink);font-weight:600}
 .rows .grand b{font-size:22px}
 .nudge{margin-top:14px;background:var(--c-cream);padding:12px 14px;font-size:13px}
+.pair-warn{margin:12px 0 4px;border:1.5px solid #F2B8A0;background:#FFF4EE;border-radius:10px;padding:10px 12px;font-size:13px}
+.pair-warn p{margin:0 0 6px}
+.pair-warn p b{color:#B4401A;font-weight:600}
+.pair-warn .pw-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--c-line)}
+.pair-warn .pw-item small{color:var(--c-muted)}
+.pair-warn .btn{padding:6px 12px;font-size:13px;min-height:0;white-space:nowrap}
+.pair-warn>small{color:var(--c-muted)}
 .nudge .bar{height:6px;background:var(--c-cream-dk);margin-top:8px}
 .nudge .bar i{display:block;height:100%;background:var(--c-orange);transition:width .3s}
 .ship-to{margin-top:16px;font-size:14px;border-top:1px solid var(--c-line);padding-top:14px;display:none}

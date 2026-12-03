@@ -324,6 +324,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
           <Link className="btn btn-outline" href="/admin/products/order">จัดเรียงหน้าร้าน</Link>
           <Link className="btn btn-outline" href="/admin/products/variants">ตัวเลือกสินค้า</Link>
           <Link className="btn btn-outline" href="/admin/products/sale">ลดราคาตามเวลา</Link>
+          <Link className="btn btn-outline" href="/admin/products/pairs">ซื้อคู่กัน</Link>
           <a className="btn btn-outline" href="/admin/products/export" download>ส่งออก CSV</a>
           {owner && <Link className="btn btn-outline" href="/admin/products/import">นำเข้า CSV</Link>}
           <Link className="btn btn-primary" href="/admin/products/new">+ เพิ่มสินค้า</Link>

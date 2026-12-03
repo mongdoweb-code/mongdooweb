@@ -10,6 +10,7 @@ import { STOREFRONT_TAG, getSettings } from "@/lib/settings";
 import { parseNavMenu } from "@/lib/nav-menu";
 import { cleanOpacity, isBadgeLayout } from "@/lib/badges";
 import { googleFontsUrl, parseTypography, typographyCss } from "@/lib/typography";
+import { parsePairSettings } from "@/lib/pairs";
 
 export type FaqItem = { q: string; a: string };
 
@@ -66,6 +67,8 @@ export async function getStorefrontExtras() {
     nav: parseNavMenu(s.navMenu),
     /** กล่องตัวช่วยเลือกไฟ + สินค้าแนะนำ ในเมนูหมวดสินค้า (หน้าแรกและความน่าเชื่อถือ → เมนูหมวดสินค้า) */
     mega: parseMegaPromo(s.megaPromo),
+    /** ซื้อคู่กัน: เตือนในตะกร้า/หน้าชำระเงินเมื่อโคมยังไม่มีหม้อแปลงแรงดันเดียวกัน */
+    pairWarn: (() => { const x = parsePairSettings(s.pairs); return x.on && x.warn; })(),
     /** รูปแบบป้ายบนการ์ดสินค้า a | b | c */
     /** การจัดวางเมื่อมีหลายป้าย 1|2|3 และความทึบของพื้นป้าย (0.7–1) */
     badgeLayout: isBadgeLayout(s.cardBadgeLayout) ? s.cardBadgeLayout : "1",
