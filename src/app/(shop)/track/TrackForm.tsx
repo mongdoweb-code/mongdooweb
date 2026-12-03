@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { IMAGE_TYPES, compressImage, fmtSize, uploadWithRetry } from "../_lot2/compress";
 import { CUSTOMER_CANCEL_REASONS } from "@/lib/order-labels";
 import { cancelMyOrder, trackOrder, type CancelState, type TrackState, type TrackedOrder } from "./actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 const STATUS: Record<string, string> = {
   AWAITING_SLIP: "รอโอนเงินและแนบสลิป",
@@ -133,17 +134,18 @@ export function TrackForm() {
                     เลขพัสดุ{o.carrier ? ` · ${o.carrier}` : ""}
                     {o.shippedAt ? ` · ส่งเมื่อ ${day(o.shippedAt)}` : ""}
                   </small>
-                  <b>{o.trackingNo}</b>
+                  <b>{o.trackUrl ? <a className="trk-no" href={o.trackUrl} target="_blank" rel="noopener noreferrer" data-track-link>{o.trackingNo}</a> : o.trackingNo}</b>
                 </div>
-                {o.trackUrl ? (
-                  <a className="btn btn-primary btn-sm" href={o.trackUrl} target="_blank" rel="noopener noreferrer">
-                    ติดตามพัสดุกับ{o.carrier ? ` ${o.carrier}` : "ขนส่ง"}
-                  </a>
-                ) : (
-                  <button className="btn btn-outline btn-sm" type="button" onClick={() => navigator.clipboard?.writeText(o.trackingNo!)}>
+                <div className="trk-ship-acts">
+                  {o.trackUrl && (
+                    <a className="btn btn-primary btn-sm" href={o.trackUrl} target="_blank" rel="noopener noreferrer">
+                      ติดตามพัสดุกับ{o.carrier ? ` ${o.carrier}` : "ขนส่ง"}
+                    </a>
+                  )}
+                  <button className="btn btn-outline btn-sm" type="button" onClick={(e) => { navigator.clipboard?.writeText(o.trackingNo!); e.currentTarget.textContent = "คัดลอกแล้ว"; }}>
                     คัดลอกเลขพัสดุ
                   </button>
-                )}
+                </div>
               </div>
             )}
 
@@ -336,7 +338,7 @@ function SlipUpload({ orderNo, phone, totalBaht, onDone, extra = false }: { orde
         <div className="track-form">
           <div className="field full">
             <label htmlFor="slipFile">ภาพสลิป (JPG, PNG, WEBP · รูปใหญ่ระบบย่อให้อัตโนมัติ)</label>
-            <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void pick(e.target.files?.[0])} style={{ paddingTop: 12 }} disabled={prep} />
+            <FileDrop id="slipFile" accept="image/jpeg,image/png,image/webp" noList label={file ? "เปลี่ยนรูปสลิป" : "เลือกรูปสลิป"} onChange={(e) => void pick(e.target.files?.[0])} disabled={prep} />
             {prep && <p className="sec-sub" style={{ fontSize: 13 }}>กำลังย่อรูป…</p>}
             {file && (
               <div className="preview" style={{ marginTop: 8 }}>

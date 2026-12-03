@@ -3,6 +3,7 @@
 // ส่งไปที่ POST /api/reviews — รีวิวแสดงหลังร้านอนุมัติ
 import { useId, useRef, useState } from "react";
 import { IMAGE_TYPES, compressImage, uploadWithProgress } from "../../_lot2/compress";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 const MAX_FILES = 3;
 const LABELS = ["", "แย่มาก", "ไม่ค่อยดี", "พอใช้", "ดี", "ดีมาก"];
@@ -149,7 +150,7 @@ export function ReviewForm({ slug }: { slug: string }) {
           รูปจากงานจริง <i>(ไม่บังคับ · ไม่เกิน {MAX_FILES} รูป)</i>
         </label>
         {files.length < MAX_FILES && (
-          <input id={`${uid}-files`} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => addFiles(e.target.files).then(() => (e.target.value = ""))} aria-describedby={errors.files ? `${uid}-files-err` : undefined} />
+          <FileDrop id={`${uid}-files`} accept="image/jpeg,image/png,image/webp" multiple noList invalid={!!errors.files} onChange={(e) => addFiles(e.target.files).then(() => (e.target.value = ""))} aria-describedby={errors.files ? `${uid}-files-err` : undefined} />
         )}
         {files.length > 0 && (
           <ul className="l10-files">

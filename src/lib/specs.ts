@@ -42,11 +42,11 @@ export function defsFor(defs: SpecDef[], categoryId: string | null | undefined):
 
 const numFmt = (n: number) => n.toLocaleString("th-TH", { maximumFractionDigits: 2 });
 
-/** ค่าที่แสดงในตารางสเปก เช่น "12 W", "IP68" */
+/** ค่าที่แสดงในตารางสเปก เช่น "12W", "120°", "IP68" — ตัวเลขติดหน่วยไม่เว้นวรรค ตรงกับที่กรอกในหลังบ้าน */
 export function formatAttr(def: Pick<SpecDef, "type" | "unit">, v: AttrValue) {
   if (def.type === "NUMBER" && typeof v === "number") {
     const u = def.unit?.trim();
-    return u ? (/^[°%]/.test(u) ? `${numFmt(v)}${u}` : `${numFmt(v)} ${u}`) : numFmt(v);
+    return u ? `${numFmt(v)}${u}` : numFmt(v);
   }
   return String(v);
 }

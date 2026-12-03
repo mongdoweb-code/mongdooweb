@@ -4,10 +4,12 @@
 // ทุกการเปลี่ยนแปลงบันทึก OrderEvent (ลูกค้า/ประวัติ) + AdminLog (บันทึกการใช้งาน) · สต็อกเปลี่ยนผ่าน src/lib/stock.ts เท่านั้น
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { activeCarrierNames } from "@/lib/carriers";
+import { getCarriers } from "@/lib/carriers-db";
 import { diffOf, logAdmin, refreshStorefront } from "@/lib/admin-log";
 import { requireAdmin, requireOwner } from "@/lib/auth";
 import {
-  ADMIN_SOURCES, CANCEL_REASONS, CANCELLABLE, CARRIERS, EDITABLE, REFUND_REASONS, REFUNDABLE, REJECT_REASONS, TRACKING_RE,
+  ADMIN_SOURCES, CANCEL_REASONS, CANCELLABLE, EDITABLE, REFUND_REASONS, REFUNDABLE, REJECT_REASONS, TRACKING_RE,
   checkShipRows, nextPending, normTracking, restockLines, type ShipRow,
 } from "@/lib/admin-orders";
 import { parseCsv } from "@/lib/csv";
@@ -137,7 +139,8 @@ async function ship(tx: Tx, orderNo: string, carrier: string, trackingNo: string
 export async function shipOrder(f: FormData) {
   const admin = await requireAdmin();
   const orderNo = str(f, "orderNo", 40);
-  const carrier = CARRIERS.includes(str(f, "carrier", 60)) ? str(f, "carrier", 60) : CARRIERS[0];
+  const names = activeCarrierNames(await getCarriers());
+  const carrier = names.includes(str(f, "carrier", 60)) ? str(f, "carrier", 60) : names[0];
   const trackingNo = normTracking(str(f, "trackingNo", 40));
   if (!TRACKING_RE.test(trackingNo)) redirect(backTo(f, { open: orderNo, err: "tracking" }));
   if (await prisma.$transaction((tx) => ship(tx, orderNo, carrier, trackingNo, admin.id))) {

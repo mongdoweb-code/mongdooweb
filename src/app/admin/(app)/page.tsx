@@ -5,7 +5,6 @@ import { Pagination } from "../_components/Pagination";
 import {
   CANCEL_REASONS,
   CANCELLABLE,
-  CARRIERS,
   EDITABLE,
   REFUNDABLE,
   REFUND_REASONS,
@@ -33,6 +32,7 @@ import {
 } from "@/lib/admin-orders";
 import { QUICK_LABEL, change, prevSpan, type Change } from "@/lib/date-ranges";
 import { cookies } from "next/headers";
+import { HEALTH_LABEL, activeCarrierNames, carrierTrackUrl, findCarrier, healthOf, parseCarriers, parseHealth, type Carrier, type CarrierHealth } from "@/lib/carriers";
 import { OrdersViewToggles } from "./OrdersViewToggles";
 import { QuickRanges, SumCard, SumRows, type SumTone, type SumView } from "../_components/SumTotals";
 import Link from "next/link";
@@ -437,8 +437,10 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
   f: OrderFilter; orderNo: string; mode: Mode; done: boolean; err: string; owner: boolean; flash: "refunded" | "edited" | null;
 }) {
   const trackErr = err === "tracking";
-  const [o, shipSet] = await Promise.all([getOrderDetail(orderNo), prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { shipLineImg: true } })]);
+  const [o, shipSet] = await Promise.all([getOrderDetail(orderNo), prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { shipLineImg: true, carriers: true, carrierHealth: true } })]);
   const shipIc = shipImgUrl(shipSet?.shipLineImg, (k) => mediaUrl(k));
+  const carriers = parseCarriers(shipSet?.carriers).list;
+  const carrierHealth = parseHealth(shipSet?.carrierHealth);
   const close = `/admin${filterQuery(f)}`;
   if (!o) {
     return (
@@ -715,7 +717,8 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                   <div className="two">
                     <div className="field">
                       <label htmlFor="carrier">ขนส่ง</label>
-                      <select id="carrier" name="carrier">{CARRIERS.map((c) => <option key={c}>{c}</option>)}</select>
+                      <select id="carrier" name="carrier">{activeCarrierNames(carriers).map((c) => <option key={c}>{c}</option>)}</select>
+                      {owner && <Link className="sub link" href="/admin/settings/carriers" style={{ fontSize: 12 }}>จัดการขนส่ง / ลิงก์ติดตาม</Link>}
                     </div>
                     <div className="field">
                       <label htmlFor="trackNo">เลขพัสดุ</label>
@@ -733,10 +736,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
             {SENT_STATES.includes(o.status) && (
               <div className="box" id="shippedBox">
                 <h3>การจัดส่ง</h3>
-                <div className="track">
-                  {o.carrier}
-                  {o.trackingNo ? <><br /><b className="num">{o.trackingNo}</b></> : null}
-                </div>
+                <ShipTrack carrier={o.carrier} trackingNo={o.trackingNo} carriers={carriers} health={carrierHealth} owner={owner} />
                 {o.shippedAt && <p className="sub" style={{ marginTop: 6 }}>ส่งเมื่อ {fmt(o.shippedAt)}</p>}
                 {o.status === "DELIVERED" ? (
                   <p className="ok-box" style={{ marginTop: 10 }} id="deliveredNote">ลูกค้าได้รับสินค้าแล้ว{o.deliveredAt ? ` · ${fmt(o.deliveredAt)}` : ""}</p>
@@ -1067,6 +1067,53 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+/* ---------- กล่องการจัดส่ง: ชื่อขนส่ง + เลขพัสดุคลิกไปเว็บขนส่ง (ลิงก์จาก /admin/settings/carriers) ---------- */
+function ShipTrack({ carrier, trackingNo, carriers, health, owner }: {
+  carrier: string | null; trackingNo: string | null; carriers: Carrier[]; health: CarrierHealth; owner: boolean;
+}) {
+  const c = findCarrier(carriers, carrier);
+  const url = carrierTrackUrl(carriers, carrier, trackingNo);
+  const h = c ? healthOf(health, c) : null;
+  const warn = h && (h.status === "broken" || h.status === "moved");
+  return (
+    <div className="trk-box" data-ship-track>
+      <div className="trk-carrier">
+        {c && <i className="trk-dot" style={{ background: c.color }} aria-hidden="true" />}
+        <span data-track-carrier>{carrier ?? "—"}</span>
+      </div>
+      {trackingNo && (
+        <div className="trk-line">
+          {url ? (
+            <a className="trk-link num" href={url} target="_blank" rel="noopener noreferrer" data-track-link title={`เปิดหน้าติดตามพัสดุของ ${c?.name ?? carrier}`}>
+              {trackingNo}
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+            </a>
+          ) : (
+            <b className="num">{trackingNo}</b>
+          )}
+          <CopyButton text={trackingNo} label="คัดลอกเลขพัสดุ" done={`คัดลอกเลขพัสดุ ${trackingNo} แล้ว`} className="icon-btn sm">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
+          </CopyButton>
+        </div>
+      )}
+      {trackingNo && url && (
+        <a className="btn btn-outline btn-sm trk-open" href={url} target="_blank" rel="noopener noreferrer">ติดตามสถานะพัสดุ ↗</a>
+      )}
+      {trackingNo && !url && (
+        <p className="sub trk-nolink" data-track-nolink>
+          {c ? "เลขพัสดุรูปแบบนี้สร้างลิงก์ไม่ได้" : "ยังไม่มีลิงก์ติดตามของขนส่งนี้"}
+          {owner && <> — <Link className="link" href="/admin/settings/carriers">{c ? "ดูการตั้งค่า" : "เพิ่มขนส่ง"}</Link></>}
+        </p>
+      )}
+      {warn && (
+        <p className="warn-box trk-warn" role="status" data-track-warn>
+          ลิงก์ของ {c!.name} อาจใช้ไม่ได้ ({HEALTH_LABEL[h!.status]}){owner && <> — <Link className="link" href="/admin/settings/carriers">ตรวจ/แก้ลิงก์</Link></>}
+        </p>
+      )}
     </div>
   );
 }

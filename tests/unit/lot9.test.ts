@@ -65,7 +65,7 @@ assert.deepEqual(defsFor(defs, "c").map((d) => d.label), ["วัตต์", "�
 assert.deepEqual(defsFor(defs, null).map((d) => d.label), ["IP"]);
 assert.deepEqual(cleanAttrs(defsFor(defs, "c"), { watt: "12.5W", ip: "ip68", junk: "x" }), { attrs: { watt: 12.5, ip: "IP68" }, bad: [] });
 assert.deepEqual(cleanAttrs(defsFor(defs, "c"), { watt: "abc", ip: "IP65" }).bad, ["watt", "ip"]);
-assert.equal(formatAttr(defs[1], 12), "12 W");
+assert.equal(formatAttr(defs[1], 12), "12W");
 assert.equal(formatAttr({ type: "NUMBER", unit: "°" }, 36), "36°");
 const sf = readSpecFilter({ f_ip: ["IP67", "IP68"], f_watt_min: "5" }, defsFor(defs, "c"));
 assert.ok(matchSpecs({ ip: "IP68", watt: 6 }, sf));

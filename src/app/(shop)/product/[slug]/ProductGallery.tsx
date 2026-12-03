@@ -2,7 +2,7 @@
 // รูปภาพประกอบใต้ Data Sheet: จัดวางตามรูปแบบที่ตั้งในหลังบ้าน (เรียง 1–3 · ตาราง · สไลด์ · masonry · คอลลาจ · แบ่งเส้น 2 รูป)
 // ระยะห่าง/ระยะขอบ/รัศมีมุม เป็นตัวแปร CSS · คลิกรูป = เปิดดูเต็มจอ (Lightbox เดียวกับรูปสินค้า) · รูปโหลดแบบ lazy + srcset
 import { useState } from "react";
-import { CROSS4_CLIPS, FREE_CLIPS, HEART_MASK, galleryBlocks, layoutOf, ratioOf, splitClip, type Gallery } from "@/lib/product-gallery";
+import { CROSS4_CLIPS, FREE_CLIPS, HEART_MASK, galleryBlocks, hexMaskUrl, layoutOf, ratioOf, splitClip, type Gallery } from "@/lib/product-gallery";
 import { srcSetOf } from "@/lib/img-srcset";
 import { Lightbox } from "./Lightbox";
 import "./gallery.css";
@@ -48,7 +48,7 @@ export function ProductGallery({ g, name, preview, wmPreview }: { g: GalleryView
           }
           if (b.layout === "hex") {
             return (
-              <div key={bi} className="pg-block pg-shape pg-hex" data-block="hex">
+              <div key={bi} className="pg-block pg-shape pg-hex" data-block="hex" style={{ "--pg-hexmask": hexMaskUrl(g.radius) } as React.CSSProperties}>
                 {b.items.map((it, k) => cell(it, "pg-abs", undefined, "(max-width: 768px) 40vw, 360px", { left: `${HEX_POS[k][0]}%`, top: `${HEX_POS[k][1]}%` }))}
               </div>
             );

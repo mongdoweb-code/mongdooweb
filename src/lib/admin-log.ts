@@ -49,6 +49,7 @@ export const LOG_TYPES: Record<string, string> = {
   FINANCE: "ปิดยอด/การเงิน",
   SUPPLIER: "ผู้ขาย",
   EXPENSE: "ค่าใช้จ่ายร้าน",
+  CARRIER: "ขนส่ง / ลิงก์ติดตามพัสดุ",
   STOCK_COUNT: "นับสต็อก",
   STOCK: "สต็อก",
 };

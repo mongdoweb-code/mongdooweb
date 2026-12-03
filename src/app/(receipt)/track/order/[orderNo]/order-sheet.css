@@ -38,3 +38,5 @@
 .os-foot{margin-top:auto;font-size:8pt;color:#888;text-align:center;border-top:1px solid #eee;padding-top:2mm}
 @media print{.osheet{box-shadow:none;margin:0}}
 @media (max-width:820px){.pp-body{padding:8px 0}.osheet{transform-origin:0 0}}
+.os-track{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media print{.os-track{text-decoration:none}}

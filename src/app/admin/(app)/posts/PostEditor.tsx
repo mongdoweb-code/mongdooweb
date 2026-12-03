@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormAction } from "../../_components/useFormAction";
 import type { ContentFormState } from "../_lot10/content-shared";
 import { savePost } from "./actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export type PostValues = {
   id: string; title: string; slug: string; excerpt: string; body: string; cover: string | null; seoTitle: string; seoDescription: string;
@@ -62,7 +63,7 @@ export function PostEditor({ v, saved }: { v: PostValues; saved: boolean }) {
             </div>
             <div className="field">
               <label htmlFor="bodyImages">เพิ่มรูปในเนื้อหา (ต่อท้ายบทความ ย้ายตำแหน่งได้ในช่องเนื้อหา)</label>
-              <input key={`i${state.n ?? 0}`} id="bodyImages" name="bodyImages" type="file" accept="image/jpeg,image/png,image/webp" multiple {...bad("bodyImages")} />
+              <FileDrop key={`i${state.n ?? 0}`} id="bodyImages" name="bodyImages" accept="image/jpeg,image/png,image/webp" multiple invalid={!!state.fields?.includes("bodyImages")} />
             </div>
           </div>
           <div className="box">
@@ -112,7 +113,7 @@ export function PostEditor({ v, saved }: { v: PostValues; saved: boolean }) {
             )}
             <div className="field">
               <label htmlFor="cover">{v.cover ? "เปลี่ยนรูปปก" : "อัปโหลดรูปปก"}</label>
-              <input key={`c${state.n ?? 0}`} id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" {...bad("cover")} />
+              <FileDrop key={`c${state.n ?? 0}`} id="cover" name="cover" accept="image/jpeg,image/png,image/webp" invalid={!!state.fields?.includes("cover")} />
               <small>แนวนอน 1600×900 px ขึ้นไป ใช้เป็นรูปแชร์บน Facebook/LINE ด้วย</small>
             </div>
           </div>

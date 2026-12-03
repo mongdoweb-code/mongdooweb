@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormAction } from "../../_components/useFormAction";
 import type { ContentFormState } from "../_lot10/content-shared";
 import { saveProject } from "./actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export type ProjectValues = {
   id: string; title: string; slug: string; kind: string; location: string; summary: string; body: string;
@@ -103,7 +104,7 @@ export function ProjectEditor({ v, saved, kinds }: { v: ProjectValues; saved: bo
             )}
             <div className="field" style={{ marginTop: 10 }}>
               <label htmlFor="newImages">เพิ่มรูป (เลือกได้หลายรูป)</label>
-              <input key={`n${state.n ?? 0}`} id="newImages" name="newImages" type="file" accept="image/jpeg,image/png,image/webp" multiple {...bad("newImages")} />
+              <FileDrop key={`n${state.n ?? 0}`} id="newImages" name="newImages" accept="image/jpeg,image/png,image/webp" multiple invalid={!!state.fields?.includes("newImages")} />
             </div>
           </div>
         </div>

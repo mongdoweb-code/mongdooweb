@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EXPENSE_CATEGORIES, EXPENSE_METHODS } from "@/lib/expense-rules";
 import { useFormAction } from "../../_components/useFormAction";
 import { saveExpense, type ExpenseState } from "./actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export type ExpenseValues = {
   id: string; date: string; category: string; description: string; payee: string; amount: string; vat: string; wht: string;
@@ -86,7 +87,7 @@ export function ExpenseForm({ v, today, vatRegistered, payees }: { v: ExpenseVal
           </div>
         )}
         {removeFile && <input type="hidden" name="removeFile" value="1" />}
-        <input id="xFile" name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className={bad("file")} onChange={(e) => { setPicked(e.target.files?.[0]?.name ?? ""); setRemoveFile(false); }} />
+        <FileDrop id="xFile" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" label={picked ? undefined : "เลือกรูปบิล / PDF"} invalid={!!bad("file")} onChange={(e) => { setPicked(e.target.files?.[0]?.name ?? ""); setRemoveFile(false); }} />
         <small>{picked ? `ไฟล์ใหม่: ${picked} (แทนไฟล์เดิมเมื่อบันทึก)` : "ถ่ายรูปบิลจากมือถือได้ · เก็บแบบส่วนตัว เปิดได้เฉพาะแอดมิน"}</small>
       </div>
       <div className="field"><label htmlFor="xNote">หมายเหตุ</label><textarea id="xNote" name="note" defaultValue={v.note} rows={2} maxLength={1000} /></div>

@@ -1741,6 +1741,12 @@ html[data-theme="dark"] .up-bar {
 html[data-theme="dark"] .up-bar i {
     background: var(--c-orange)
 }
+html[data-theme="dark"] .trk-no {
+    color: inherit
+}
+html[data-theme="dark"] .trk-no:hover {
+    color: var(--c-brand,#F18B55)
+}
 /*  src/app/(shop)/lot9.css  */
 html[data-theme="dark"] .prod-opts {
     color: #F1CD55

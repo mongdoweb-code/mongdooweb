@@ -3,6 +3,7 @@
 // 1) ยกเลิกคำสั่งซื้อที่ไม่แนบสลิปเกิน N วัน (ShopSetting.autoCancelDays, 0 = ปิด) — บันทึก OrderEvent ทุกรายการ · ข้ามคำสั่งซื้อที่มีใบแจ้งหนี้ค้างชำระ
 // 2) แจ้ง LINE สินค้าใกล้หมดที่ลดถึงเกณฑ์จากการปรับ/นำเข้า (การขายแจ้งทันทีตอนอนุมัติอยู่แล้ว) — ครั้งเดียวต่อรอบ
 // 3) สรุปประจำวันทาง LINE (ShopSetting.lineDailySummary)
+// 5) ตรวจลิงก์ติดตามพัสดุของขนส่ง (src/lib/carrier-health.ts) วันละครั้ง — แจ้ง LINE เมื่อย้ายเว็บ/เสียติดกัน 2 ครั้ง
 // 4) สำรองข้อมูลทุกตารางไปที่ storage "backups/YYYY-MM-DD.zip" (A26) — วันละครั้ง ลบไฟล์เก่าเกิน ShopSetting.backupRetentionDays
 // เรียกซ้ำในวันเดียวกันได้อย่างปลอดภัย: ยกเลิกซ้ำไม่ได้ (มีเงื่อนไขสถานะ) และข้อ 2–3 ส่งวันละครั้ง (เครื่องหมายใน AdminLog)
 import { TO_SHIP } from "@/lib/order-status";
@@ -10,6 +11,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { logAdmin } from "@/lib/admin-log";
 import { releaseCouponTx } from "@/lib/coupons";
 import { runBackup } from "@/lib/backup";
+import { dailyCarrierCheck } from "@/lib/carrier-health";
 import { addDaysYmd, fromYmd, ymdBkk } from "@/lib/doc-calc";
 import { statusWhere } from "@/lib/docs";
 import { bahtText } from "@/lib/format";
@@ -68,6 +70,9 @@ async function run(req: Request) {
   const backup = bk.ok ? { status: "ok", key: bk.key, sizeBytes: bk.sizeBytes, expired: bk.expired } : "skipped" in bk ? { status: bk.skipped } : { status: "failed", error: bk.error };
   if (bk.ok || !("skipped" in bk)) await logAdmin(null, "BACKUP", bk.ok ? `สำรองข้อมูลอัตโนมัติ ${bk.key} (${(bk.sizeBytes / 1024).toFixed(0)} KB${bk.expired ? `, ลบไฟล์เก่า ${bk.expired}` : ""})` : `สำรองข้อมูลอัตโนมัติไม่สำเร็จ: ${"error" in bk ? bk.error : ""}`);
 
+  // ---------- 5) ตรวจลิงก์ติดตามพัสดุ (ข้ามถ้าตรวจแล้วภายใน 20 ชม.) ----------
+  const carriers = await dailyCarrierCheck().catch((e) => ({ status: "failed" as const, error: e instanceof Error ? e.message : String(e) }));
+
   // ---------- ส่ง LINE วันละครั้ง (จองเครื่องหมายของวันนี้ใน transaction ที่ล็อกไว้ กันเรียกพร้อมกัน) ----------
   const since = fromYmd(today);
   const claim = await prisma.$transaction(async (tx) => {
@@ -80,7 +85,7 @@ async function run(req: Request) {
     return { first: true, last: prev?.createdAt ?? null };
   });
 
-  const result: Record<string, unknown> = { ok: true, date: today, autoCancelDays: s.autoCancelDays, cancelled, backup };
+  const result: Record<string, unknown> = { ok: true, date: today, autoCancelDays: s.autoCancelDays, cancelled, backup, carriers };
   if (!claim.first) return Response.json({ ...result, lowStock: "already-sent-today", summary: "already-sent-today" });
 
   // ---------- 2) สินค้าใกล้หมดที่ลดถึงเกณฑ์จากงานอื่นนอกจากการขาย ----------

@@ -5,6 +5,7 @@ import { LOGIN_LIMITS, LOGIN_THEMES, type LoginPageConfig } from "@/lib/login-pa
 import { resetLoginPage, saveLoginPage, type LoginPageState } from "./actions";
 import "./login-settings.css";
 import { noticeFromState, notifySave } from "../../../_components/save-notify";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 type Img = { key: string; url: string };
 
@@ -106,7 +107,7 @@ export function LoginPageForm({ v, images }: { v: LoginPageConfig; images: Img[]
           )}
           <div className="field">
             <label htmlFor="lpFiles">เพิ่มรูป (JPG/PNG/WEBP ≤ 10 MB · แนะนำแนวนอน 16:8 เช่น 1600×800)</label>
-            <input ref={fileRef} id="lpFiles" type="file" name="newImages" accept="image/jpeg,image/png,image/webp" multiple disabled={room <= 0}
+            <FileDrop ref={fileRef} id="lpFiles" name="newImages" accept="image/jpeg,image/png,image/webp" multiple disabled={room <= 0} invalid={picked > room}
               onChange={(e) => setPicked(e.target.files?.length ?? 0)} />
             <small className={picked > room ? "err-msg" : undefined}>{room <= 0 ? "ครบ 4 รูปแล้ว — ติ๊กลบรูปเดิมแล้วบันทึกก่อน" : picked > room ? `เลือกเกิน — เพิ่มได้อีก ${room} รูป` : `เพิ่มได้อีก ${room} รูป`}</small>
           </div>

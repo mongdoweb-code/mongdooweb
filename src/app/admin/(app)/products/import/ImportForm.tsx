@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useFormAction } from "../../../_components/useFormAction";
 import { confirmImport, previewImport, type ImportState } from "../actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export function ImportForm() {
   const [pv, onPreview, checking] = useFormAction<ImportState>(previewImport, {});
@@ -18,7 +19,7 @@ export function ImportForm() {
         <h2>1. เลือกไฟล์ CSV</h2>
         <div className="l3-file">
           <label htmlFor="impFile" className="sr-only">ไฟล์ CSV</label>
-          <input id="impFile" name="file" type="file" accept=".csv,text/csv" required />
+          <FileDrop id="impFile" name="file" accept=".csv,text/csv" required compact hint="CSV · คลิกหรือลากไฟล์มาวาง" />
           <button className="btn btn-dark" type="submit" disabled={checking}>{checking ? "กำลังตรวจ…" : "ตรวจไฟล์"}</button>
         </div>
         {pv.error && <div className="login-err" role="alert">{pv.error}</div>}

@@ -46,6 +46,7 @@ const PAGES: { label: string; href: string; words: string; ownerOnly?: boolean }
   { label: "บันทึกการใช้งาน", href: "/admin/log", words: "log บันทึก ประวัติ" },
   { label: "ตรวจรูปภาพ", href: "/admin/media", words: "media images รูป รูปย่อ" },
   { label: "ตั้งค่าร้าน", href: "/admin/settings", words: "settings ตั้งค่า", ownerOnly: true },
+  { label: "ขนส่ง & ลิงก์ติดตามพัสดุ", href: "/admin/settings/carriers", words: "carrier tracking ขนส่ง เลขพัสดุ ลิงก์ติดตาม kerry flash ems j&t", ownerOnly: true },
   { label: "สำรองข้อมูล", href: "/admin/backups", words: "backup สำรองข้อมูล", ownerOnly: true },
   { label: "คำขอข้อมูลส่วนบุคคล (PDPA)", href: "/admin/data-requests", words: "pdpa ข้อมูลส่วนบุคคล คำขอ ลบข้อมูล", ownerOnly: true },
   { label: "ผู้ใช้หลังบ้าน", href: "/admin/users", words: "users ผู้ใช้", ownerOnly: true },

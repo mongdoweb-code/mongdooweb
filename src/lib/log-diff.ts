@@ -59,7 +59,7 @@ export function visibleDiff(diff: unknown, owner: boolean): Diff | null {
 
 /** ชื่อฟิลด์ภาษาไทยสำหรับแสดงในบันทึก (ไม่มีในรายการ = แสดงชื่อฟิลด์เดิม) */
 export const FIELD_LABEL: Record<string, string> = {
-  name: "ชื่อ", slug: "ลิงก์ (slug)", sku: "รหัสสินค้า", categoryId: "หมวดหลัก", extraCats: "หมวดเพิ่มเติม", unit: "หน่วย", priceSatang: "ราคา (สตางค์)",
+  name: "ชื่อ", carriers: "ขนส่ง / ลิงก์ติดตาม", slug: "ลิงก์ (slug)", sku: "รหัสสินค้า", categoryId: "หมวดหลัก", extraCats: "หมวดเพิ่มเติม", unit: "หน่วย", priceSatang: "ราคา (สตางค์)",
   compareAtSatang: "ราคาก่อนลด (สตางค์)", trackStock: "นับสต็อก", stock: "สต็อก", inStock: "มีของ", isActive: "เปิดขาย",
   isBestSeller: "ขายดี", badge: "ป้าย", badges: "ป้ายบนการ์ด", docTagline: "ข้อความท้ายเอกสาร", docTaglineOn: "แสดงข้อความท้ายเอกสาร", docTaglineStyle: "รูปแบบข้อความท้ายเอกสาร", watermark: "ลายน้ำรูปภาพ", gallery: "รูปภาพประกอบ", shortDescription: "คำอธิบายสั้น", description: "รายละเอียด", keywords: "คำค้น",
   seoTitle: "SEO title", seoDescription: "SEO description", weightGram: "น้ำหนัก (กรัม)", specs: "สเปก", images: "รูป",

@@ -3148,6 +3148,12 @@ html[data-adm-theme="dark"] .sw-add {
 html[data-adm-theme="dark"] .sw-add:hover {
     color: var(--c-orange-dk)
 }
+html[data-adm-theme="dark"] .trk-link {
+    color: #F18355
+}
+html[data-adm-theme="dark"] .trk-link:hover {
+    color: #EC7F5B
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;
@@ -3922,7 +3928,8 @@ html[data-adm-theme="dark"] .notif-kind.k-TASK {
 html[data-adm-theme="dark"] .notif-kind.k-LOW_STOCK,
 html[data-adm-theme="dark"] .notif-kind.k-CLAIM,
 html[data-adm-theme="dark"] .notif-kind.k-PDPA,
-html[data-adm-theme="dark"] .notif-kind.k-TASK_DUE {
+html[data-adm-theme="dark"] .notif-kind.k-TASK_DUE,
+html[data-adm-theme="dark"] .notif-kind.k-CARRIER {
     background: var(--st-rej-bg);
     color: var(--st-rej)
 }
@@ -4504,6 +4511,64 @@ html[data-adm-theme="dark"] .gr-bad {
 html[data-adm-theme="dark"] .gr-unsaved {
     color: #F1BB55;
     background: #1E1A0E
+}
+/*  src/app/admin/(app)/settings/carriers/carriers.css  */
+html[data-adm-theme="dark"] .cr-bad {
+    color: #E76060
+}
+html[data-adm-theme="dark"] .cr-chip {
+    background: #271E13;
+    border: 1px solid #513C23
+}
+html[data-adm-theme="dark"] .cr-card {
+    border-left: 4px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .cr-color {
+    border: 1px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cr-name {
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .cr-st {
+    background: #171C22;
+    color: #91A0B5
+}
+html[data-adm-theme="dark"] .cr-st.st-ok {
+    background: #0F1F15;
+    color: #68DE95
+}
+html[data-adm-theme="dark"] .cr-st.st-moved {
+    background: #1A170C;
+    color: #EF9157
+}
+html[data-adm-theme="dark"] .cr-st.st-broken {
+    background: #221111;
+    color: #E76060
+}
+html[data-adm-theme="dark"] .cr-st.st-unknown {
+    background: #101422;
+    color: #7771D5
+}
+html[data-adm-theme="dark"] .cr-del:hover:not(:disabled) {
+    color: #E76060
+}
+html[data-adm-theme="dark"] .cr-grid input.bad {
+    border-color: #DC2626
+}
+html[data-adm-theme="dark"] .cr-grid code {
+    background: #171C22
+}
+html[data-adm-theme="dark"] .cr-suggest {
+    background: #262212;
+    border: 1px solid #FCD34D
+}
+html[data-adm-theme="dark"] .cr-suggest code {
+    color: #EB8F5C
+}
+html[data-adm-theme="dark"] .cr-bar {
+    background: #1E2127;
+    border: 1px solid var(--c-line)
 }
 /*  src/app/admin/(app)/home/footer/footer.css  */
 html[data-adm-theme="dark"] .ft-n {

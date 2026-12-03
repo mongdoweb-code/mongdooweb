@@ -74,6 +74,8 @@
 .pg-shape .pg-cap-below{display:none}
 .pg-hex{aspect-ratio:1.039;max-width:760px;margin-inline:auto;width:100%}
 .pg-hex .pg-cell{position:absolute;width:calc(33.333% - var(--pg-gap,8px) * .66);height:calc(40% - var(--pg-gap,8px) * .5);margin:calc(var(--pg-gap,8px) * .25) 0 0 calc(var(--pg-gap,8px) * .33);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0}
+/* มุมมนตามรัศมีหลังบ้าน: SVG mask (--pg-hexmask จาก hexMaskUrl) แทน clip-path เมื่อเบราว์เซอร์รองรับ */
+@supports (mask-image:none) or (-webkit-mask-image:none){.pg-hex .pg-cell{clip-path:none;-webkit-mask:var(--pg-hexmask) center/100% 100% no-repeat;mask:var(--pg-hexmask) center/100% 100% no-repeat}}
 .pg-hex .pg-cap-over,.pg-heart .pg-cap-over{display:none}
 .pg-heart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,auto);gap:var(--pg-gap,8px);max-width:760px;margin-inline:auto}
 .pg-heart .pg-img{aspect-ratio:1;height:auto}
