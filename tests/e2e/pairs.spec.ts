@@ -21,7 +21,9 @@ test("ซื้อคู่กัน: ปักหมุด + ใส่คู่
   test.setTimeout(180_000);
   const TAG = Date.now().toString(36);
   const old = await shopPairs();
-  const cat = async (slug: string) => (await q<{ id: string }>(`SELECT id FROM "Category" WHERE slug=$1`, [slug]))[0].id;
+  // ฐานข้อมูลที่ seed ใหม่ (CI) มีแค่หมวดเริ่มต้น → ไม่มีหมวดไหนใช้หมวดไฟใต้น้ำแทน (ระบบจับหม้อแปลงจากชื่อ "หม้อแปลง" อยู่แล้ว)
+  const cat = async (slug: string) =>
+    (await q<{ id: string }>(`SELECT id FROM "Category" WHERE slug = ANY($1) ORDER BY (slug = $2) DESC LIMIT 1`, [[slug, "underwater-light"], slug]))[0].id;
   const [uw, psuCat, ctl] = await Promise.all([cat("underwater-light"), cat("power-supply"), cat("led-controller")]);
   const mk = async (key: string, name: string, catId: string, price: number, acc: boolean) => {
     const id = `e2epair${key}${TAG}`;
