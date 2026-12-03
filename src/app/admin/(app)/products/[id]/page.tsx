@@ -23,6 +23,10 @@ import { ProductForm, type ProductValues } from "../ProductForm";
 import { HistoryLink } from "../../../_components/HistoryLink";
 import { Icons } from "../../../_components/RowActions";
 import { duplicateProduct } from "../actions";
+import type { PairsBoxData } from "../PairsBox";
+import { buildPairs, parseProductPairs } from "@/lib/pairs";
+import { getCoBought, getPairSettings } from "@/lib/pairs-db";
+import { getShopData } from "@/lib/storefront";
 
 const baht = (s: number | null) => (s ? String(s / 100) : "");
 
@@ -92,6 +96,25 @@ export default async function ProductEditPage({ params, searchParams }: PageProp
     };
     downloads = parseDownloads(p.downloads).map((d) => ({ key: d.key, name: d.name, size: fileSize(d.sizeBytes), href: downloadHref(p.slug, d.key) }));
   }
+  // ซื้อคู่กัน: รายชื่อสินค้าให้ค้นหา/ปักหมุด + คู่อัตโนมัติตามตั้งค่าร้านปัจจุบัน
+  const [pairSet, cobuy, { catalog }, all, row] = await Promise.all([
+    getPairSettings(), getCoBought(), getShopData(),
+    prisma.product.findMany({ where: { isService: false }, orderBy: { name: "asc" }, select: { id: true, slug: true, name: true, sku: true, images: true, priceSatang: true, isActive: true, inStock: true, category: { select: { isActive: true } } }, take: 5000 }),
+    v.id ? prisma.product.findUnique({ where: { id: v.id }, select: { slug: true, name: true, pairs: true, isAccessory: true, includesPsu: true, lightColor: true, shortDescription: true, description: true, category: { select: { slug: true } } } }) : null,
+  ]);
+  const slugToId = new Map(all.map((x) => [x.slug, x.id]));
+  const pairData: PairsBoxData = {
+    value: parseProductPairs(row?.pairs),
+    auto: row
+      ? buildPairs({
+          product: { ...row, lightColor: row.lightColor.toLowerCase() }, catalog, text: htmlToText(`${row.shortDescription ?? ""} ${row.description ?? ""}`),
+          settings: { ...pairSet, on: true, max: 8 }, cobuy: cobuy[row.slug] ?? [],
+        }).flatMap((x) => (slugToId.has(x.item.id) ? [{ id: slugToId.get(x.item.id)!, reason: x.reason, source: x.source }] : []))
+      : [],
+    products: all.map((x) => ({ id: x.id, slug: x.slug, name: x.name, sku: x.sku, img: mediaUrl(x.images[0], "sm") ?? null, price: (x.priceSatang ?? 0) / 100, ok: x.isActive && x.category.isActive && x.inStock && (x.priceSatang ?? 0) > 0 })),
+    max: pairSet.max,
+    shopOff: !pairSet.on,
+  };
   return (
     <main className="main">
       <div className="page-head">
@@ -118,6 +141,7 @@ export default async function ProductEditPage({ params, searchParams }: PageProp
         badgeSuggest={await badgeSuggestions()}
         specDefs={specDefs}
         ds={ds}
+        pairs={pairData}
       >
         {v.id && <DownloadsBox productId={v.id} files={downloads} />}
       </ProductForm>

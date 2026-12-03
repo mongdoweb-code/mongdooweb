@@ -33,7 +33,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const lineUrl = lineAddUrl(info);
   const lineQrSvg = lineUrl ? await QRCode.toString(lineUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } }) : null;
   // ค่าที่ตะกร้าใช้คำนวณค่าส่งโดยประมาณ (ขั้นค่าส่งชุดเดียวกับที่ server ใช้ตอนสั่งซื้อ)
-  const shop = { tiers: info.tiers.map((t) => ({ min: t.minSatang / 100, fee: t.feeSatang / 100 })), freeShipMin: freeShipMinBaht, mega: extras.mega };
+  const shop = { tiers: info.tiers.map((t) => ({ min: t.minSatang / 100, fee: t.feeSatang / 100 })), freeShipMin: freeShipMinBaht, mega: extras.mega, pairWarn: extras.pairWarn };
   return (
     <>
       {/* ธีมกลางวัน/กลางคืน: ตั้งก่อนวาดหน้า */}

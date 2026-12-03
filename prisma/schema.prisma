@@ -158,6 +158,7 @@ model Product {
   specs            Json? // [{"label":"กำลังไฟ","value":"10W COB"}, ...]
   /// Data Sheet เต็มรูปแบบ (กลุ่ม/หัวข้อ ไทย+EN/ค่า/ไฮไลต์/หมายเหตุ/รูปแบบ) — src/lib/datasheet.ts · null = ไม่มี
   datasheet        Json?
+  pairs          Json? // ซื้อคู่กัน ต่อสินค้า: { mode auto|mix|manual|off, pins[{id,note}], hide[id] } — null = อัตโนมัติ (src/lib/pairs.ts)
   gallery        Json? // รูปภาพประกอบใต้ Data Sheet: { title, layout, gap, pad, radius, caption, items[{key,cap}] } — src/lib/product-gallery.ts
   /// ข้อความแจ้งเตือนใต้ปุ่มสั่งซื้อ: เลือกจากคลังเอง (ProductNotice.id) · ปิดข้อความที่แสดงอัตโนมัติ (ทุกสินค้า/ตามหมวด) เฉพาะตัวนี้
   noticeIds        String[]  @default([])
@@ -438,6 +439,7 @@ model ShopSetting {
   shipLineImg    String? // รูปหน้ารายการค่าส่ง: null = รูปรถขนส่งเริ่มต้น · "" = ไม่แสดง · storage key (logo/…) = รูปที่อัปโหลดเอง
   carriers       Json    @default("{}") // ขนส่ง + ลิงก์ติดตามพัสดุ (src/lib/carriers.ts) — {} = รายการเริ่มต้น
   carrierHealth  Json    @default("{}") // ผลตรวจลิงก์ติดตามพัสดุอัตโนมัติ (src/lib/carrier-health.ts) ต่อ id ขนส่ง
+  pairs          Json    @default("{}") // ซื้อคู่กัน ทั้งร้าน: เปิด/หัวข้อ/จำนวน/แหล่งคู่อัตโนมัติ/เตือนในตะกร้า/สินค้าหมวดเดียวกัน (src/lib/pairs.ts)
   quotePayInfo   Boolean @default(true) // ใบเสนอราคา: แสดงบัญชีธนาคาร
   quoteOnlineQr  Boolean @default(true) // ใบเสนอราคา/ใบแจ้งหนี้: QR เปิดดู/ยืนยันออนไลน์
   docTagline     String? @db.Text // แถบข้อความท้ายเอกสารทุกใบ (null = ข้อความเดิม DOC_TAGLINE)
@@ -851,6 +853,19 @@ model LineRecipient {
 // ---------- สต็อก ----------
 
 /// ทุกการเปลี่ยนสต็อก (ขาย, ยกเลิก/คืน, รับเข้า, นับสต็อก) — ยอดปัจจุบันยังเก็บที่ Product.stock
+/// ลูกค้ากดใส่ตะกร้าจาก "ซื้อคู่กัน" (นับในหน้าภาพรวมหลังบ้าน) — slug ณ ตอนกด, ไม่ผูก FK (สินค้าถูกลบก็ยังนับได้)
+model PairEvent {
+  id        String   @id @default(cuid())
+  product   String // slug สินค้าหลัก (หน้าที่ลูกค้าดู)
+  pair      String // slug สินค้าคู่ที่ใส่ตะกร้า
+  source    String // pin | psu | remote | shrink | cobuy | fill
+  bundle    Boolean  @default(false) // กด "ใส่ตะกร้าทั้งชุด"
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([product])
+}
+
 model StockMovement {
   id        String   @id @default(cuid())
   productId String

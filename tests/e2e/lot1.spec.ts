@@ -279,7 +279,7 @@ test.describe("U3–U9 หน้าสินค้า", () => {
     await page.goto(`/product/${encodeURIComponent(light.id)}`);
     const sec = page.locator(".pdp-pair");
     await expect(sec.locator("h2")).toHaveText("ซื้อคู่กัน");
-    const ids = await sec.locator(".prod-card").evaluateAll((els) => els.map((e) => e.id.replace(/^prod-/, "")));
+    const ids = await sec.locator("[data-pair-item]").evaluateAll((els) => els.map((e) => e.getAttribute("data-pair-item")!));
     expect(ids.length).toBeGreaterThan(0);
     expect(ids).not.toContain(light.id);
     // ทุกชิ้นเปิดขายอยู่ (อยู่ใน catalog หน้าร้าน) มีราคาและมีของ
@@ -291,7 +291,7 @@ test.describe("U3–U9 หน้าสินค้า", () => {
     const psus = ids.map((id) => byId.get(id)!).filter((x) => x.catId === "power-supply" || /หม้อแปลง/.test(x.name));
     expect(psus.length).toBeGreaterThan(0);
     for (const x of psus) expect(x.name, "แรงดันหม้อแปลงต้องตรงกับโคม").toMatch(new RegExp(`${volt}\\s*V`, "i"));
-    await expect(sec.locator(".prod-note").first()).toContainText(/หม้อแปลง|ท่อหด|รีโมท/);
+    await expect(sec.locator(".pb-note").first()).toContainText(/หม้อแปลง|ท่อหด|รีโมท/);
     // สินค้าในหมวดเดียวกันยังแสดง
     await expect(page.locator("#related-h")).toHaveText("สินค้าในหมวดเดียวกัน");
     // หน้าสินค้าที่ปิดขาย/ไม่มีอยู่ ไม่ใช่หน้าขาย

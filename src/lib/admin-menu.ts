@@ -31,6 +31,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
 
   { key: "categories", href: "/admin/categories", label: "หมวดหมู่สินค้า", icon: "cats", group: G2 },
   { key: "products", href: "/admin/products", label: "สินค้า", icon: "products", group: G2 },
+  { key: "product-pairs", href: "/admin/products/pairs", label: "ซื้อคู่กัน", icon: "products", group: G2 },
   { key: "product-order", href: "/admin/products/order", label: "จัดเรียงสินค้าหน้าร้าน", icon: "sort", group: G2 },
   { key: "stock", href: "/admin/stock", label: "สต็อก", icon: "stock", group: G2 },
   { key: "stock-count", href: "/admin/stock/count", label: "นับสต็อกทั้งร้าน", icon: "count", group: G2, badge: "countsOpen" },

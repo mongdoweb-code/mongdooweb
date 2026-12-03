@@ -22,6 +22,7 @@ import { defsFor, formatAttr, parseAttrs } from "@/lib/specs";
 import { readOptions, type VariantGroupView } from "@/lib/variants";
 import type { Prisma } from "../../generated/prisma/client";
 import { iconPath } from "@/lib/icons";
+import { isPsuName, needsPsu, parseProductPairs, powerLabel, powerOf } from "@/lib/pairs";
 
 /** ลำดับ "แนะนำ" ของหน้าร้าน = ปักหมุดก่อน แล้วตามลำดับที่ร้านลากจัดในหลังบ้าน */
 export const PRODUCT_ORDER: Prisma.ProductOrderByWithRelationInput[] = [{ isPinned: "desc" }, { sortOrder: "asc" }, { createdAt: "asc" }];
@@ -62,6 +63,10 @@ export type CatalogItem = {
   sale?: SaleInfo;
   /** ราคาขายส่งตามจำนวน [[จำนวนขั้นต่ำ, ราคา/ชิ้น], …] */
   tiers?: TierInfo;
+  /** โคมที่ต้องใช้หม้อแปลงแยก → แรงดันที่ต้องใช้ เช่น "AC24V" (ตะกร้าเตือนเมื่อยังไม่มีหม้อแปลงแรงดันเดียวกัน) */
+  need?: string;
+  /** หม้อแปลง → แรงดันที่จ่าย เช่น "DC12V" */
+  psu?: string;
 };
 
 export type ShopCategory = {
@@ -168,6 +173,7 @@ export async function getShopData() {
       ...(p.isAccessory ? { acc: true } : {}),
       ...(p.keywords ? { kw: p.keywords.slice(0, 160) } : {}),
       sku: p.sku,
+      ...powerTags(p),
     };
   });
 
@@ -335,6 +341,10 @@ export async function getProductDetail(slug: string) {
   cacheLife({ stale: 300, revalidate: revalidateFor(nextPriceChange([p, ...members], now), now), expire: 86400 });
   const defs = defsFor(await getSpecDefs(), p.categoryId);
   const attrs = parseAttrs(p.attrs);
+  // ซื้อคู่กัน: ปักหมุด/ซ่อนเก็บเป็น id สินค้า → แปลงเป็น slug ที่ใช้ในหน้าร้าน
+  const pairCfg = parseProductPairs(p.pairs);
+  const pairIds = [...pairCfg.pins.map((x) => x.id), ...pairCfg.hide];
+  const pairSlug = new Map(pairIds.length ? (await prisma.product.findMany({ where: { id: { in: pairIds } }, select: { id: true, slug: true } })).map((r) => [r.id, r.slug]) : []);
   const dp = displayPrice(p, now);
   // Data Sheet (แบบ A/B ตามสินค้า → ค่าร้าน) + ตารางเทียบรุ่น (แบบ C) จาก Data Sheet ของสมาชิกในกลุ่มตัวเลือก
   const dsSet = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { datasheetStyle: true, datasheetCompare: true, watermark: true } });
@@ -428,6 +438,10 @@ export async function getProductDetail(slug: string) {
     includesPsu: p.includesPsu,
     lightColor: p.lightColor.toLowerCase(),
     category: { slug: p.category.slug, th: p.category.nameTh, en: p.category.nameEn },
+    /** ซื้อคู่กัน: โหมด + ปักหมุด/ซ่อน (slug) */
+    pairCfg,
+    pairPins: pairCfg.pins.flatMap((x) => (pairSlug.has(x.id) ? [{ slug: pairSlug.get(x.id)!, note: x.note }] : [])),
+    pairHide: pairCfg.hide.flatMap((id) => (pairSlug.has(id) ? [pairSlug.get(id)!] : [])),
   };
 }
 
@@ -641,91 +655,13 @@ export function searchCatalog(catalog: CatalogItem[], categories: ShopCategory[]
   return searchProducts(catalog, categories, q).items;
 }
 
-// ---------- ซื้อคู่กัน ----------
-
-/** หมวดโคมไฟที่ต่อผ่านหม้อแปลง (DC12V / AC24V) */
-export const LIGHT_CATS = new Set([
-  "underwater-light",
-  "pool-light",
-  "fountain-light",
-  "uplight-led",
-  "garden-light",
-  "strip-light",
-  "spotlight-led",
-  "bollard-led",
-  "led-wall-washer",
-]);
-/** หมวดที่ต่อสายใต้น้ำ/กลางแจ้ง → แนะนำท่อหดกันน้ำ */
-const WET_CATS = new Set(["underwater-light", "pool-light", "fountain-light", "uplight-led", "garden-light"]);
-
-export type Power = { v: "12" | "24"; ac: boolean | null };
-/** แรงดันไฟจากข้อความ เช่น "DC12V", "AC 24V", "12V" (ไม่ระบุ AC/DC → ac = null) · พบหลายค่าที่ต่างกัน = ไม่แน่ใจ (null) */
-export function powerOf(text: string): Power | null {
-  const found = new Map<string, Power>();
-  for (const m of text.matchAll(/(ac|dc)?\s*(12|24)\s*v(ac|dc)?(?![a-z])/gi)) {
-    const t = (m[1] ?? m[3] ?? "").toLowerCase();
-    const pw: Power = { v: m[2] as Power["v"], ac: t ? t === "ac" : null };
-    const prev = found.get(pw.v);
-    found.set(pw.v, prev && prev.ac !== null ? prev : pw);
-  }
-  return found.size === 1 ? [...found.values()][0] : null;
+// ---------- ซื้อคู่กัน (ส่วนคำนวณอยู่ใน src/lib/pairs.ts) ----------
+/** ป้ายแรงดันบนการ์ดสินค้า: โคมที่ต้องใช้หม้อแปลง (need) / หม้อแปลง (psu) — ไม่แน่ใจแรงดัน = ไม่ใส่ */
+function powerTags(p: { name: string; shortDescription: string | null; description: string | null; isAccessory: boolean; includesPsu: boolean; category: { slug: string } }) {
+  const pw = powerOf(p.name) ?? powerOf(p.shortDescription ?? "") ?? powerOf(p.description ?? "");
+  if (!pw) return {};
+  if (isPsuName(p.name, p.category.slug)) return powerOf(p.name) ? { psu: powerLabel(powerOf(p.name)!) } : {};
+  const need = needsPsu(p, pw);
+  return need ? { need: powerLabel(need) } : {};
 }
-export const samePower = (a: Power, b: Power | null) => !!b && a.v === b.v && (a.ac === null || b.ac === null || a.ac === b.ac);
-export const powerLabel = (p: Power) => `${p.ac === null ? "" : p.ac ? "AC" : "DC"}${p.v}V`;
-export const isPsuName = (name: string, catId: string) => catId === "power-supply" || /หม้อแปลง|power\s*supply|transformer/i.test(name);
-const hasRemote = (name: string) => /รีโมท|remote|controller/i.test(name);
-
-export type Pairing = { item: CatalogItem; reason: string };
-
-/**
- * "ซื้อคู่กัน": โคมไฟ → หม้อแปลงแรงดันเดียวกัน + รีโมท RGB (ถ้ารุ่นนั้นไม่มีรีโมท) + ท่อหดกันน้ำ
- * หม้อแปลง → โคมไฟแรงดันเดียวกัน · รีโมท RGB → ไฟ RGB ที่ไม่มีรีโมท
- * ใช้เฉพาะสินค้าที่เปิดขาย (catalog มีแต่สินค้าเปิดขาย) มีราคา และมีของ
- */
-export function pairedProducts(
-  p: { slug: string; name: string; category: { slug: string }; isAccessory: boolean; includesPsu: boolean; lightColor: string },
-  catalog: CatalogItem[],
-  limit = 4,
-  /** ข้อความคำอธิบายสินค้า (ใช้หาแรงดันไฟเมื่อชื่อไม่ระบุ) */
-  text = "",
-): Pairing[] {
-  const pool = catalog.filter((x) => x.id !== p.slug && x.price > 0 && x.inStock);
-  // ชื่อสินค้าก่อน แล้วค่อยดูคำอธิบาย — ไม่แน่ใจแรงดัน = ไม่แนะนำหม้อแปลง (แนะนำผิดอันตรายกว่าไม่แนะนำ)
-  const power = powerOf(p.name) ?? powerOf(text);
-  const out: Pairing[] = [];
-  const add = (list: CatalogItem[], reason: string, n: number) => {
-    for (const x of list) {
-      if (n <= 0 || out.length >= limit) break;
-      if (out.some((o) => o.item.id === x.id)) continue;
-      out.push({ item: x, reason });
-      n--;
-    }
-  };
-  const byPrice = (a: CatalogItem, b: CatalogItem) => a.price - b.price;
-
-  if (!p.isAccessory && LIGHT_CATS.has(p.category.slug)) {
-    if (!p.includesPsu && power) {
-      const psus = pool.filter((x) => isPsuName(x.name, x.catId) && samePower(power, powerOf(x.name))).sort(byPrice);
-      add(psus, `หม้อแปลง ${powerLabel(power)} สำหรับรุ่นนี้`, 2);
-    }
-    if (p.lightColor === "rgb" && !hasRemote(p.name)) {
-      add(pool.filter((x) => x.catId === "led-controller" && /rgb/i.test(x.name)).sort(byPrice), "รีโมทควบคุมสี RGB", 1);
-    } else if (p.category.slug === "strip-light") {
-      add(pool.filter((x) => x.catId === "led-controller" && hasRemote(x.name)).sort(byPrice), "รีโมท/คอนโทรลเลอร์ไฟเส้น", 1);
-    }
-    if (WET_CATS.has(p.category.slug)) add(pool.filter((x) => /ท่อหด|heat\s*shrink/i.test(x.name)), "ท่อหดกันน้ำ สำหรับต่อสาย", 1);
-  } else if (isPsuName(p.name, p.category.slug) && power) {
-    add(
-      pool.filter((x) => !x.acc && !x.kit && LIGHT_CATS.has(x.catId) && samePower(power, powerOf(x.name))),
-      `โคมไฟ ${powerLabel(power)} ที่ใช้กับหม้อแปลงนี้`,
-      limit,
-    );
-  } else if (p.category.slug === "led-controller" && /rgb/i.test(p.name)) {
-    add(
-      pool.filter((x) => !x.acc && x.color === "rgb" && LIGHT_CATS.has(x.catId) && !hasRemote(x.name)),
-      "ไฟ RGB ที่ใช้กับรีโมทนี้",
-      limit,
-    );
-  }
-  return out;
-}
+export { LIGHT_CATS, powerOf, samePower, powerLabel, isPsuName, pairedProducts, type Power, type Pairing } from "@/lib/pairs";

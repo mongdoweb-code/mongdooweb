@@ -32,7 +32,8 @@ async function CheckoutData() {
     // ตะกร้าแสดงเฉพาะสินค้าที่สั่งได้ (มีราคา + มีของ)
     catalog: catalog
       .filter((p) => p.price > 0 && p.inStock)
-      .map((p) => ({ id: p.id, name: p.name, price: p.price, color: p.color, img: p.img, ...(p.maxQty != null ? { maxQty: p.maxQty } : {}), ...(p.acc ? { acc: true } : {}) })),
+      .map((p) => ({ id: p.id, name: p.name, price: p.price, color: p.color, img: p.img, ...(p.maxQty != null ? { maxQty: p.maxQty } : {}), ...(p.acc ? { acc: true } : {}), ...(p.need ? { need: p.need } : {}), ...(p.psu ? { psu: p.psu } : {}) })),
+    pairWarn: extras.pairWarn,
   };
   return (
     <>

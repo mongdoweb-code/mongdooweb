@@ -20,6 +20,7 @@ import { applyImport, checkImport, type ImportRow } from "@/lib/product-csv";
 import { readProductExtras } from "@/lib/product-extras";
 import { dsEmpty, parseDatasheet, type Datasheet } from "@/lib/datasheet";
 import { parseGallery } from "@/lib/product-gallery";
+import { isDefaultPairs, parseProductPairs, PIN_MAX, type ProductPairs } from "@/lib/pairs";
 import { parseProductNotices } from "@/lib/notices";
 import { parseBadges } from "@/lib/badges";
 import { moveProductToEdge, reorderProducts, topSortOrder } from "@/lib/product-order";
@@ -99,6 +100,20 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
   const galleryRaw = f.get("gallery");
   const gallery = galleryRaw === null ? undefined : parseGallery(String(galleryRaw).slice(0, 40000));
 
+  // ซื้อคู่กัน (กล่องในหน้าแก้ไขสินค้า): โหมด + ปักหมุด + ซ่อน — รับเฉพาะ id สินค้าที่มีจริง ไม่ใช่ตัวเอง · ฟอร์มที่ไม่มีช่องนี้ = ไม่แตะค่าเดิม
+  let pairs: ProductPairs | undefined;
+  if (f.has("pairs")) {
+    try {
+      const raw = parseProductPairs(JSON.parse(str(f, "pairs", 20000) || "{}"));
+      const ids = [...raw.pins.map((x) => x.id), ...raw.hide].filter((x) => x !== id);
+      const ok = new Set(ids.length ? (await prisma.product.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((r) => r.id) : []);
+      pairs = { mode: raw.mode, pins: raw.pins.filter((x) => ok.has(x.id)), hide: raw.hide.filter((x) => ok.has(x)) };
+    } catch {
+      return { error: "ข้อมูลซื้อคู่กันไม่ถูกต้อง — ลองโหลดหน้าใหม่", fields: ["pairs"] };
+    }
+  }
+  const pairBack = f.get("pairBack") === "on";
+
   // ข้อความแจ้งเตือนหน้าสินค้า: เลือกจากคลัง + ปิดข้อความอัตโนมัติเฉพาะตัวนี้ (รับเฉพาะ id ที่มีอยู่จริง)
   const noticeLib = new Set((await prisma.productNotice.findMany({ select: { id: true } })).map((n) => n.id));
   const notices = f.has("notices") ? parseProductNotices(str(f, "notices", 5000), noticeLib) : undefined;
@@ -154,6 +169,7 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
     specs,
     datasheet: datasheet ? (datasheet as unknown as Prisma.InputJsonValue) : Prisma.DbNull,
     ...(gallery === undefined ? {} : { gallery: gallery.items.length ? (gallery as unknown as Prisma.InputJsonValue) : Prisma.DbNull }),
+    ...(pairs === undefined ? {} : { pairs: isDefaultPairs(pairs) ? Prisma.DbNull : (pairs as unknown as Prisma.InputJsonValue) }),
     images,
     videoKey,
     videoPosterKey,
@@ -199,10 +215,25 @@ export async function saveProduct(_prev: ProductFormState, f: FormData): Promise
     });
     await logAdmin(admin.id, "PRODUCT", `เพิ่มสินค้า ${sku} — ${name}`, { entity: `Product:${saved.id}` });
   }
+  // "ใส่คู่กลับด้วย": สินค้าที่ปักหมุดไว้ แสดงสินค้านี้ในซื้อคู่กันของตัวเองด้วย (อัตโนมัติ → ผสม)
+  if (pairBack && pairs?.pins.length) await addPairBack(saved.id, pairs.pins.map((x) => x.id), admin.id);
   refreshStorefront();
   if (!id) redirect(`/admin/products/${saved.id}?saved=1`);
   refresh();
   return { ok: "บันทึกแล้ว — หน้าร้านแสดงข้อมูลใหม่ทันที" };
+}
+
+async function addPairBack(selfId: string, targets: string[], adminId: string) {
+  const rows = await prisma.product.findMany({ where: { id: { in: targets } }, select: { id: true, sku: true, pairs: true } });
+  const done: string[] = [];
+  for (const r of rows) {
+    const cur = parseProductPairs(r.pairs);
+    if (cur.mode === "off" || cur.pins.some((x) => x.id === selfId) || cur.pins.length >= PIN_MAX) continue;
+    const next: ProductPairs = { mode: cur.mode === "manual" ? "manual" : "mix", pins: [...cur.pins, { id: selfId, note: "" }], hide: cur.hide.filter((x) => x !== selfId) };
+    await prisma.product.update({ where: { id: r.id }, data: { pairs: next as unknown as Prisma.InputJsonValue } });
+    done.push(r.sku);
+  }
+  if (done.length) await logAdmin(adminId, "PRODUCT", `ซื้อคู่กัน: ใส่คู่กลับใน ${done.join(", ")}`, { entity: `Product:${selfId}` });
 }
 
 /** ลบสินค้า: ถ้าเคยอยู่ในคำสั่งซื้อ/เอกสาร จะปิดขายแทน (เก็บประวัติไว้) */
@@ -303,11 +334,11 @@ export async function duplicateProduct(f: FormData) {
     slug = `${p.slug.slice(0, 180).replace(/-+$/, "")}-copy${n}`;
   }
   // สำเนาไม่รับรีวิว/คะแนน ไม่อยู่ในกลุ่มตัวเลือกเดิม (ค่าตัวเลือกจะซ้ำกัน)
-  const { id: _id, createdAt: _c, updatedAt: _u, wooId: _w, legacyPath: _l, views: _v, stock: _s, ratingAvg: _ra, ratingCount: _rc, variantGroupId: _vg, variantOptions: _vo, specs, tierPrices, attrs, downloads, datasheet, badges, gallery, ...rest } = p;
+  const { id: _id, createdAt: _c, updatedAt: _u, wooId: _w, legacyPath: _l, views: _v, stock: _s, ratingAvg: _ra, ratingCount: _rc, variantGroupId: _vg, variantOptions: _vo, specs, tierPrices, attrs, downloads, datasheet, badges, gallery, pairs, ...rest } = p;
   void [_id, _c, _u, _w, _l, _v, _s, _ra, _rc, _vg, _vo];
   const json = (v: Prisma.JsonValue) => (v === null ? Prisma.DbNull : (v as Prisma.InputJsonValue));
   const copy = await prisma.product.create({
-    data: { ...rest, specs: json(specs), tierPrices: json(tierPrices), attrs: json(attrs), datasheet: datasheet == null ? Prisma.DbNull : json(datasheet), gallery: gallery == null ? Prisma.DbNull : json(gallery), downloads: downloads as Prisma.InputJsonValue, badges: badges as Prisma.InputJsonValue, sku, slug, name: `${p.name} (สำเนา)`.slice(0, 250), sortOrder: await topSortOrder(), isPinned: false, isActive: false, isBestSeller: false, stock: 0, inStock: !p.trackStock && p.inStock, extraCats: { connect: pExtra } },
+    data: { ...rest, specs: json(specs), tierPrices: json(tierPrices), attrs: json(attrs), datasheet: datasheet == null ? Prisma.DbNull : json(datasheet), gallery: gallery == null ? Prisma.DbNull : json(gallery), pairs: pairs == null ? Prisma.DbNull : json(pairs), downloads: downloads as Prisma.InputJsonValue, badges: badges as Prisma.InputJsonValue, sku, slug, name: `${p.name} (สำเนา)`.slice(0, 250), sortOrder: await topSortOrder(), isPinned: false, isActive: false, isBestSeller: false, stock: 0, inStock: !p.trackStock && p.inStock, extraCats: { connect: pExtra } },
   });
   await logAdmin(admin.id, "PRODUCT", `ทำสำเนาสินค้า ${p.sku} → ${sku}`);
   redirect(`/admin/products/${copy.id}?copied=1`);
