@@ -435,6 +435,7 @@ model ShopSetting {
   stampKey       String? // รูปตราประทับบริษัท/ร้าน
   signerName     String  @default("") // ชื่อผู้ลงนามฝั่งร้าน ใต้เส้นลงชื่อ เช่น "นายสมชาย ใจดี"
   signerTitle    String  @default("") // ตำแหน่ง เช่น "ผู้จัดการฝ่ายขาย"
+  shipLineImg    String? // รูปหน้ารายการค่าส่ง: null = รูปรถขนส่งเริ่มต้น · "" = ไม่แสดง · storage key (logo/…) = รูปที่อัปโหลดเอง
   quotePayInfo   Boolean @default(true) // ใบเสนอราคา: แสดงบัญชีธนาคาร
   quoteOnlineQr  Boolean @default(true) // ใบเสนอราคา/ใบแจ้งหนี้: QR เปิดดู/ยืนยันออนไลน์
   docTagline     String? @db.Text // แถบข้อความท้ายเอกสารทุกใบ (null = ข้อความเดิม DOC_TAGLINE)

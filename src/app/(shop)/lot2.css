@@ -125,3 +125,4 @@
   .trk-slip .track-form{grid-template-columns:1fr}
   .cart-notice{margin:10px 16px 0}
 }
+.trk-ship-ic{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:6px;display:inline-block}

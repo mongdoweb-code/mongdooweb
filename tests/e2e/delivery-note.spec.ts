@@ -1,4 +1,4 @@
-// ใบส่งของ: สร้างจากใบเสนอราคา (ตัดค่าส่งออก) → ออกเลข DO… → พิมพ์ไม่มีราคา + ช่องเซ็นรับ → บันทึกเซ็นรับ/ยกเลิก
+// ใบส่งของ: สร้างจากใบเสนอราคา (คงแถวค่าส่งพร้อมรูปรถขนส่ง) → ออกเลข DO… → พิมพ์ไม่มีราคา + ช่องเซ็นรับ → บันทึกเซ็นรับ/ยกเลิก
 // · ไม่กระทบเงิน/สต็อก · แท็บรอเซ็นรับ/ส่งมอบแล้ว · ตั้งคำนำหน้าเลขที่ได้
 import { expect, test } from "@playwright/test";
 import pg from "pg";
@@ -42,15 +42,16 @@ test("ใบเสนอราคา → สร้างใบส่งของ
   doId = page.url().split("/").slice(-2)[0];
   await expect(page.locator(".de-do-hint" + V)).toContainText("ไม่พิมพ์ราคา");
   await expect(page.locator("#payMethod" + V)).toHaveCount(0);
-  // ค่าส่งถูกตัดออก เหลือสินค้า 1 รายการ
-  await expect(page.locator(".de-line" + V)).toHaveCount(1);
+  // คงแถวค่าส่งไว้ (สินค้า + ค่าส่ง) พร้อมรูปรถขนส่ง — ลบได้ในตัวแก้ไข
+  await expect(page.locator(".de-line" + V)).toHaveCount(2);
+  await expect(page.locator(".de-line" + V).nth(1).locator(".ln-img-btn img")).toHaveAttribute("src", "/img/doc-truck.png");
   await page.click(`button:has-text("บันทึกและออกเอกสาร")${V}`);
   await page.waitForURL(/\/admin\/docs\/DELIVERY\/[^/?]+\?issued=1/);
   await expect(page.locator(".dv-title .num" + V)).toHaveText(/^DO\d{4}-\d{5}$/);
   await expect(page.locator(".dv-title .dst" + V)).toHaveText("รอเซ็นรับ");
 
   const [d] = await q<{ src: string; n: number }>(`SELECT "sourceId" src, (SELECT count(*)::int FROM "SalesDocumentItem" WHERE "documentId"=$1) n FROM "SalesDocument" WHERE id=$1`, [doId]);
-  expect(d).toEqual({ src: qtId, n: 1 });
+  expect(d).toEqual({ src: qtId, n: 2 });
   // ใบเสนอราคายังแปลงเป็นใบแจ้งหนี้ได้ตามปกติ (ใบส่งของไม่บล็อก)
   const [qt] = await q<{ s: string }>(`SELECT status s FROM "SalesDocument" WHERE id=$1`, [qtId]);
   expect(qt.s).toBe("ISSUED");

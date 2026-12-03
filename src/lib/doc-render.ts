@@ -32,6 +32,8 @@ export type ShopHead = {
   era: "AD" | "BE"; showSignature: boolean; banks: { code?: string; name: string; account: string; holder: string }[]; promptpayName: string;
   /** ลายเซ็น/ตราประทับ (ลิงก์รูป) + ชื่อ/ตำแหน่งผู้ลงนามฝั่งร้าน — พิมพ์เฉพาะเอกสารที่ออกแล้ว */
   signature?: string; stamp?: string; signerName?: string; signerTitle?: string;
+  /** รูปหน้ารายการค่าส่งที่ไม่ได้เลือกรูป ("" = ไม่แสดง) */
+  shipImg?: string;
   /** ใบเสนอราคา: แสดงบัญชีธนาคาร */
   quotePayInfo?: boolean;
   /** แถบข้อความท้ายเอกสาร (ไม่ระบุ = DOC_TAGLINE · "" = ไม่แสดง) */

@@ -427,8 +427,8 @@ export async function createDelivery(f: FormData) {
   if (!src || !ok) redirect(src ? docPath(src) : "/admin/docs/DELIVERY");
   if (src.derived[0]) redirect(`${docPath({ type: "DELIVERY", id: src.derived[0].id })}/edit`);
   const d = await copyToDraft(src.id, "DELIVERY", admin.id, { sourceId: src.id, orderId: src.orderId }, `สร้างจาก ${src.docNo}`);
-  // ใบส่งของไม่ต้องมีค่าส่ง/ค่าธรรมเนียม (ไม่ใช่สินค้าที่ส่งมอบ)
-  await prisma.salesDocumentItem.deleteMany({ where: { documentId: d.id, sku: { in: ["Shipping", "COD"] } } });
+  // ใบส่งของ: ตัดค่าธรรมเนียมเก็บเงินปลายทางออก · คงแถวค่าส่ง (พร้อมรูปรถขนส่ง) ไว้ — ลบแถว/รูปได้ในตัวแก้ไข
+  await prisma.salesDocumentItem.deleteMany({ where: { documentId: d.id, sku: "COD" } });
   await logAdmin(admin.id, "DOC", `สร้างใบส่งของจาก ${src.docNo}`);
   redirect(`${docPath(d)}/edit`);
 }
