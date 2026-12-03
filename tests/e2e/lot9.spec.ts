@@ -221,7 +221,7 @@ test("U6 สเปกแบบมีโครงสร้าง: ตาราง
   await shop(page);
   await page.goto(`/product/${S.v1}`);
   await expect(page.locator('[data-spec-table] tr[data-attr="l9ip"] td')).toHaveText("IP68");
-  await expect(page.locator('[data-spec-table] tr[data-attr="l9watt"] td')).toHaveText("3 W");
+  await expect(page.locator('[data-spec-table] tr[data-attr="l9watt"] td')).toHaveText("3W");
 
   await page.goto("/category/underwater-light");
   await openFilters(page);
@@ -466,7 +466,7 @@ test("A5 สเปกต่อหมวด: ชุดมาตรฐาน, เ�
   expect(p.attrs).toEqual({ l9mat: "แก้ว", watt: 5, ip: "IP68" });
 
   await page.goto(`/product/${S.n1}`);
-  await expect(page.locator('[data-spec-table] tr[data-attr="watt"] td')).toHaveText("5 W");
+  await expect(page.locator('[data-spec-table] tr[data-attr="watt"] td')).toHaveText("5W");
   await expect(page.locator('[data-spec-table] tr[data-attr="l9mat"] td')).toHaveText("แก้ว");
   await page.goto(`/category/${TEST_CAT_SLUG}`);
   await openFilters(page);

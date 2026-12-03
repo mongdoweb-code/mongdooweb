@@ -1,6 +1,6 @@
 // รูปภาพประกอบใต้ Data Sheet (src/lib/product-gallery.ts)
 import assert from "node:assert/strict";
-import { GALLERY_LAYOUTS, GALLERY_MAX, HEART_MASK, LAYOUT_ICON, galleryBlocks, parseGallery, ratioOf, splitClip } from "../../src/lib/product-gallery";
+import { GALLERY_LAYOUTS, GALLERY_MAX, HEART_MASK, LAYOUT_ICON, galleryBlocks, parseGallery, ratioOf, splitClip, hexMaskPath, hexMaskUrl } from "../../src/lib/product-gallery";
 import { WM_DEFAULT, parseWatermark, wmPreviewStyle, wmUrl, wmVariant, wmVersion } from "../../src/lib/watermark";
 
 let n = 0;
@@ -48,4 +48,10 @@ eq([parseWatermark({}).cards, parseWatermark({ cards: false }).cards], [true, fa
 eq(wmUrl("products/2026/11/a.webp", { ...w, key: "" }), "/media/products/2026/11/a.webp", "ไม่มีไฟล์ลายน้ำ = URL เดิม");
 ok(wmVersion(w) !== wmVersion({ ...w, size: 30 }) && wmVersion(w) === wmVersion({ ...w, main: false }), "รุ่นเปลี่ยนเมื่อค่าที่มีผลกับรูปเปลี่ยน");
 eq([wmPreviewStyle(w).right, wmPreviewStyle(w).bottom, wmPreviewStyle(w).width], ["3%", "3%", "60%"], "ตำแหน่งตัวอย่าง");
+// รังผึ้ง: รัศมีมุมใช้ได้จริง (มาสก์หกเหลี่ยมมุมมน)
+eq(hexMaskPath(0), "M43.3 0L86.6 25L86.6 75L43.3 100L0 75L0 25Z", "รัศมี 0 = หกเหลี่ยมมุมแหลม");
+ok((hexMaskPath(40).match(/Q/g) ?? []).length === 6, "รัศมี > 0 = โค้งทั้ง 6 มุม");
+ok(hexMaskPath(10) !== hexMaskPath(40), "รัศมีต่างกัน = มุมต่างกัน");
+eq(hexMaskPath(999), hexMaskPath(40), "รัศมีเกินถูกจำกัด");
+ok(hexMaskUrl(20).startsWith('url("data:image/svg+xml,') && hexMaskUrl(20).endsWith('")'), "เป็น data URL");
 console.log(`product-gallery: ผ่าน ${n} ข้อ`);

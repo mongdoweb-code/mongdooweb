@@ -151,6 +151,30 @@ function curve(vertical: boolean, fn: (t: number) => number, n = 24) {
 }
 
 /** รูปทรงตัดของรูปที่ 2 ในแบบแบ่งเส้น (รูปที่ 1 เต็มกรอบอยู่ด้านหลัง) */
+/** มาสก์หกเหลี่ยมมุมมน (รังผึ้ง) ตามรัศมีมุมหลังบ้าน 0–40 px — clip-path ทำมุมมนไม่ได้ จึงใช้ SVG mask ที่ยืดตามขนาดช่อง
+ *  ช่องรังผึ้งกว้าง:สูง = 0.866 (หกเหลี่ยมด้านเท่า) → viewBox 86.6×100 · รัศมีเทียบช่องสูง ~260px (ขยาย/ย่อตามจอ) */
+export function hexMaskPath(radius: number): string {
+  const W = 86.6, H = 100;
+  const v: [number, number][] = [[W / 2, 0], [W, H / 4], [W, (H * 3) / 4], [W / 2, H], [0, (H * 3) / 4], [0, H / 4]];
+  const r = Math.max(0, Math.min(40, Number(radius) || 0));
+  const d = Math.min(22, (r * 100) / 260); // ระยะจากมุมที่เริ่มโค้ง (ขอบยาว 50 → สูงสุดเกือบครึ่ง)
+  const f = (n: number) => +n.toFixed(2);
+  if (d <= 0) return `M${v.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}Z`;
+  const toward = (a: [number, number], b: [number, number]): [number, number] => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [a[0] + ((b[0] - a[0]) * d) / len, a[1] + ((b[1] - a[1]) * d) / len];
+  };
+  let out = "";
+  v.forEach((p, i) => {
+    const prev = v[(i + v.length - 1) % v.length], next = v[(i + 1) % v.length];
+    const a = toward(p, prev), b = toward(p, next);
+    out += `${i ? "L" : "M"}${f(a[0])} ${f(a[1])}Q${f(p[0])} ${f(p[1])} ${f(b[0])} ${f(b[1])}`;
+  });
+  return out + "Z";
+}
+export const hexMaskUrl = (radius: number) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86.6 100' preserveAspectRatio='none'><path d='${hexMaskPath(radius)}'/></svg>`)}")`;
+
 export function splitClip(layout: string): string {
   switch (layout) {
     case "diagL": return "polygon(58% 0,100% 0,100% 100%,42% 100%)";
