@@ -3126,6 +3126,24 @@ html[data-adm-theme="dark"] .tabs .tab em.hot {
     background: #1F140F;
     color: #F18355
 }
+html[data-adm-theme="dark"] .cat-desc-sw {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cat-desc-sw input:checked + .sw {
+    background: #1FA463
+}
+html[data-adm-theme="dark"] .cat-desc-sw input:focus-visible + .sw {
+    outline: 2px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .cat-desc-sw:has(input:checked) {
+    color: #6CDBA4
+}
+html[data-adm-theme="dark"] .sw-add {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sw-add:hover {
+    color: var(--c-orange-dk)
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

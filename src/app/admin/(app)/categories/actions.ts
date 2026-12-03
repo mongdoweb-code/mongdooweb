@@ -6,6 +6,7 @@ import type { CategoryGroup } from "../../../../../generated/prisma/client";
 import { logAdmin, refreshStorefront } from "@/lib/admin-log";
 import { requireAdmin, requireOwner } from "@/lib/auth";
 import { baseline, snapshot } from "@/lib/content-version";
+import { htmlToText, sanitizeDescription } from "@/lib/html";
 import { ICON_KEYS } from "@/lib/icons";
 import { MediaError, saveIcon, saveImage } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
@@ -60,7 +61,8 @@ export async function saveCategory(_prev: CatState, f: FormData): Promise<CatSta
     icon: ICON_KEYS.includes(str(f, "icon")) ? str(f, "icon") : "deco",
     group: GROUPS.includes(str(f, "group") as CategoryGroup) ? (str(f, "group") as CategoryGroup) : "DECO",
     popular,
-    description: str(f, "description", 2000) || null,
+    description: cleanCatDesc(str(f, "description", 60000)),
+    descOn: f.get("descOn") === "on",
     showOnHome: f.get("showOnHome") === "on",
     isActive: f.get("isActive") === "on",
     ...(imageKey !== undefined ? { imageKey } : {}),
@@ -151,13 +153,13 @@ export async function rollbackCategories(f: FormData) {
   const admin = await requireAdmin();
   const v = await prisma.contentVersion.findUnique({ where: { id: str(f, "versionId", 40) } });
   if (!v || v.kind !== "CATEGORIES" || !Array.isArray(v.snapshot)) redirect("/admin/categories");
-  const rows = v.snapshot as { id: string; nameTh: string; nameEn: string; icon: string | null; group: CategoryGroup; popular: string[]; sortOrder: number; isActive: boolean; showOnHome?: boolean; description?: string | null; imageKey?: string | null; iconKey?: string | null }[];
+  const rows = v.snapshot as { id: string; nameTh: string; nameEn: string; icon: string | null; group: CategoryGroup; popular: string[]; sortOrder: number; isActive: boolean; showOnHome?: boolean; description?: string | null; descOn?: boolean; imageKey?: string | null; iconKey?: string | null }[];
   const existing = new Set((await prisma.category.findMany({ select: { id: true } })).map((c) => c.id));
   await prisma.$transaction(
     rows.filter((r) => existing.has(r.id)).map((r) =>
       prisma.category.update({
         where: { id: r.id },
-        data: { nameTh: r.nameTh, nameEn: r.nameEn, icon: r.icon, group: r.group, popular: r.popular, sortOrder: r.sortOrder, isActive: r.isActive, showOnHome: r.showOnHome ?? true, description: r.description ?? null, ...(r.imageKey !== undefined ? { imageKey: r.imageKey } : {}), ...(r.iconKey !== undefined ? { iconKey: r.iconKey } : {}) },
+        data: { nameTh: r.nameTh, nameEn: r.nameEn, icon: r.icon, group: r.group, popular: r.popular, sortOrder: r.sortOrder, isActive: r.isActive, showOnHome: r.showOnHome ?? true, description: r.description ?? null, descOn: r.descOn ?? true, ...(r.imageKey !== undefined ? { imageKey: r.imageKey } : {}), ...(r.iconKey !== undefined ? { iconKey: r.iconKey } : {}) },
       }),
     ),
   );
@@ -172,16 +174,23 @@ export async function rollbackCategories(f: FormData) {
 // ---------------------------------------------------------------------------
 
 /** สวิตช์ในตาราง: flag = isActive (เปิดหมวด) | showOnHome (แสดงหน้าแรก) */
+/** คำอธิบายหมวดจากตัวแก้ไขข้อความ: ล้าง HTML · ไม่มีตัวหนังสือ/รูป = ว่าง */
+function cleanCatDesc(raw: string) {
+  const html = sanitizeDescription(raw);
+  return htmlToText(html).trim() || /<img\b/i.test(html) ? html : null;
+}
+
 export async function toggleCategoryFlag(f: FormData) {
   const admin = await requireAdmin();
   const id = str(f, "id", 40);
-  const flag = str(f, "flag", 20) === "showOnHome" ? "showOnHome" : "isActive";
-  const c = await prisma.category.findUnique({ where: { id }, select: { nameTh: true, isActive: true, showOnHome: true } });
+  const k = str(f, "flag", 20);
+  const flag = k === "showOnHome" ? "showOnHome" : k === "descOn" ? "descOn" : "isActive";
+  const c = await prisma.category.findUnique({ where: { id }, select: { nameTh: true, isActive: true, showOnHome: true, descOn: true } });
   if (!c) return;
   await baseline("CATEGORIES", admin.displayName);
   await prisma.category.update({ where: { id }, data: { [flag]: !c[flag] } });
   await snapshot("CATEGORIES", admin.displayName);
-  await logAdmin(admin.id, "CATEGORY", `${flag === "isActive" ? (c.isActive ? "ปิดหมวด" : "เปิดหมวด") : c.showOnHome ? "เอาออกจากหน้าแรก" : "แสดงที่หน้าแรก"} ${c.nameTh}`);
+  await logAdmin(admin.id, "CATEGORY", `${flag === "isActive" ? (c.isActive ? "ปิดหมวด" : "เปิดหมวด") : flag === "descOn" ? (c.descOn ? "ซ่อนคำอธิบายหมวด" : "แสดงคำอธิบายหมวด") : c.showOnHome ? "เอาออกจากหน้าแรก" : "แสดงที่หน้าแรก"} ${c.nameTh}`);
   refreshStorefront();
   refresh();
 }
