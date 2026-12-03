@@ -19,6 +19,7 @@ import { saveCustomer, type CustomerState } from "../customers/actions";
 import { CustomerFields, EMPTY_CUSTOMER } from "../customers/CustomerFields";
 import { saveDoc, type DocState } from "./actions";
 import { ProductPicker } from "./ProductPicker";
+import { SHIP_LINE_IMG, isShipSku } from "@/lib/doc-ship-img";
 
 /** image: null = ใช้รูปแรกของสินค้า · "" = ไม่แสดงรูป · storage key = รูปที่เลือก/อัปโหลดเอง */
 type LineIn = { productId: string; sku: string; name: string; detail: string; unit: string; qty: string; price: string; discount: string; image?: string | null };
@@ -44,9 +45,9 @@ type Cust = { id: string; snap: CustSnap };
 /** cat = หมวด · stock = คงเหลือเมื่อนับสต็อก (null = ไม่นับ) · out = หมด · cost = ต้นทุนต่อหน่วย (ส่งมาเฉพาะเจ้าของร้าน) */
 type Prod = { id: string; sku: string; name: string; unit: string; price: number; service: boolean; off: boolean; tiers?: Tier[]; imgs?: string[]; cat?: string; stock?: number | null; out?: boolean; cost?: number };
 /** storage key → ลิงก์รูปขนาดย่อ (เหมือน mediaUrl(key, "sm") ฝั่ง server) */
-const thumb = (key: string) => (/^https:\/\//i.test(key) ? key : `/media/${key.replace(/\.webp$/, "-sm.webp")}`);
+const thumb = (key: string) => (/^https:\/\//i.test(key) || key.startsWith("/img/") ? key : `/media/${key.replace(/\.webp$/, "-sm.webp")}`);
 /** รูปที่จะแสดงของรายการ (key) — "" = ไม่แสดง */
-const lineImgKey = (l: LineIn, products: Prod[]) => (l.image === "" ? "" : (l.image ?? (l.productId ? products.find((p) => p.id === l.productId)?.imgs?.[0] : undefined) ?? ""));
+const lineImgKey = (l: LineIn, products: Prod[]) => (l.image === "" ? "" : (l.image ?? (l.productId ? products.find((p) => p.id === l.productId)?.imgs?.[0] : undefined) ?? (isShipSku(l.sku) ? SHIP_LINE_IMG : "")));
 /** ราคาตั้งต้นของสินค้าตามจำนวน (unitPriceSatang แบบเดียวกับหน้าร้าน) เป็นบาท "0.00" */
 const priceFor = (p: Prod, qty: string) => (unitPriceSatang({ priceSatang: p.price, tierPrices: p.tiers }, Math.max(1, Math.floor(num(qty)) || 1)) / 100).toFixed(2);
 
@@ -425,6 +426,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                       current={lineImgKey(l, products)}
                       isDefault={l.image == null}
                       productImgs={(l.productId && products.find((p) => p.id === l.productId)?.imgs) || []}
+                      shipDefault={isShipSku(l.sku) && !((l.productId && products.find((p) => p.id === l.productId)?.imgs?.length))}
                       onChange={(image) => setLine(l.key, { image })}
                     />
                     <div className="ln-main">
@@ -587,7 +589,7 @@ const SIGNER: Record<DocTypeT, string> = { QUOTATION: "ผู้เสนอร�
 
 // ---------------------------------------------------------------------------
 /** รูปหน้ารายการ: กดเพื่อเลือกรูปอื่นของสินค้า · อัปโหลดรูปใหม่ · ไม่แสดงรูป · กลับไปใช้รูปสินค้า */
-function ItemImage({ label, current, isDefault, productImgs, onChange }: { label: string; current: string; isDefault: boolean; productImgs: string[]; onChange: (image: string | null) => void }) {
+function ItemImage({ label, current, isDefault, productImgs, shipDefault, onChange }: { label: string; current: string; isDefault: boolean; productImgs: string[]; shipDefault?: boolean; onChange: (image: string | null) => void }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -637,6 +639,7 @@ function ItemImage({ label, current, isDefault, productImgs, onChange }: { label
           <div className="ln-img-acts">
             <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => file.current?.click()}>{busy ? "กำลังอัปโหลด…" : "อัปโหลดรูปใหม่"}</button>
             {current && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onChange(""); setOpen(false); }}>ไม่แสดงรูป</button>}
+            {!isDefault && shipDefault && <button type="button" className="btn btn-ghost btn-sm" data-ship-img onClick={() => { onChange(null); setOpen(false); }}>ใช้รูปรถขนส่ง</button>}
             {!isDefault && productImgs.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onChange(null); setOpen(false); }}>ใช้รูปสินค้า</button>}
           </div>
           {err && <small className="err-msg">{err}</small>}
