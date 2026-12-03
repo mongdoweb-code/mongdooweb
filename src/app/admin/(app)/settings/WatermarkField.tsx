@@ -4,6 +4,7 @@
 // ตัวอย่างด้านขวาวางลายน้ำด้วย CSS ตามสัดส่วนเดียวกับไฟล์จริง
 import { useState } from "react";
 import { WM_LIMITS, WM_POSITIONS, WM_POS_LABEL, wmPreviewStyle, type Watermark, type WmPos } from "@/lib/watermark";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export function WatermarkField({ init, url }: { init: Watermark; url: string | null }) {
   const [w, setW] = useState(init);
@@ -20,7 +21,7 @@ export function WatermarkField({ init, url }: { init: Watermark; url: string | n
         <div className="wmf-ctl">
           <div className="field">
             <label htmlFor="watermarkFile">ไฟล์ลายน้ำ</label>
-            <input id="watermarkFile" name="watermarkFile" type="file" accept="image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setImg(URL.createObjectURL(f)); setRemove(false); } }} />
+            <FileDrop id="watermarkFile" name="watermarkFile" accept="image/png,image/webp" hint="PNG/WEBP พื้นใส · คลิกหรือลากมาวาง" compact noList onChange={(e) => { const f = e.target.files?.[0]; if (f) { setImg(URL.createObjectURL(f)); setRemove(false); } }} />
             {url && <label className="chk-row"><input type="checkbox" name="removeWatermark" checked={remove} onChange={(e) => setRemove(e.target.checked)} /> ลบลายน้ำ (ไม่ใส่ลายน้ำทุกรูป)</label>}
           </div>
           <div className="wmf-row">

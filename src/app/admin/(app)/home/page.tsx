@@ -8,6 +8,7 @@ import { getShopRating } from "@/lib/reviews";
 import { SectionOrder } from "./SectionOrder";
 import { saveHomeSections, saveHours, saveTrust } from "./actions";
 import "../_lot10/lot10.css";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export const instant = false;
 
@@ -129,7 +130,7 @@ export default async function HomeAdminPage({ searchParams }: PageProps<"/admin/
           )}
           <div className="field" style={{ marginTop: 10 }}>
             <label htmlFor="newLogos">เพิ่มโลโก้ (PNG/JPG/WEBP เลือกได้หลายไฟล์ — ใช้ชื่อไฟล์เป็นชื่อองค์กร แก้ได้ภายหลัง)</label>
-            <input id="newLogos" name="newLogos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+            <FileDrop id="newLogos" name="newLogos" accept="image/jpeg,image/png,image/webp" multiple />
             <small>ใช้โลโก้ลูกค้าเมื่อได้รับอนุญาตแล้วเท่านั้น</small>
           </div>
           <p style={{ marginTop: 12 }}>

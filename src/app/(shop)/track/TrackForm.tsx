@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { IMAGE_TYPES, compressImage, fmtSize, uploadWithRetry } from "../_lot2/compress";
 import { CUSTOMER_CANCEL_REASONS } from "@/lib/order-labels";
 import { cancelMyOrder, trackOrder, type CancelState, type TrackState, type TrackedOrder } from "./actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 const STATUS: Record<string, string> = {
   AWAITING_SLIP: "รอโอนเงินและแนบสลิป",
@@ -337,7 +338,7 @@ function SlipUpload({ orderNo, phone, totalBaht, onDone, extra = false }: { orde
         <div className="track-form">
           <div className="field full">
             <label htmlFor="slipFile">ภาพสลิป (JPG, PNG, WEBP · รูปใหญ่ระบบย่อให้อัตโนมัติ)</label>
-            <input id="slipFile" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void pick(e.target.files?.[0])} style={{ paddingTop: 12 }} disabled={prep} />
+            <FileDrop id="slipFile" accept="image/jpeg,image/png,image/webp" noList label={file ? "เปลี่ยนรูปสลิป" : "เลือกรูปสลิป"} onChange={(e) => void pick(e.target.files?.[0])} disabled={prep} />
             {prep && <p className="sec-sub" style={{ fontSize: 13 }}>กำลังย่อรูป…</p>}
             {file && (
               <div className="preview" style={{ marginTop: 8 }}>

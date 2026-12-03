@@ -10,6 +10,7 @@ import { useFormAction } from "../../_components/useFormAction";
 import {
   applyShipCsv, createManualOrder, editOrder, findCustomers, previewShipCsv, type ManualPayload, type OrderFormState, type ShipCsvState,
 } from "../order-actions";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 const baht = (satang: number) => "฿" + (satang / 100).toLocaleString("th-TH", { minimumFractionDigits: satang % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const toSat = (s: string) => {
@@ -336,7 +337,7 @@ export function ShipCsvForm() {
         <h2>1. อัปโหลดไฟล์หรือวางข้อมูล</h2>
         <div className="l3-file">
           <label htmlFor="shipFile" className="sr-only">ไฟล์ CSV</label>
-          <input id="shipFile" name="file" type="file" accept=".csv,text/csv,text/plain" />
+          <FileDrop id="shipFile" name="file" accept=".csv,text/csv,text/plain" hint="CSV · คลิกหรือลากไฟล์มาวาง" compact />
         </div>
         <div className="field">
           <label htmlFor="shipText">หรือวางข้อมูล (บรรทัดแรกเป็นหัวคอลัมน์)</label>

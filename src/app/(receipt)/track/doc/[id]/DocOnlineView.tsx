@@ -6,6 +6,7 @@ import { DocSheets } from "@/app/admin/_components/DocSheets";
 import { IMAGE_TYPES, compressImage, fmtSize, uploadWithRetry } from "@/app/(shop)/_lot2/compress";
 import { acceptQuoteAction, type AcceptState } from "./actions";
 import "./doc-online.css";
+import { FileDrop } from "@/components/file-drop/FileDrop";
 
 type Slip = { id: string; amountSatang: number; at: string; status: string; rejectReason: string | null };
 type Props = {
@@ -144,8 +145,8 @@ function InvoicePanel(p: Props) {
           {pendingSum > 0 && <p>มีสลิปรอร้านตรวจ {baht(pendingSum)}</p>}
           <div className="do-field">
             <label htmlFor="ivSlipFile">ภาพสลิป (JPG, PNG, WEBP)</label>
-            <input
-              id="ivSlipFile" type="file" accept="image/jpeg,image/png,image/webp" disabled={prep}
+            <FileDrop
+              id="ivSlipFile" noList label="เลือกรูปสลิป" accept="image/jpeg,image/png,image/webp" disabled={prep}
               onChange={async (e) => {
                 const f0 = e.target.files?.[0];
                 setMsg(null);
