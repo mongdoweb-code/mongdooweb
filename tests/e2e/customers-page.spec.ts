@@ -49,6 +49,9 @@ test("ลูกค้า: การ์ดสถิติ ปุ่มกลุ�
   await expect(page.locator(".toolbar .tab").filter({ hasText: "นิติบุคคล" }).locator("em")).toHaveText("1");
   await expect(page.locator(".toolbar .tab").filter({ hasText: "บุคคลธรรมดา" }).locator("em")).toHaveText("1");
 
+  // ตัวกรองเพิ่มเติม: ช่วงวันที่แบบแคปซูล
+  await expect(page.locator("#segForm .dr-box")).toHaveCount(2);
+
   // ป้ายกลุ่มในแถว
   const rowA = page.locator(`#cuTable tr[data-code="${CODE_A}"]` + V), rowB = page.locator(`#cuTable tr[data-code="${CODE_B}"]` + V);
   await expect(rowA).toHaveAttribute("data-groups", "vip new owe");

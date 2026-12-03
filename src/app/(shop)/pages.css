@@ -567,3 +567,15 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .acat-tx small{font-size:12.5px;color:var(--c-muted)}
 .acat-tx em{font-style:normal;font-size:13.5px;font-weight:600;color:#B5461C;margin-top:4px}
 @media (max-width:640px){.acat-grid{grid-template-columns:1fr}.acat-img{width:72px;height:72px}.acat-jump .acat-all{margin-left:0}}
+
+/* ===== คำอธิบายหมวด/คำโฆษณา (หน้าหมวด ใต้แถบเลือกหมวด) — _components/CategoryIntro.tsx ===== */
+.cat-intro{position:relative;margin:-8px 0 24px;padding:20px 24px 16px;background:#FFFFFF;border:1px solid var(--c-line);border-left:4px solid var(--c-orange);border-radius:6px}
+.cat-intro .cat-intro-body{margin:0;padding:0;border:0;max-width:none;font-size:15.5px;line-height:1.75}
+.cat-intro .cat-intro-body > :last-child{margin-bottom:0}
+.cat-intro.long:not(.open) .cat-intro-body{max-height:7.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+/* ก่อนวัดความยาว (ยังไม่ hydrate) ก็ย่อไว้ก่อน ไม่ให้หน้ากระโดด */
+.cat-intro:not(.long):not(.open) .cat-intro-body{max-height:7.2em;overflow:hidden}
+.cat-intro-more{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 14px;border:1.5px solid var(--c-line);border-radius:999px;background:#FFFFFF;color:var(--c-orange-dk,#D9562A);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cat-intro-more:hover{border-color:var(--c-orange)}
+.cat-intro.open .cat-intro-more svg{transform:rotate(180deg)}
+@media (max-width:640px){.cat-intro{padding:16px 16px 12px;margin-bottom:18px}.cat-intro .cat-intro-body{font-size:15px}}

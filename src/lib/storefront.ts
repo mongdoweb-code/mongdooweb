@@ -292,6 +292,8 @@ export async function getCategory(slug: string) {
     en: c.nameEn,
     popular: c.popular,
     description: c.description,
+    /** คำอธิบายที่แสดงบนหน้าหมวด (ปิดสวิตช์/ว่าง = null) — ผ่าน sanitizeDescription ตอนบันทึกแล้ว */
+    intro: c.descOn && c.description ? c.description : null,
     showOnHome: c.showOnHome,
     image: c.imageKey ? { url: mediaUrl(c.imageKey)!, alt: c.nameTh } : first ? { url: mediaUrl(first.images[0])!, alt: first.name } : null,
   };

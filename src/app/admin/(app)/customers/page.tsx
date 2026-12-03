@@ -2,6 +2,7 @@
 // หน้าตา (2026-12-03): หัวส้ม + การ์ดสถิติ 4 ใบ (ลูกค้าทั้งร้าน) + ปุ่มกลุ่มอัตโนมัติ (customer-groups.ts) + แถวมีรูปย่อ/ป้ายกลุ่ม/แถบยอดซื้อ
 // รอบ 3 (A23): กลุ่มลูกค้า — แท็ก, ยอดซื้อรวม, ซื้อล่าสุด, ตัวกรอง (แท็ก/ยอดซื้อ/วันที่ซื้อล่าสุด/มีเลขผู้เสียภาษี) + ส่งออกสำหรับบรอดแคสต์
 import Link from "next/link";
+import { DateRange } from "../../_components/DateRange";
 import { Pagination, readPer } from "../../_components/Pagination";
 import { Icons, RowActions } from "../../_components/RowActions";
 import { deleteCustomer } from "./actions";
@@ -125,7 +126,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
         </div>
         <details className="seg-box" open={seg}>
           <summary>กลุ่มลูกค้า / ตัวกรองเพิ่มเติม{seg ? " (กำลังกรอง)" : ""}</summary>
-          <form className="seg-form" action="/admin/customers" id="segForm">
+          <form className="seg-form cux-seg-form" action="/admin/customers" id="segForm">
             {f.q && <input type="hidden" name="q" value={f.q} />}
             {f.kind && <input type="hidden" name="kind" value={f.kind} />}
             {f.group && <input type="hidden" name="group" value={f.group} />}
@@ -138,8 +139,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
             </div>
             <div className="field"><label htmlFor="sgMin">ยอดซื้อรวมตั้งแต่ (บาท)</label><input id="sgMin" name="minSpend" inputMode="decimal" defaultValue={f.minSpend} /></div>
             <div className="field"><label htmlFor="sgMax">ถึง (บาท)</label><input id="sgMax" name="maxSpend" inputMode="decimal" defaultValue={f.maxSpend} /></div>
-            <div className="field"><label htmlFor="sgFrom">ซื้อล่าสุดตั้งแต่</label><input id="sgFrom" type="date" name="lastFrom" defaultValue={f.lastFrom} /></div>
-            <div className="field"><label htmlFor="sgTo">ถึง</label><input id="sgTo" type="date" name="lastTo" defaultValue={f.lastTo} /></div>
+            <div className="field seg-dates"><span className="seg-lbl">ซื้อล่าสุด</span><DateRange key={`${f.lastFrom}|${f.lastTo}`} from={f.lastFrom} to={f.lastTo} fromId="sgFrom" toId="sgTo" fromName="lastFrom" toName="lastTo" auto={false} /></div>
             <div className="field">
               <label htmlFor="sgTax">เลขผู้เสียภาษี</label>
               <select id="sgTax" name="taxId" defaultValue={f.taxId}><option value="">ทั้งหมด</option><option value="yes">มีเลขผู้เสียภาษี</option><option value="no">ไม่มี</option></select>
@@ -149,7 +149,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
               <select id="sgSort" name="sort" defaultValue={f.sort}><option value="code">รหัสลูกค้า (ใหม่ก่อน)</option><option value="spend">ยอดซื้อรวมมากสุด</option><option value="last">ซื้อล่าสุด</option></select>
             </div>
             <div className="seg-acts">
-              <button className="btn btn-dark btn-sm" type="submit">กรอง</button>
+              <button className="btn btn-primary seg-go" type="submit">กรอง</button>
               {seg && <Link className="link" href={`/admin/customers${segmentQuery({ ...f, tag: "", taxId: "", minSpend: "", maxSpend: "", lastFrom: "", lastTo: "" })}`}>ล้างตัวกรอง</Link>}
             </div>
           </form>
@@ -188,7 +188,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
                     {c.stats.spendSatang > 0 && <span className="cux-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, Math.round((c.stats.spendSatang / maxSpend) * 100))}%` }} /></span>}
                     <span className="sub">{times ? `${times} ครั้ง` : `เอกสาร ${c._count.documents}`}</span>
                   </td>
-                  <td>{c.stats.lastAt ? <>{day(c.stats.lastAt)}<span className="sub cux-ago">{agoText(ago)}</span></> : <span className="sub">—</span>}</td>
+                  <td className="cux-lastc">{c.stats.lastAt ? <>{day(c.stats.lastAt)}<span className="sub cux-ago">{agoText(ago)}</span></> : <span className="sub">—</span>}</td>
                   <td className="r num">{o > 0 ? <><b className="owe">฿{money(o)}</b>{c.stats.overdue && <span className="cux-late">เกินกำหนด</span>}</> : <span className="sub">—</span>}</td>
                   <td className="r">
                     <RowActions

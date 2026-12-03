@@ -1543,6 +1543,22 @@ html[data-theme="dark"] .acat-tx small {
 html[data-theme="dark"] .acat-tx em {
     color: #E68560
 }
+html[data-theme="dark"] .cat-intro {
+    background: #1E2127;
+    border: 1px solid var(--c-line);
+    border-left: 4px solid var(--c-orange)
+}
+html[data-theme="dark"] .cat-intro .cat-intro-body {
+    border: 0
+}
+html[data-theme="dark"] .cat-intro-more {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127;
+    color: var(--c-orange-dk,#E38363)
+}
+html[data-theme="dark"] .cat-intro-more:hover {
+    border-color: var(--c-orange)
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;

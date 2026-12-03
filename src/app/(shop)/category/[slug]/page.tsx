@@ -7,6 +7,7 @@ import { absUrl, getCategory, getCategoryByLegacySlug, getShopData } from "@/lib
 import { PageHead } from "../../_components/PageHead";
 import { ListingFallback, ProductListing } from "../../_components/ProductListing";
 import { CategoryCarousel } from "../../_components/CategoryCarousel";
+import { CategoryIntro } from "../../_components/CategoryIntro";
 import { categoryTiles } from "../../_components/category-tiles";
 
 // สินค้า/หมวดที่เพิ่มใหม่หลัง build (ไม่อยู่ใน generateStaticParams) ให้ render ตอนเปิดหน้าได้
@@ -71,6 +72,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
       />
       <div className="container pg-body">
         <CategoryCarousel title="เลือกซื้อตามหมวดหมู่" items={categoryTiles(shop.categories, shop.catalog)} current={cat.slug} />
+        {cat.intro && <CategoryIntro html={cat.intro} title={cat.th} />}
         <Suspense fallback={<ListingFallback />}>
           <ProductListing basePath={selfHref} category={cat.slug} searchParams={searchParams} />
         </Suspense>

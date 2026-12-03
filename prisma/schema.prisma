@@ -106,7 +106,8 @@ model Category {
   sortOrder   Int             @default(0)
   isActive    Boolean         @default(true) // เปิดขาย/เปิดหน้าหมวด
   showOnHome  Boolean         @default(true) // แสดงในเมนูและการ์ดหมวดของหน้าแรก (สินค้าที่ไม่ใช่ไฟ = false)
-  description String?         @db.Text
+  description String?         @db.Text // HTML จากตัวแก้ไขข้อความ (sanitizeDescription) — แสดงในกล่องใต้แถบหมวดของหน้าหมวด
+  descOn      Boolean         @default(true) // แสดงคำอธิบายบนหน้าหมวด (ปิด = ใช้เป็นคำอธิบาย SEO อย่างเดียว)
   imageKey    String? // รูปหมวด (อัปโหลดในหลังบ้าน) — ว่าง = ใช้รูปสินค้าตัวแรกของหมวด
   iconKey     String? // ไอคอนที่อัปโหลดเอง (categories/…webp) — ว่าง = ใช้ไอคอนเส้น icon
   /// แม่แบบ Data Sheet ของหมวด (กลุ่ม/หัวข้อ ไม่มีค่า) — src/lib/datasheet.ts

@@ -2399,3 +2399,16 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .stk-pos{color:var(--c-ok)}
 .tabs .tab em.hot{background:#FFE6D9;color:#C2410C}
 .stk-moves-f .sel{min-width:160px}
+
+/* ===== คำอธิบายหมวด (ฟอร์มหมวด): หัวข้อ + สวิตช์แสดงบนหน้าหมวด + ตัวแก้ไขข้อความ ===== */
+.cat-desc{gap:8px}
+.cat-desc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cat-desc-t{font-size:13px;font-weight:700}
+.cat-desc-sw{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--c-muted);cursor:pointer;user-select:none}
+.cat-desc-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.cat-desc-sw input:checked + .sw{background:#1FA463}
+.cat-desc-sw input:checked + .sw .sw-knob{transform:translateX(18px)}
+.cat-desc-sw input:focus-visible + .sw{outline:2px solid var(--c-orange);outline-offset:2px}
+.cat-desc-sw:has(input:checked){color:#1E7A4D}
+.sw-add{font-size:12px;font-weight:600;color:var(--c-muted);text-decoration:underline;text-underline-offset:3px}
+.sw-add:hover{color:var(--c-orange-dk)}

@@ -3126,6 +3126,24 @@ html[data-adm-theme="dark"] .tabs .tab em.hot {
     background: #1F140F;
     color: #F18355
 }
+html[data-adm-theme="dark"] .cat-desc-sw {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cat-desc-sw input:checked + .sw {
+    background: #1FA463
+}
+html[data-adm-theme="dark"] .cat-desc-sw input:focus-visible + .sw {
+    outline: 2px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .cat-desc-sw:has(input:checked) {
+    color: #6CDBA4
+}
+html[data-adm-theme="dark"] .sw-add {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .sw-add:hover {
+    color: var(--c-orange-dk)
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;
@@ -5006,6 +5024,39 @@ html[data-adm-theme="dark"] .cux-bar i {
 }
 html[data-adm-theme="dark"] .cux-late {
     color: #DD7469
+}
+html[data-adm-theme="dark"] .cux .seg-box {
+    background: #1C1E24
+}
+html[data-adm-theme="dark"] .cux .seg-box summary {
+    border: 1.5px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cux .seg-box summary:hover {
+    border-color: #4C2E21
+}
+html[data-adm-theme="dark"] .cux .seg-box[open] summary {
+    border-color: #F26B38;
+    color: #F18355;
+    background: #2A1C14
+}
+html[data-adm-theme="dark"] .cux .cux-seg-form .field > label,
+html[data-adm-theme="dark"] .cux .seg-lbl {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cux .cux-seg-form .field :is(input:not([type=date]),
+html[data-adm-theme="dark"] select) {
+    border: 1.5px solid var(--c-line);
+    background-color: #1E2127
+}
+html[data-adm-theme="dark"] .cux .cux-seg-form .field :is(input:not([type=date]),
+html[data-adm-theme="dark"] select):hover {
+    border-color: #3B3935
+}
+html[data-adm-theme="dark"] .cux .cux-seg-form .field :is(input,
+html[data-adm-theme="dark"] select):focus {
+    outline: none;
+    border-color: #F26B38
 }
 /*  src/app/admin/(app)/_lot10/lot10.css  */
 html[data-adm-theme="dark"] .l10-row {

@@ -2,6 +2,7 @@
 // ฟอร์มหมวดหมู่ — ไอคอน: เลือกจากคลัง (ค้นหา/แบ่งกลุ่ม) หรืออัปโหลดเอง (PNG/JPG/WEBP/SVG) · ตัวอย่างแบบเมนูหน้าร้าน
 import { useMemo, useState } from "react";
 import type { CatIcon } from "@/lib/icons";
+import { RichEditor } from "../../_components/RichEditor";
 import { useFormAction } from "../../_components/useFormAction";
 import { saveCategory, type CatState } from "./actions";
 
@@ -9,7 +10,7 @@ export type CatValues = {
   id: string; nameTh: string; nameEn: string; slug: string; legacySlug: string; icon: string; group: string;
   /** ไอคอนที่อัปโหลดเอง (ลิงก์รูป) — ว่าง = ใช้ไอคอนจากคลัง */
   iconUrl: string;
-  popular: string; description: string; showOnHome: boolean; isActive: boolean;
+  popular: string; description: string; descOn: boolean; showOnHome: boolean; isActive: boolean;
   /** รูปหมวดที่อัปโหลดไว้ (ลิงก์รูปย่อ) · fallback = รูปสินค้าตัวแรกของหมวด (แสดงเป็นตัวอย่างเมื่อยังไม่อัปโหลด) */
   imageUrl: string; fallbackUrl: string;
 };
@@ -145,7 +146,18 @@ export function CategoryForm({ v, icons }: { v: CatValues; icons: CatIcon[] }) {
         </div>
       </div>
       <div className="field"><label htmlFor="popular">รายการยอดนิยมใน dropdown (สูงสุด 4, คั่นด้วย ,)</label><input id="popular" name="popular" defaultValue={v.popular} placeholder="เช่น แสงขาว, RGB เปลี่ยนสี" /></div>
-      <div className="field"><label htmlFor="description">คำอธิบายหมวด (แสดงหัวหน้าหมวด, ไม่บังคับ)</label><textarea id="description" name="description" defaultValue={v.description} rows={2} maxLength={2000} /></div>
+      <div className="field cat-desc" id="catDesc">
+        <div className="cat-desc-head">
+          <span className="cat-desc-t">คำอธิบายหมวด / คำโฆษณา <small className="sub">(ไม่บังคับ)</small></span>
+          <label className="cat-desc-sw">
+            <input type="checkbox" name="descOn" defaultChecked={v.descOn} data-desc-on />
+            <span className="sw sw-sm" aria-hidden="true"><span className="sw-knob" /></span>
+            แสดงบนหน้าหมวด
+          </label>
+        </div>
+        <RichEditor name="description" defaultValue={v.description} label="คำอธิบายหมวด" minHeight={180} maxLength={60000} />
+        <small className="sub">แสดงในกล่องใต้แถบ “เลือกซื้อตามหมวดหมู่” ของหน้าหมวด (ข้อความยาวจะย่อไว้พร้อมปุ่ม “อ่านต่อ”) · ปิดสวิตช์ = ซ่อนจากหน้าร้าน แต่ยังใช้เป็นคำอธิบายสำหรับ Google</small>
+      </div>
       <div className="field"><label htmlFor="legacySlug">URL เดิมของเว็บเก่า (สำหรับ redirect 301)</label><input id="legacySlug" name="legacySlug" defaultValue={v.legacySlug} placeholder="วาง URL เดิม /product-category/... ได้เลย" {...bad("legacySlug")} /></div>
       <label className="chk-row"><input type="checkbox" name="isActive" defaultChecked={v.isActive} /> เปิดหน้าหมวดนี้ (ปิด = สินค้าในหมวดไม่แสดงบนหน้าร้าน)</label>
       <label className="chk-row"><input type="checkbox" name="showOnHome" defaultChecked={v.showOnHome} /> แสดงในเมนูหมวดและการ์ดหมวดของหน้าแรก</label>

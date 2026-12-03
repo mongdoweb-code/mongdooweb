@@ -74,7 +74,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
   const quick = (c: (typeof cats)[number]): QuickCategory => ({
     kind: "category", id: c.id, nameTh: c.nameTh, nameEn: c.nameEn, slug: c.slug, group: c.group, popular: c.popular.join(", "), showOnHome: c.showOnHome, isActive: c.isActive, count: c._count.products,
   });
-  const flag = (c: (typeof cats)[number], k: "isActive" | "showOnHome", label: string, on: boolean) => (
+  const flag = (c: (typeof cats)[number], k: "isActive" | "showOnHome" | "descOn", label: string, on: boolean) => (
     <form action={toggleCategoryFlag} className="sw-row">
       <input type="hidden" name="id" value={c.id} />
       <input type="hidden" name="flag" value={k} />
@@ -124,10 +124,11 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
         <td className="sub" style={{ fontSize: 13 }}>{GROUP[c.group]}</td>
         <td className="r num">{c._count.products}{c._count.extraProducts > 0 && <small className="sub" style={{ display: "block", fontWeight: 400 }} title="สินค้าที่หมวดหลักอยู่ที่อื่น แต่ตั้งหมวดนี้เป็นหมวดเพิ่มเติม">+{c._count.extraProducts} เพิ่มเติม</small>}</td>
         <td>
-          {/* สวิตช์กดได้ทันที: เปิดหมวด / แสดงหน้าแรก */}
+          {/* สวิตช์กดได้ทันที: เปิดหมวด / แสดงหน้าแรก / แสดงคำอธิบายบนหน้าหมวด */}
           <div className="sw-stack">
             {flag(c, "isActive", "เปิดหมวด", c.isActive)}
             {flag(c, "showOnHome", "หน้าแรก", c.showOnHome)}
+            {c.description ? flag(c, "descOn", "คำอธิบาย", c.descOn) : <Link className="sw-add" href={`/admin/categories?edit=${c.id}#catDesc`} data-desc-add>+ คำอธิบาย</Link>}
           </div>
         </td>
         <td className="r">
@@ -155,9 +156,9 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
     ? (await prisma.product.findFirst({ where: { categoryId: cur.id, isActive: true, isService: false, images: { isEmpty: false } }, orderBy: PRODUCT_ORDER, select: { images: true } }))?.images[0]
     : undefined;
   const v: CatValues | null = cur
-    ? { imageUrl: mediaUrl(cur.imageKey, "sm") ?? "", fallbackUrl: mediaUrl(firstImg, "sm") ?? "", id: cur.id, nameTh: cur.nameTh, nameEn: cur.nameEn, slug: cur.slug, legacySlug: cur.legacySlug ?? "", icon: cur.icon ?? "deco", iconUrl: mediaUrl(cur.iconKey) ?? "", group: cur.group, popular: cur.popular.join(", "), description: cur.description ?? "", showOnHome: cur.showOnHome, isActive: cur.isActive }
+    ? { imageUrl: mediaUrl(cur.imageKey, "sm") ?? "", fallbackUrl: mediaUrl(firstImg, "sm") ?? "", id: cur.id, nameTh: cur.nameTh, nameEn: cur.nameEn, slug: cur.slug, legacySlug: cur.legacySlug ?? "", icon: cur.icon ?? "deco", iconUrl: mediaUrl(cur.iconKey) ?? "", group: cur.group, popular: cur.popular.join(", "), description: cur.description ?? "", descOn: cur.descOn, showOnHome: cur.showOnHome, isActive: cur.isActive }
     : edit === "new"
-      ? { imageUrl: "", fallbackUrl: "", id: "", nameTh: "", nameEn: "", slug: "", legacySlug: "", icon: "deco", iconUrl: "", group: "DECO", popular: "", description: "", showOnHome: true, isActive: true }
+      ? { imageUrl: "", fallbackUrl: "", id: "", nameTh: "", nameEn: "", slug: "", legacySlug: "", icon: "deco", iconUrl: "", group: "DECO", popular: "", description: "", descOn: true, showOnHome: true, isActive: true }
       : null;
 
   return (
