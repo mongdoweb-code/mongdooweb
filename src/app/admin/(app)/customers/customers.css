@@ -74,3 +74,22 @@ a.cux-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,20,20,.
   .cux-kpi i{width:34px;height:34px;font-size:16px}
   .cux-kpi b{font-size:18px}
 }
+
+/* กล่องตัวกรองเพิ่มเติม: ช่องแคปซูลโค้งมน (สูง 46px) เหมือนช่องค้นหา/ช่วงวันที่ของเมนูอื่น */
+.cux .seg-box{background:#FCFBF9;padding:12px 16px}
+.cux .seg-box summary{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--c-line);background:#fff;font-size:13.5px}
+.cux .seg-box summary:hover{border-color:#F4A27F}
+.cux .seg-box[open] summary{border-color:#F26B38;color:#C2410C;background:#FFF8F4}
+.cux .cux-seg-form{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px 12px;margin-top:12px}
+.cux .cux-seg-form .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cux .cux-seg-form .field > label,.cux .seg-lbl{font-size:12px;font-weight:700;color:var(--c-muted);padding-left:14px}
+.cux .cux-seg-form .field :is(input:not([type=date]),select){height:46px;border:1.5px solid var(--c-line);border-radius:999px;padding:0 18px;background-color:#fff;width:100%}
+.cux .cux-seg-form .field :is(input:not([type=date]),select):hover{border-color:#C9C5BC}
+.cux .cux-seg-form .field :is(input,select):focus{outline:none;border-color:#F26B38;box-shadow:0 0 0 3px rgba(242,107,56,.15)}
+.cux .cux-seg-form .seg-dates{grid-column:span 2}
+.cux .cux-seg-form .seg-dates .dr-box{flex:1;min-width:0}
+.cux .seg-acts{height:46px;gap:12px;align-self:end}
+.cux .seg-go{height:46px;border-radius:999px;padding:0 26px}
+.cux .seg-tags{margin-top:12px}
+@media (max-width:640px){.cux .cux-seg-form .seg-dates{grid-column:1/-1}}
+.cux-lastc{white-space:nowrap}
