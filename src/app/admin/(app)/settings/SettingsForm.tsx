@@ -336,7 +336,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <fieldset className="set-sign" id="shipImgBox">
             <legend>รูปหน้ารายการค่าส่ง</legend>
             <div className="ship-img-set">
-              <div className="sig-prev ship-img-prev">
+              <div className="ship-img-prev">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {shipMode === "off" ? <span className="sub">ไม่แสดงรูป</span> : shipMode === "custom" ? (shipPreview ? <img src={shipPreview} alt="รูปค่าส่งที่อัปโหลด" /> : <span className="sub">ยังไม่ได้เลือกไฟล์</span>) : <img src={SHIP_LINE_IMG} alt="รูปรถขนส่ง" />}
               </div>

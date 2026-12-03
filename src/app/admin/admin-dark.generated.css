@@ -2569,6 +2569,10 @@ html[data-adm-theme="dark"] .sig-prev {
     border: 1px dashed var(--c-line);
     background: #1E2127
 }
+html[data-adm-theme="dark"] .ship-img-prev {
+    border: 1px dashed var(--c-line);
+    background: #1E2127
+}
 html[data-adm-theme="dark"] .qc {
     background: #15171B;
     color: #BEBBB5
