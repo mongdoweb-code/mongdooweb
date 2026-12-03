@@ -169,3 +169,7 @@ cd tests && python home_test_all.py && python home_test_qa.py \
 ```
 `admin_test_docs.py` decodes the printed barcodes/QR with zxing-cpp and uses `tests/vendor/qrcode.min.js` (MIT) so it works offline.
 Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts, cdnjs QR library) may be blocked in sandboxes — that's expected; the pages have fallbacks.
+
+## Customers page look (2026-12-03)
+- `/admin/customers` = orange hero `.cux-hero` (title, `#cuTotal`, export/broadcast/new buttons) + 4 KPI cards `.cux-kpi[data-kpi=all|new|spend|owe]` over the whole customer base (new this Bangkok month vs last, total spend + average per buyer, outstanding IV + overdue count) + group buttons `.cux-seg[data-group]` + kind tabs with counts; rows `tr[data-groups]` with avatar `.cux-av` (`initialOf`, `toneOf`), group chips, spend bar `.cux-bar` (vs top spender), "x วันก่อน", owe + "เกินกำหนด". Styles `customers/customers.css` (in gen-admin-dark SOURCES).
+- Pure `src/lib/customer-groups.ts`: `GROUP_RULES` (VIP ≥ ฿10,000 · regular ≥ 3 purchases · new = created ≤ 30 days · sleep = last purchase > 90 days · owe), `groupsOf`/`inGroup`. `SegmentFilter.group` (`?group=`) is applied by `segmentCustomers`, so CSV/broadcast exports follow it; `CustomerStats` now has `oweSatang`/`overdue` (open INVOICE ISSUED/PARTIAL, dueDate < now). e2e `customers-page.spec.ts`, unit `customer-groups.test.ts`.

@@ -3,6 +3,7 @@
 // ซื้อล่าสุด = วันที่ชำระของคำสั่งซื้อ / วันที่ในใบเสร็จ ล่าสุด
 // รายชื่อสำหรับการตลาด (marketingOnly) ไม่รวม: ลูกค้าที่ตั้ง "ไม่รับข่าวสาร" (marketingOptOut) และเบอร์/อีเมลที่ยื่นคำขอคัดค้าน (PDPA OBJECT) ที่ไม่ถูกปฏิเสธ
 import { PAID_STATES } from "@/lib/order-status";
+import { inGroup, isGroupKey, type GroupKey } from "@/lib/customer-groups";
 import "server-only";
 import type { Prisma } from "../../generated/prisma/client";
 import { phoneDigits } from "@/lib/format";
@@ -12,6 +13,8 @@ import { prisma } from "@/lib/prisma";
 export type SegmentFilter = {
   q: string; kind: "" | "COMPANY" | "PERSON"; tag: string; taxId: "" | "yes" | "no";
   minSpend: string; maxSpend: string; lastFrom: string; lastTo: string; sort: "code" | "spend" | "last";
+  /** กลุ่มอัตโนมัติ (customer-groups.ts) */
+  group: GroupKey | "";
 };
 
 const one = (v: string | string[] | undefined | null) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -26,6 +29,7 @@ export function parseSegment(sp: Record<string, string | string[] | undefined>):
     q: one(sp.q).trim().slice(0, 80), kind, tag: one(sp.tag).trim().slice(0, 40), taxId,
     minSpend: num.test(one(sp.minSpend)) ? one(sp.minSpend) : "", maxSpend: num.test(one(sp.maxSpend)) ? one(sp.maxSpend) : "",
     lastFrom: ymd.test(one(sp.lastFrom)) ? one(sp.lastFrom) : "", lastTo: ymd.test(one(sp.lastTo)) ? one(sp.lastTo) : "", sort,
+    group: isGroupKey(one(sp.group)) ? (one(sp.group) as GroupKey) : "",
   };
 }
 
@@ -48,20 +52,32 @@ export async function allTags() {
   return rows.map((r) => ({ tag: r.tag, n: Number(r.n) }));
 }
 
-export type CustomerStats = { spendSatang: number; orders: number; receipts: number; lastAt: Date | null };
+export type CustomerStats = {
+  spendSatang: number; orders: number; receipts: number; lastAt: Date | null;
+  /** ใบแจ้งหนี้ค้างชำระ (ISSUED/PARTIAL) · overdue = มีใบที่เลยวันครบกำหนดแล้ว */
+  oweSatang: number; overdue: boolean;
+};
 
 /** ยอดซื้อรวม/ซื้อล่าสุดของลูกค้าหลายราย (ใช้ groupBy 2 ครั้ง) */
 export async function statsFor(ids: string[]): Promise<Map<string, CustomerStats>> {
   const out = new Map<string, CustomerStats>();
   if (!ids.length) return out;
-  const [orders, receipts] = await Promise.all([
+  const [orders, receipts, invoices] = await Promise.all([
     prisma.order.groupBy({ by: ["customerId"], where: { customerId: { in: ids }, status: { in: PAID_STATES } }, _sum: { totalSatang: true }, _count: { _all: true }, _max: { paidAt: true } }),
     prisma.salesDocument.groupBy({
       by: ["customerId"], where: { customerId: { in: ids }, type: "RECEIPT", status: { notIn: ["VOID", "DRAFT"] }, docNo: { not: null }, orderId: null },
       _sum: { grandSatang: true }, _count: { _all: true }, _max: { issueDate: true },
     }),
+    prisma.salesDocument.findMany({ where: { customerId: { in: ids }, type: "INVOICE", status: { in: ["ISSUED", "PARTIAL"] } }, select: { customerId: true, grandSatang: true, paidSatang: true, dueDate: true } }),
   ]);
-  for (const id of ids) out.set(id, { spendSatang: 0, orders: 0, receipts: 0, lastAt: null });
+  for (const id of ids) out.set(id, { spendSatang: 0, orders: 0, receipts: 0, lastAt: null, oweSatang: 0, overdue: false });
+  const now = Date.now();
+  for (const iv of invoices) {
+    const s = out.get(iv.customerId!)!, left = iv.grandSatang - iv.paidSatang;
+    if (left <= 0) continue;
+    s.oweSatang += left;
+    if (iv.dueDate && iv.dueDate.getTime() < now) s.overdue = true;
+  }
   const later = (a: Date | null, b: Date | null) => (!a ? b : !b ? a : a > b ? a : b);
   for (const o of orders) {
     const s = out.get(o.customerId!)!;
@@ -119,7 +135,8 @@ export async function segmentCustomers(f: SegmentFilter, opts: { marketingOnly?:
   const list = rows
     .map((c) => ({ ...c, stats: stats.get(c.id)! }))
     .filter((c) => (min == null || c.stats.spendSatang >= min) && (max == null || c.stats.spendSatang <= max))
-    .filter((c) => (!from && !to) || (c.stats.lastAt && (!from || c.stats.lastAt >= from) && (!to || c.stats.lastAt < to)));
+    .filter((c) => (!from && !to) || (c.stats.lastAt && (!from || c.stats.lastAt >= from) && (!to || c.stats.lastAt < to)))
+    .filter((c) => inGroup(c, f.group));
   if (f.sort === "spend") list.sort((a, b) => b.stats.spendSatang - a.stats.spendSatang);
   if (f.sort === "last") list.sort((a, b) => (b.stats.lastAt?.getTime() ?? 0) - (a.stats.lastAt?.getTime() ?? 0));
   return list;

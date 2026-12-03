@@ -4855,6 +4855,158 @@ html[data-adm-theme="dark"] .gle-wmrow {
 html[data-adm-theme="dark"] .gle-wmrow small {
     color: var(--c-muted)
 }
+/*  src/app/admin/(app)/customers/customers.css  */
+html[data-adm-theme="dark"] .cux-hero {
+    color: #fff;
+    background: linear-gradient(120deg,#F26B38 0%,#E2512A 48%,#B8411F 100%)
+}
+html[data-adm-theme="dark"] .cux-hero::before,
+html[data-adm-theme="dark"] .cux-hero::after {
+    background: rgba(255,255,255,.09)
+}
+html[data-adm-theme="dark"] .cux-hero h1 {
+    color: #fff
+}
+html[data-adm-theme="dark"] .cux-hero p {
+    color: rgba(255,255,255,.92)
+}
+html[data-adm-theme="dark"] .cux .cux-btn {
+    background: rgba(255,255,255,.16);
+    border: 1.5px solid rgba(255,255,255,.38);
+    color: #fff
+}
+html[data-adm-theme="dark"] .cux .cux-btn:hover {
+    background: rgba(255,255,255,.26)
+}
+html[data-adm-theme="dark"] .cux .cux-btn-main {
+    background: #1E2127;
+    border-color: #2F333C;
+    color: #F18355
+}
+html[data-adm-theme="dark"] .cux .cux-btn-main:hover {
+    background: #271A13
+}
+html[data-adm-theme="dark"] .cux-kpi {
+    background: #1E2127;
+    border-top: 3px solid transparent;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .cux-kpi span {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cux-kpi small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cux-kpi small.up {
+    color: #67DFA7
+}
+html[data-adm-theme="dark"] .cux-kpi small.down {
+    color: #DD7469
+}
+html[data-adm-theme="dark"] .cux-kpi.k-all {
+    border-top-color: #F26B38
+}
+html[data-adm-theme="dark"] .cux-kpi.k-all i {
+    background: #251912
+}
+html[data-adm-theme="dark"] .cux-kpi.k-new {
+    border-top-color: #1E8E5A
+}
+html[data-adm-theme="dark"] .cux-kpi.k-new i {
+    background: #121D18
+}
+html[data-adm-theme="dark"] .cux-kpi.k-sum {
+    background: linear-gradient(135deg,#6C4FD8,#8F6CF0);
+    color: #fff
+}
+html[data-adm-theme="dark"] .cux-kpi.k-sum span,
+html[data-adm-theme="dark"] .cux-kpi.k-sum small {
+    color: #E9E2FF
+}
+html[data-adm-theme="dark"] .cux-kpi.k-sum i {
+    background: rgba(255,255,255,.18)
+}
+html[data-adm-theme="dark"] .cux-kpi.k-owe {
+    border-top-color: #C0392B
+}
+html[data-adm-theme="dark"] .cux-kpi.k-owe i {
+    background: #241212
+}
+html[data-adm-theme="dark"] .cux-kpi.k-owe.hot b {
+    color: #DD7469
+}
+html[data-adm-theme="dark"] .cux-seg {
+    background: #1E2127;
+    border: 1.5px solid var(--c-line);
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .cux-seg:hover {
+    border-color: #4C2E21
+}
+html[data-adm-theme="dark"] .cux-seg.on {
+    border-color: #F26B38;
+    background: #2A1C14
+}
+html[data-adm-theme="dark"] .cux-seg small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cux-seg small em {
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .cux-av {
+    color: #fff
+}
+html[data-adm-theme="dark"] .cux-av.t0 {
+    background: #F26B38
+}
+html[data-adm-theme="dark"] .cux-av.t1 {
+    background: #2F6FDB
+}
+html[data-adm-theme="dark"] .cux-av.t2 {
+    background: #1E8E5A
+}
+html[data-adm-theme="dark"] .cux-av.t3 {
+    background: #6C4FD8
+}
+html[data-adm-theme="dark"] .cux-av.t4 {
+    background: #C2417A
+}
+html[data-adm-theme="dark"] .cux-av.t5 {
+    background: #A86A12
+}
+html[data-adm-theme="dark"] .cux-kind.co {
+    background: #121924;
+    color: #6690E0
+}
+html[data-adm-theme="dark"] .cux-kind.pe {
+    background: #15161A;
+    color: #BBB3AE
+}
+html[data-adm-theme="dark"] .cux-g.g-vip {
+    background: #1E190E;
+    color: #F1B655
+}
+html[data-adm-theme="dark"] .cux-g.g-regular {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .cux-g.g-new {
+    background: #161224;
+    color: #8570D6
+}
+html[data-adm-theme="dark"] .cux-g.g-sleep {
+    background: #16181C;
+    color: #A8A8A8
+}
+html[data-adm-theme="dark"] .cux-bar {
+    background: #141619
+}
+html[data-adm-theme="dark"] .cux-bar i {
+    background: linear-gradient(90deg,#170F0B,#F26B38)
+}
+html[data-adm-theme="dark"] .cux-late {
+    color: #DD7469
+}
 /*  src/app/admin/(app)/_lot10/lot10.css  */
 html[data-adm-theme="dark"] .l10-row {
     border-bottom: 1px solid var(--c-line)
