@@ -194,10 +194,13 @@ test("หน้า /videos: แถวละ 6 คลิป · หน้าละ
   await expect(page.locator(".vg-row, .vg-grid.is-v")).toHaveCount(0);
   const cards = page.locator(".vg-grid6 .vg-card");
   await expect(cards).toHaveCount(24);
-  const ys = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-  expect(new Set(ys.slice(0, 6)).size).toBe(1);
-  expect(ys[6]).toBeGreaterThan(ys[0]);
-  expect(new Set(ys).size).toBe(4);
+  // รอให้ CSS ของกริดจัดเรียงเสร็จก่อนวัด (บางครั้งวัดเร็วเกินจนการ์ดยังไม่แยกแถว)
+  const rows = () =>
+    cards.evaluateAll((els) => {
+      const ys = els.map((e) => Math.round(e.getBoundingClientRect().top));
+      return { first: new Set(ys.slice(0, 6)).size, next: ys[6] > ys[0], rows: new Set(ys).size };
+    });
+  await expect.poll(rows).toEqual({ first: 1, next: true, rows: 4 });
   // ไม่มีแถบเลื่อนแนวนอนในรายการ
   expect(await page.locator(".vg").evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   const pager = page.getByRole("navigation", { name: "แบ่งหน้า" });
