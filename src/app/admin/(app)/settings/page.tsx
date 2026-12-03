@@ -10,6 +10,7 @@ import { CheckoutSettings } from "./CheckoutSettings";
 import { DEFAULT_TEMPLATES, TEMPLATE_LABEL, TEMPLATE_VARS, smtpStatus } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { parseRemoteZips, parseWeightTiers } from "@/lib/shipping";
+import { shipImgMode } from "@/lib/doc-ship-img";
 
 const baht = (satang: number) => String(satang / 100);
 
@@ -46,7 +47,7 @@ export default async function SettingsPage() {
             quoteValidDays: s.quoteValidDays, invoiceDueDays: s.invoiceDueDays,
             termsQuote: s.termsQuote ?? "", termsInvoice: s.termsInvoice ?? "", termsReceipt: s.termsReceipt ?? "", showSignature: s.showSignature,
             logoUrl: mediaUrl(s.logoKey),
-            signatureUrl: mediaUrl(s.signatureKey), stampUrl: mediaUrl(s.stampKey), signerName: s.signerName, signerTitle: s.signerTitle,
+            signatureUrl: mediaUrl(s.signatureKey), stampUrl: mediaUrl(s.stampKey), shipImgMode: shipImgMode(s.shipLineImg), shipImgUrl: s.shipLineImg ? mediaUrl(s.shipLineImg) : null, signerName: s.signerName, signerTitle: s.signerTitle,
             quotePayInfo: s.quotePayInfo, quoteOnlineQr: s.quoteOnlineQr, docTagline: s.docTagline, docTaglineOn: s.docTaglineOn, docTaglineStyle: s.docTaglineStyle,
             ...(() => { const w = parseWatermark(s.watermark); return { watermark: w, watermarkUrl: w.key ? mediaUrl(w.key) : null }; })(),
             datasheetStyle: s.datasheetStyle, datasheetCompare: s.datasheetCompare, cardBadgeStyle: s.cardBadgeStyle, cardBadgeLayout: s.cardBadgeLayout, cardBadgeOpacity: s.cardBadgeOpacity,

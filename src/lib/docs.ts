@@ -11,7 +11,7 @@ import { mediaUrl } from "@/lib/media";
 import { customerForOrder, nextCustomerCode as nextCode, type OrderForCustomer } from "@/lib/order-customer";
 import { prisma } from "@/lib/prisma";
 import { bankLabel, parseBankAccounts } from "@/lib/settings";
-import { SHIP_LINE_IMG, isShipSku } from "./doc-ship-img";
+import { SHIP_LINE_IMG, isShipSku, shipImgUrl } from "./doc-ship-img";
 
 export type Tx = Prisma.TransactionClient;
 export const DOC_TYPES = ["QUOTATION", "INVOICE", "RECEIPT", "CREDIT_NOTE", "DELIVERY"] as const satisfies DocTypeT[];
@@ -82,6 +82,7 @@ export function shopHead(s: ShopSetting): ShopHead {
     promptpayName: s.promptpayName,
     signature: (s.signatureKey && mediaUrl(s.signatureKey)) || "", stamp: (s.stampKey && mediaUrl(s.stampKey)) || "",
     signerName: s.signerName, signerTitle: s.signerTitle, quotePayInfo: s.quotePayInfo,
+    shipImg: shipImgUrl(s.shipLineImg, (k) => mediaUrl(k)),
     tagline: docTaglineOf(s), taglineStyle: isTaglineStyle(s.docTaglineStyle) ? s.docTaglineStyle : "A",
   };
 }
@@ -120,7 +121,7 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
   return {
     type: d.type, no: d.docNo, status: d.status, issueDate: ymdOf(d.issueDate) || todayYmd(), validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate),
     customer: asSnap(d.customerSnapshot),
-    items: d.items.map((i) => ({ sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qtyMilli: i.qtyMilli, priceSatang: i.priceSatang, discountSatang: i.discountSatang, img: docItemImg(i) })),
+    items: d.items.map((i) => ({ sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qtyMilli: i.qtyMilli, priceSatang: i.priceSatang, discountSatang: i.discountSatang, img: docItemImg(i, shipImgUrl(s.shipLineImg, (k) => mediaUrl(k))) })),
     discountSatang: d.discountSatang, vatMode: d.vatMode, vatRateBp: d.vatRateBp || s.vatRateBp,
     paymentMethod: d.paymentMethod ?? "", paymentTerms: d.paymentTerms ?? "", carrier: d.carrier ?? "", note: d.note ?? "", ref: refLine(d), voidReason: d.voidReason ?? "",
     paidSatang: d.paidSatang, payRef: pay?.reference ?? "",
@@ -135,10 +136,10 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
 }
 
 /** รูปหน้ารายการ: "" = ไม่แสดง · key ที่เลือกเอง · ไม่ได้เลือก = รูปแรกของสินค้า (ขนาดย่อ) · ค่าส่งไม่มีรูป = รถขนส่ง */
-export function docItemImg(i: { image: string | null; sku?: string | null; product?: { images: string[] } | null }) {
+export function docItemImg(i: { image: string | null; sku?: string | null; product?: { images: string[] } | null }, shipImg: string = SHIP_LINE_IMG) {
   if (i.image === "") return "";
   const key = i.image ?? i.product?.images[0];
-  if (!key) return i.image == null && isShipSku(i.sku) ? SHIP_LINE_IMG : "";
+  if (!key) return i.image == null && isShipSku(i.sku) ? shipImg : "";
   return mediaUrl(key, "sm") ?? "";
 }
 

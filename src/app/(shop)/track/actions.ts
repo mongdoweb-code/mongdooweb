@@ -10,6 +10,8 @@ import { CUSTOMER_CANCEL_REASONS, OrderError, canCustomerCancel, cancelByCustome
 import { prisma } from "@/lib/prisma";
 import { orderReceiptLinks } from "@/lib/public-docs";
 import { clientIp, overLimit } from "@/lib/rate-limit";
+import { shipImgUrl } from "@/lib/doc-ship-img";
+import { mediaUrl } from "@/lib/media";
 
 export type TrackedOrder = {
   orderNo: string;
@@ -36,6 +38,8 @@ export type TrackedOrder = {
   remoteFeeBaht: number;
   paymentMethod: "TRANSFER" | "COD";
   pickup: boolean;
+  /** รูปหน้าแถวค่าจัดส่ง ("" = ไม่แสดง) */
+  shipImg: string;
   printUrl: string | null;
   canCancel: boolean;
   canClaim: boolean;
@@ -98,6 +102,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
       remoteFeeBaht: order.remoteFeeSatang / 100,
       paymentMethod: order.paymentMethod,
       pickup: order.shippingMethod === "pickup",
+      shipImg: shipImgUrl((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { shipLineImg: true } }))?.shipLineImg, (k) => mediaUrl(k)),
       printUrl: orderPrintUrl(order.orderNo, order.publicToken),
       canCancel: canCustomerCancel(order),
       canClaim: PAID_STATES.includes(order.status),

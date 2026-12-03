@@ -9,6 +9,7 @@ import { saveSettings, type FormState } from "./actions";
 import { PromptPayPreview } from "./PromptPayPreview";
 import "./settings.css";
 import { BADGE_LAYOUTS, BADGE_OPACITY_DEFAULT, BADGE_OPACITY_MAX, BADGE_OPACITY_MIN, type BadgeLayout } from "@/lib/badges";
+import { SHIP_LINE_IMG, type ShipImgMode } from "@/lib/doc-ship-img";
 
 export type SettingsValues = {
   legalName: string; phone: string; email: string; lineId: string; lineOaUrl: string; website: string; addressText: string;
@@ -21,7 +22,7 @@ export type SettingsValues = {
   prefixQuote: string; prefixInvoice: string; prefixReceipt: string; prefixCredit: string; prefixDelivery: string; dateEra: string;
   quoteValidDays: number; invoiceDueDays: number; termsQuote: string; termsInvoice: string; termsReceipt: string; showSignature: boolean;
   logoUrl: string | null;
-  signatureUrl: string | null; stampUrl: string | null; signerName: string; signerTitle: string; quotePayInfo: boolean; quoteOnlineQr: boolean; docTagline: string | null; docTaglineOn: boolean; docTaglineStyle: string; watermark: Watermark; watermarkUrl: string | null;
+  signatureUrl: string | null; stampUrl: string | null; shipImgMode: ShipImgMode; shipImgUrl: string | null; signerName: string; signerTitle: string; quotePayInfo: boolean; quoteOnlineQr: boolean; docTagline: string | null; docTaglineOn: boolean; docTaglineStyle: string; watermark: Watermark; watermarkUrl: string | null;
   announcementEnabled: boolean; announcementText: string; announcementHref: string;
   datasheetStyle: string; datasheetCompare: boolean; cardBadgeStyle: string; cardBadgeLayout: string; cardBadgeOpacity: number;
   ga4Id: string; metaPixelId: string;
@@ -43,6 +44,8 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
   const [logoPreview, setLogoPreview] = useState<string | null>(v.logoUrl);
   const [sigPreview, setSigPreview] = useState<string | null>(v.signatureUrl);
   const [stampPreview, setStampPreview] = useState<string | null>(v.stampUrl);
+  const [shipMode, setShipMode] = useState<ShipImgMode>(v.shipImgMode);
+  const [shipPreview, setShipPreview] = useState<string | null>(v.shipImgUrl);
   const [pp, setPp] = useState(v.promptpayId);
   const [annOn, setAnnOn] = useState(v.announcementEnabled);
   const [annText, setAnnText] = useState(v.announcementText);
@@ -329,6 +332,27 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
               </div>
             </div>
             <small>เลือกใส่/ไม่ใส่ลายเซ็นได้ในแต่ละเอกสาร (ช่อง &quot;ใส่ลายเซ็นอิเล็กทรอนิกส์&quot; ในหน้าสร้างเอกสาร) · ใช้ไฟล์ PNG พื้นใส (สแกน/ถ่ายลายเซ็นบนกระดาษขาว แล้วลบพื้นหลัง) · พิมพ์เฉพาะเอกสารที่<b>ออกแล้ว</b> — ฉบับร่างไม่แสดง กันนำร่างไปใช้แทนเอกสารจริง</small>
+          </fieldset>
+          <fieldset className="set-sign" id="shipImgBox">
+            <legend>รูปหน้ารายการค่าส่ง</legend>
+            <div className="ship-img-set">
+              <div className="sig-prev ship-img-prev">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {shipMode === "off" ? <span className="sub">ไม่แสดงรูป</span> : shipMode === "custom" ? (shipPreview ? <img src={shipPreview} alt="รูปค่าส่งที่อัปโหลด" /> : <span className="sub">ยังไม่ได้เลือกไฟล์</span>) : <img src={SHIP_LINE_IMG} alt="รูปรถขนส่ง" />}
+              </div>
+              <div className="ship-img-opts">
+                <label className="chk-row"><input type="radio" name="shipImgMode" value="truck" checked={shipMode === "truck"} onChange={() => setShipMode("truck")} /> รูปรถขนส่ง (ค่าเริ่มต้น)</label>
+                <label className="chk-row"><input type="radio" name="shipImgMode" value="custom" checked={shipMode === "custom"} onChange={() => setShipMode("custom")} /> ใช้รูปของร้านเอง</label>
+                {shipMode === "custom" && (
+                  <div className="logo-row">
+                    <label className="btn btn-outline btn-sm" htmlFor="shipImgFile">{shipPreview ? "เปลี่ยนรูป" : "อัปโหลดรูป"}</label>
+                    <input id="shipImgFile" name="shipImgFile" type="file" accept="image/png,image/webp,image/jpeg" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) setShipPreview(URL.createObjectURL(f)); }} />
+                  </div>
+                )}
+                <label className="chk-row"><input type="radio" name="shipImgMode" value="off" checked={shipMode === "off"} onChange={() => setShipMode("off")} /> ไม่แสดงรูป</label>
+              </div>
+            </div>
+            <small>ใช้กับแถว &quot;ค่าส่งสินค้า&quot; ในใบเสนอราคา ใบแจ้งหนี้ ใบเสร็จ ใบส่งของ และแถวค่าจัดส่งของคำสั่งซื้อเว็บ · ลบรูปเฉพาะบางใบได้ในหน้าสร้างเอกสาร (กดที่รูป → &quot;ไม่แสดงรูป&quot;) · แนะนำ PNG พื้นใส สี่เหลี่ยมจัตุรัส</small>
           </fieldset>
           <fieldset className="set-sign">
             <legend>ใบเสนอราคา</legend>

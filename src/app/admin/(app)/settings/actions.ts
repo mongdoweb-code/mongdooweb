@@ -114,6 +114,13 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
   if ("error" in sig) return { error: sig.error, fields: ["signature"] };
   const stamp = await upImg("stamp", "ตราประทับ", 600);
   if ("error" in stamp) return { error: stamp.error, fields: ["stamp"] };
+  // รูปหน้ารายการค่าส่ง: truck = รูปรถเริ่มต้น (null) · off = ไม่แสดง ("") · custom = อัปโหลดใหม่ หรือคงรูปเดิม
+  const shipUp = await upImg("shipImgFile", "รูปค่าส่ง", 480);
+  if ("error" in shipUp) return { error: shipUp.error, fields: ["shipImgFile"] };
+  const shipMode = String(f.get("shipImgMode") ?? "");
+  const shipPrev = (await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { shipLineImg: true } }))?.shipLineImg ?? null;
+  if (shipMode === "custom" && !shipUp.key && !shipPrev) return { error: "เลือกไฟล์รูปค่าส่งก่อน หรือเลือกใช้รูปรถขนส่งเริ่มต้น", fields: ["shipImgFile"] };
+  const shipLineImg = shipMode === "off" ? "" : shipMode === "custom" ? (shipUp.key ?? shipPrev) : null;
   // ลายน้ำ: ไฟล์ใหม่ (เก็บเป็น WebP พื้นใส กว้างสุด 1200) · ลบ = ไม่มีลายน้ำ · ค่าอื่นตรวจด้วย parseWatermark
   const wmFile = await upImg("watermarkFile", "ไฟล์ลายน้ำ", 1200);
   if ("error" in wmFile) return { error: wmFile.error, fields: ["watermarkFile"] };
@@ -176,6 +183,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
       cardBadgeStyle: ["A", "B", "C"].includes(String(f.get("cardBadgeStyle"))) ? String(f.get("cardBadgeStyle")) : "A",
       ...(sig.key ? { signatureKey: sig.key } : f.get("removeSignature") === "on" ? { signatureKey: null } : {}),
       ...(stamp.key ? { stampKey: stamp.key } : f.get("removeStamp") === "on" ? { stampKey: null } : {}),
+      ...(["truck", "off", "custom"].includes(shipMode) ? { shipLineImg } : {}),
     },
   });
   // A29: บันทึกค่าก่อน/หลังของช่องที่เปลี่ยน (ไม่มีความลับในตารางนี้ — โทเคน LINE/SMTP อยู่ใน env)

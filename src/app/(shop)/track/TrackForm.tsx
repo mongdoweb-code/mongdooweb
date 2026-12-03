@@ -164,6 +164,8 @@ export function TrackForm() {
               )}
               <div className="row">
                 <span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {!o.pickup && o.shipImg && <img className="trk-ship-ic" src={o.shipImg} alt="" width={22} height={22} />}
                   {o.pickup ? "รับสินค้าที่ร้าน" : `ค่าจัดส่ง (${o.shippingName})`}
                   {o.remoteFeeBaht > 0 ? ` · รวมค่าส่งพื้นที่ห่างไกล ${baht(o.remoteFeeBaht)}` : ""}
                 </span>

@@ -52,6 +52,9 @@ import { confirmCodOrder, settleCod } from "./orders/cod-actions";
 import "../lot3.css";
 import { TaskPanel } from "./tasks/TaskPanel";
 import { DateRangeFilter } from "../_components/DateRangeFilter";
+import { prisma } from "@/lib/prisma";
+import { mediaUrl } from "@/lib/media";
+import { shipImgUrl } from "@/lib/doc-ship-img";
 
 type Mode = "reject" | "edit" | "pay" | "cancel" | "refund" | "ship" | null;
 const MODES = ["reject", "edit", "pay", "cancel", "refund", "ship"] as const;
@@ -434,7 +437,8 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
   f: OrderFilter; orderNo: string; mode: Mode; done: boolean; err: string; owner: boolean; flash: "refunded" | "edited" | null;
 }) {
   const trackErr = err === "tracking";
-  const o = await getOrderDetail(orderNo);
+  const [o, shipSet] = await Promise.all([getOrderDetail(orderNo), prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { shipLineImg: true } })]);
+  const shipIc = shipImgUrl(shipSet?.shipLineImg, (k) => mediaUrl(k));
   const close = `/admin${filterQuery(f)}`;
   if (!o) {
     return (
@@ -954,7 +958,8 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                     <b className="num">−{baht(o.discountSatang)}</b>
                   </div>
                 )}
-                <div><span>ค่าจัดส่ง ({o.shippingName}){o.remoteFeeSatang > 0 ? ` · รวมพื้นที่ห่างไกล ${baht(o.remoteFeeSatang)}` : ""}</span><b className="num">{o.shippingSatang ? baht(o.shippingSatang) : "ฟรี"}</b></div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <div data-ship-row><span>{shipIc && o.shippingMethod !== "pickup" && <img className="ship-ic" src={shipIc} alt="" />}ค่าจัดส่ง ({o.shippingName}){o.remoteFeeSatang > 0 ? ` · รวมพื้นที่ห่างไกล ${baht(o.remoteFeeSatang)}` : ""}</span><b className="num">{o.shippingSatang ? baht(o.shippingSatang) : "ฟรี"}</b></div>
                 {o.codFeeSatang > 0 && <div><span>ค่าธรรมเนียมเก็บเงินปลายทาง</span><b className="num">{baht(o.codFeeSatang)}</b></div>}
                 <div className="g"><span>ยอดชำระ</span><b className="num">{baht(o.totalSatang)}</b></div>
               </div>

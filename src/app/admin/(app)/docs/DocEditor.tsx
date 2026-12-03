@@ -45,9 +45,10 @@ type Cust = { id: string; snap: CustSnap };
 /** cat = หมวด · stock = คงเหลือเมื่อนับสต็อก (null = ไม่นับ) · out = หมด · cost = ต้นทุนต่อหน่วย (ส่งมาเฉพาะเจ้าของร้าน) */
 type Prod = { id: string; sku: string; name: string; unit: string; price: number; service: boolean; off: boolean; tiers?: Tier[]; imgs?: string[]; cat?: string; stock?: number | null; out?: boolean; cost?: number };
 /** storage key → ลิงก์รูปขนาดย่อ (เหมือน mediaUrl(key, "sm") ฝั่ง server) */
-const thumb = (key: string) => (/^https:\/\//i.test(key) || key.startsWith("/img/") ? key : `/media/${key.replace(/\.webp$/, "-sm.webp")}`);
+const thumb = (key: string) => (/^https:\/\//i.test(key) || key.startsWith("/") ? key : `/media/${key.replace(/\.webp$/, "-sm.webp")}`);
 /** รูปที่จะแสดงของรายการ (key) — "" = ไม่แสดง */
-const lineImgKey = (l: LineIn, products: Prod[]) => (l.image === "" ? "" : (l.image ?? (l.productId ? products.find((p) => p.id === l.productId)?.imgs?.[0] : undefined) ?? (isShipSku(l.sku) ? SHIP_LINE_IMG : "")));
+/** shipImg = รูปค่าส่งของร้าน (ลิงก์ "/…", "" = ปิด) */
+const lineImgKey = (l: LineIn, products: Prod[], shipImg = SHIP_LINE_IMG) => (l.image === "" ? "" : (l.image ?? (l.productId ? products.find((p) => p.id === l.productId)?.imgs?.[0] : undefined) ?? (isShipSku(l.sku) ? shipImg : "")));
 /** ราคาตั้งต้นของสินค้าตามจำนวน (unitPriceSatang แบบเดียวกับหน้าร้าน) เป็นบาท "0.00" */
 const priceFor = (p: Prod, qty: string) => (unitPriceSatang({ priceSatang: p.price, tierPrices: p.tiers }, Math.max(1, Math.floor(num(qty)) || 1)) / 100).toFixed(2);
 
@@ -174,7 +175,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
   const view: DocView = {
     type: v.type, no: init.docNo ?? null, status: init.docNo ? "ISSUED" : "DRAFT", issueDate: v.issueDate, validUntil: v.validUntil, dueDate: v.dueDate, customer: custSnap ?? {},
     items: v.items.map((l, i) => {
-      const k = lineImgKey(l, products);
+      const k = lineImgKey(l, products, shop.shipImg ?? SHIP_LINE_IMG);
       return { sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, ...safeItems[i], img: k ? thumb(k) : "" };
     }),
     discountSatang: discount, vatMode: v.vatMode, vatRateBp, paymentMethod: v.paymentMethod, paymentTerms: v.paymentTerms, carrier: v.carrier, note: v.note,
@@ -423,10 +424,10 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                     <span className="ln-no">{i + 1}</span>
                     <ItemImage
                       label={`รูปรายการที่ ${i + 1}`}
-                      current={lineImgKey(l, products)}
+                      current={lineImgKey(l, products, shop.shipImg ?? SHIP_LINE_IMG)}
                       isDefault={l.image == null}
                       productImgs={(l.productId && products.find((p) => p.id === l.productId)?.imgs) || []}
-                      shipDefault={isShipSku(l.sku) && !((l.productId && products.find((p) => p.id === l.productId)?.imgs?.length))}
+                      shipDefault={!!(shop.shipImg ?? SHIP_LINE_IMG) && isShipSku(l.sku) && !((l.productId && products.find((p) => p.id === l.productId)?.imgs?.length))}
                       onChange={(image) => setLine(l.key, { image })}
                     />
                     <div className="ln-main">
@@ -639,7 +640,7 @@ function ItemImage({ label, current, isDefault, productImgs, shipDefault, onChan
           <div className="ln-img-acts">
             <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => file.current?.click()}>{busy ? "กำลังอัปโหลด…" : "อัปโหลดรูปใหม่"}</button>
             {current && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onChange(""); setOpen(false); }}>ไม่แสดงรูป</button>}
-            {!isDefault && shipDefault && <button type="button" className="btn btn-ghost btn-sm" data-ship-img onClick={() => { onChange(null); setOpen(false); }}>ใช้รูปรถขนส่ง</button>}
+            {!isDefault && shipDefault && <button type="button" className="btn btn-ghost btn-sm" data-ship-img onClick={() => { onChange(null); setOpen(false); }}>ใช้รูปค่าส่งของร้าน</button>}
             {!isDefault && productImgs.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { onChange(null); setOpen(false); }}>ใช้รูปสินค้า</button>}
           </div>
           {err && <small className="err-msg">{err}</small>}
