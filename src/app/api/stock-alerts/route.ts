@@ -1,7 +1,15 @@
 // POST /api/stock-alerts — "แจ้งเมื่อมีของ" จากหน้าสินค้าที่หมด (JSON: product, name?, phone?, lineId?, email?, website, t)
 // ต้องมีช่องทางติดต่ออย่างน้อย 1 ช่อง · จำกัดจำนวนครั้งต่อ IP · ฝากซ้ำ (ช่องทางเดิม สินค้าเดิม) ไม่สร้างรายการใหม่
 import { clientIp, overLimit } from "@/lib/rate-limit";
-import { StockAlertError, createStockAlert } from "@/lib/stock-alerts";
+import { StockAlertError, createStockAlert, waitingCount } from "@/lib/stock-alerts";
+
+/** GET ?product=slug → { waiting } จำนวนลูกค้าที่ยังรอ (ตัวเลขอย่างเดียว) ใช้แสดงในการ์ด "แจ้งเมื่อมีของ" */
+export async function GET(req: Request) {
+  const ip = await clientIp();
+  if (overLimit(`stock-alert-get:${ip}`, 120, 10 * 60e3)) return Response.json({ error: "บ่อยเกินไป" }, { status: 429 });
+  const slug = new URL(req.url).searchParams.get("product")?.slice(0, 200) ?? "";
+  return Response.json({ waiting: slug ? await waitingCount(slug) : 0 }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(req: Request) {
   const ip = await clientIp();

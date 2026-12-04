@@ -30,6 +30,14 @@ const MoreIcon = () => (
   </svg>
 );
 
+/** กระดิ่ง — สินค้าหมด: กดไปหน้าสินค้าที่การ์ด "แจ้งเมื่อมีของ" (#restock เปิดฟอร์มให้) */
+const BellIcon = () => (
+  <svg className="add-ic" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+    <path d="M10.3 20a1.94 1.94 0 0 0 3.4 0" />
+  </svg>
+);
+
 /** options = จำนวนตัวเลือกของสินค้า (สินค้าหลายตัวเลือกแสดงการ์ดเดียว) */
 export function ProductCard({ p, eager = false, note, options }: { p: CatalogItem; eager?: boolean; note?: string; options?: number }) {
   const href = `/product/${encodeURIComponent(p.id)}`;
@@ -76,10 +84,17 @@ export function ProductCard({ p, eager = false, note, options }: { p: CatalogIte
               <span className="add-lbl">ใส่ตะกร้า</span>
             </button>
           ) : (
-            <a className="add-btn add-more" href={href} aria-label={`${p.price > 0 ? "สินค้าหมด" : "ดูรายละเอียด"}: ${p.name}`} title={p.price > 0 ? "สินค้าหมด" : "ดูรายละเอียด"}>
-              <MoreIcon />
-              <span className="add-lbl">{p.price > 0 ? "สินค้าหมด" : "ดูรายละเอียด"}</span>
-            </a>
+            p.price > 0 ? (
+              <a className="add-btn add-more add-notify" href={`${href}#restock`} aria-label={`สินค้าหมด แจ้งเมื่อมีของ: ${p.name}`} title="สินค้าหมด — กดเพื่อรับแจ้งเมื่อมีของ" data-notify>
+                <BellIcon />
+                <span className="add-lbl">แจ้งเมื่อมีของ</span>
+              </a>
+            ) : (
+              <a className="add-btn add-more" href={href} aria-label={`ดูรายละเอียด: ${p.name}`} title="ดูรายละเอียด">
+                <MoreIcon />
+                <span className="add-lbl">ดูรายละเอียด</span>
+              </a>
+            )
           )}
         </div>
       </div>

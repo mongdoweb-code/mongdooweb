@@ -1645,6 +1645,277 @@ html[data-theme="dark"] .cat-intro-more {
 html[data-theme="dark"] .cat-intro-more:hover {
     border-color: var(--c-orange)
 }
+html[data-theme="dark"] .pdp-stock.out {
+    background: #251412;
+    color: #E9675D
+}
+html[data-theme="dark"] .pdp-stock-dot {
+    background: #D92D20
+}
+html[data-theme="dark"] .pdp-stock-dot::after {
+    border: 2px solid #D92D20
+}
+html[data-theme="dark"] .sa-card {
+    border: 1.5px solid #503324;
+    background: linear-gradient(140deg,#271A13 0%,#1E2127 58%)
+}
+html[data-theme="dark"] .sa-card::before {
+    background: radial-gradient(circle,rgba(242,107,56,.20),rgba(242,107,56,0) 70%)
+}
+html[data-theme="dark"] .sa-bell {
+    color: #FFFFFF;
+    background: linear-gradient(140deg,#EE5A24,#B23A12)
+}
+html[data-theme="dark"] .sa-bell::after {
+    border: 2px solid #EE5A24
+}
+html[data-theme="dark"] .sa-ic {
+    fill: none;
+    stroke: currentColor
+}
+html[data-theme="dark"] .sa-kicker {
+    color: #E9675D;
+    background: #251412
+}
+html[data-theme="dark"] .sa-title {
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .sa-crowd {
+    background: #1E2127;
+    border: 1px solid #4F3527;
+    color: #C49683
+}
+html[data-theme="dark"] .sa-crowd b {
+    color: #F07D56
+}
+html[data-theme="dark"] .sa-avs i {
+    border: 2px solid #2F333C;
+    background: linear-gradient(140deg,#17110B,#EA580C)
+}
+html[data-theme="dark"] .sa-avs i:first-child {
+    background: linear-gradient(140deg,#0B1118,#2563EB)
+}
+html[data-theme="dark"] .sa-avs i:nth-child(2) {
+    background: linear-gradient(140deg,#0B170F,#16A34A)
+}
+html[data-theme="dark"] .sa-perks {
+    color: #D1CDC9
+}
+html[data-theme="dark"] .sa-perks li::before {
+    background: #121C16;
+    color: #66E0AA
+}
+html[data-theme="dark"] .sa-cta {
+    border: 0;
+    color: #FFFFFF;
+    background: linear-gradient(95deg,#C93F14 0%,#B23A12 55%,#9C3010 100%)
+}
+html[data-theme="dark"] .sa-cta::after {
+    background: linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0))
+}
+html[data-theme="dark"] .sa-cta:focus-visible {
+    outline: 3px solid #F59E0B
+}
+html[data-theme="dark"] .sa-line {
+    background: #00843D;
+    color: #FFFFFF
+}
+html[data-theme="dark"] .sa-line:hover {
+    background: #006E33
+}
+html[data-theme="dark"] .sa-alt {
+    color: #F07D56;
+    border-bottom: 1.5px solid transparent
+}
+html[data-theme="dark"] .sa-alt:hover {
+    border-bottom-color: #A8350F
+}
+html[data-theme="dark"] .sa-card .sa-form {
+    background: transparent
+}
+html[data-theme="dark"] .sa-step {
+    color: #D1CDC9
+}
+html[data-theme="dark"] .sa-tab {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    color: #D1CDC9
+}
+html[data-theme="dark"] .sa-tab:hover {
+    border-color: #482F24
+}
+html[data-theme="dark"] .sa-tab.on {
+    border-color: #B23A12;
+    background: #261912;
+    color: #EE7B58
+}
+html[data-theme="dark"] .sa-tab:focus-visible {
+    outline: 3px solid #F59E0B
+}
+html[data-theme="dark"] .sa-dot {
+    background: #16A34A
+}
+html[data-theme="dark"] .sa-card .sa-field input {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-theme="dark"] .sa-card .sa-field input:focus {
+    outline: none;
+    border-color: #B23A12
+}
+html[data-theme="dark"] .sa-card .sa-field.err input {
+    border-color: #D92D20
+}
+html[data-theme="dark"] .sa-card .sa-name label {
+    color: #ACA9A4
+}
+html[data-theme="dark"] .sa-privacy {
+    color: #ACA9A4
+}
+html[data-theme="dark"] .sa-privacy a {
+    color: inherit
+}
+html[data-theme="dark"] .sa-already {
+    background: #162019;
+    border: 1px solid #2E4536;
+    color: #6BDCA1
+}
+html[data-theme="dark"] .sa-mini-check {
+    background: #17734A;
+    color: #FFFFFF
+}
+html[data-theme="dark"] .sa-link {
+    border: 0;
+    background: none;
+    color: #6BDCA1
+}
+html[data-theme="dark"] .sa-card.is-done {
+    border-color: #2E4536;
+    background: linear-gradient(140deg,#162019 0%,#1E2127 60%)
+}
+html[data-theme="dark"] .sa-card.is-done::before {
+    background: radial-gradient(circle,rgba(22,163,74,.16),rgba(22,163,74,0) 70%)
+}
+html[data-theme="dark"] .sa-card .sa-ok {
+    background: none;
+    border: 0;
+    outline: none
+}
+html[data-theme="dark"] .sa-ok b {
+    color: #6BDCA1
+}
+html[data-theme="dark"] .sa-ok p {
+    color: #86C0A1
+}
+html[data-theme="dark"] .sa-check svg {
+    fill: none;
+    stroke: #66E0AA
+}
+html[data-theme="dark"] .prod-card .add-notify {
+    background: #1E2127;
+    color: #EE7B58;
+    border: 1.5px solid #4E3225
+}
+html[data-theme="dark"] .prod-card .add-notify:hover,
+html[data-theme="dark"] .prod-card .add-notify:focus-visible {
+    background: #261912;
+    border-color: #B23A12;
+    color: #EE7B58
+}
+html[data-theme="dark"] .prod-grid[data-view="g6"] .add-notify {
+    color: #EE7B58;
+    border-color: #4E3225
+}
+html[data-theme="dark"] .lq-dlg {
+    border: 0;
+    background: #1E2127;
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .lq-dlg::backdrop {
+    background: rgba(15,20,17,.55)
+}
+html[data-theme="dark"] .lq-x {
+    border: 0;
+    background: rgba(255,255,255,.18);
+    color: #FFFFFF
+}
+html[data-theme="dark"] .lq-x:hover {
+    background: rgba(255,255,255,.3)
+}
+html[data-theme="dark"] .lq-x:focus-visible {
+    outline: 3px solid #2F333C
+}
+html[data-theme="dark"] .lq-head {
+    background: linear-gradient(135deg,#05964A 0%,#00703A 100%);
+    color: #FFFFFF
+}
+html[data-theme="dark"] .lq-head h2 {
+    color: #FFFFFF
+}
+html[data-theme="dark"] .lq-logo {
+    background: #1E2127;
+    color: #55F1A6
+}
+html[data-theme="dark"] .lq-id {
+    background: rgba(255,255,255,.18);
+    color: #FFFFFF
+}
+html[data-theme="dark"] .lq-c {
+    border: 4px solid #05964A
+}
+html[data-theme="dark"] .lq-c.tl {
+    border-right: 0;
+    border-bottom: 0
+}
+html[data-theme="dark"] .lq-c.tr {
+    border-left: 0;
+    border-bottom: 0
+}
+html[data-theme="dark"] .lq-c.bl {
+    border-right: 0;
+    border-top: 0
+}
+html[data-theme="dark"] .lq-c.br {
+    border-left: 0;
+    border-top: 0
+}
+html[data-theme="dark"] .lq-steps {
+    color: #D1CDC9
+}
+html[data-theme="dark"] .lq-steps li::before {
+    background: #121C16;
+    color: #55F1A6
+}
+html[data-theme="dark"] .lq-steps b {
+    color: var(--c-ink)
+}
+html[data-theme="dark"] .lq-prod {
+    background: #17191E
+}
+html[data-theme="dark"] .lq-ph {
+    background: #1E2127
+}
+html[data-theme="dark"] .lq-prod small {
+    color: #ACA9A4
+}
+html[data-theme="dark"] .lq-prod span {
+    color: #ACA9A4
+}
+html[data-theme="dark"] .lq-copy {
+    border: 1.5px solid #00703A;
+    background: #1E2127;
+    color: #55F1A6
+}
+html[data-theme="dark"] .lq-copy:hover {
+    background: #121C16
+}
+html[data-theme="dark"] .lq-open {
+    background: #00703A;
+    color: #FFFFFF
+}
+html[data-theme="dark"] .lq-open:hover {
+    background: #005C30
+}
 /*  src/app/(shop)/lot2.css  */
 html[data-theme="dark"] .cart-notice {
     background: #221C10;
