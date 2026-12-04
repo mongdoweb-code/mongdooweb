@@ -188,10 +188,12 @@ test("U9/A7 แจ้งเมื่อมีของ: ฝากเบอร์
   await page.waitForTimeout(1600);
   await form.locator("button[type=submit]").click();
   await expect(form.locator(".l2-err")).toContainText("อย่างน้อย 1 ช่อง");
+  await form.locator('[data-sa-ch="phone"]').click(); // เลือกช่องทางทีละแท็บ (ค่าที่กรอกทุกแท็บถูกส่งด้วย)
   await form.locator("input[name=phone]").fill("081-234-5678");
+  await form.locator('[data-sa-ch="lineId"]').click();
   await form.locator("input[name=lineId]").fill("@lot10tester");
   await form.locator("button[type=submit]").click();
-  await expect(page.locator(".l10-sa-ok")).toContainText("ติดต่อกลับทันทีที่สินค้าเข้า");
+  await expect(page.locator(".l10-sa-ok")).toContainText("ทันทีที่สินค้าเข้า");
   const a = await one<{ phone: string; lineId: string }>(`SELECT phone, "lineId" FROM "StockAlert" WHERE "productId" = $1`, [B.id]);
   expect(a).toEqual({ phone: "0812345678", lineId: "@lot10tester" });
   // สินค้าที่มีของ → ฝากไม่ได้

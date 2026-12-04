@@ -90,8 +90,12 @@ test("ซื้อคู่กัน: ปักหมุด + ใส่คู่
     await expect.poll(async () => Number((await q<{ n: string }>(`SELECT count(*) n FROM "PairEvent" WHERE product=$1 AND bundle`, [light.slug]))[0].n), { timeout: 10_000 }).toBe(2);
 
     // 4) ตะกร้า: มีแต่โคม → เตือนหม้อแปลง DC12V + ปุ่มเพิ่ม → เพิ่มแล้วเตือนหาย
-    await page.evaluate((s) => localStorage.setItem("mdw_cart", JSON.stringify({ [s]: 1 })), light.slug);
-    await page.reload();
+    // ตั้งตะกร้าใหม่แล้วโหลดซ้ำ — ทำซ้ำจนตะกร้ามีแต่โคม (เครื่องช้า: งานใส่ตะกร้าก่อนหน้าอาจเขียนทับ)
+    await expect(async () => {
+      await page.evaluate((s) => localStorage.setItem("mdw_cart", JSON.stringify({ [s]: 1 })), light.slug);
+      await page.reload();
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("mdw_cart") || "{}"))).toEqual({ [light.slug]: 1 });
+    }).toPass({ timeout: 20_000 });
     await page.locator("#cartBtn").click();
     const warn = page.locator("[data-pair-warn]");
     await expect(warn).toContainText("DC12V");

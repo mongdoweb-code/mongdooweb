@@ -40,6 +40,11 @@ export async function createStockAlert(input: { product: string; name?: string; 
   return { id: a.id, duplicate: false };
 }
 
+/** จำนวนลูกค้าที่ยังรอสินค้านี้ (ยังไม่ได้แจ้ง) — สินค้าปิดขาย/ไม่มี = 0 */
+export async function waitingCount(slug: string) {
+  return prisma.stockAlert.count({ where: { notifiedAt: null, product: { slug, isActive: true } } });
+}
+
 // ---------- แจ้ง LINE ร้านเมื่อเติมสต็อก ----------
 
 const g = globalThis as unknown as { __mdwRestock?: { ids: Set<string>; timer: ReturnType<typeof setTimeout> | null } };

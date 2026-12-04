@@ -32,7 +32,10 @@ import { RecentlyViewed } from "../../_components/RecentlyViewed";
 import { PdpPrice } from "./PdpPrice";
 import { BuyBox, Gallery } from "./ProductBuy";
 import { ProductReviews } from "../_reviews/ProductReviews";
-import { StockAlertForm } from "../_reviews/StockAlertForm";
+import { LineIcon, StockAlertForm } from "../_reviews/StockAlertForm";
+import { LineAskButton } from "../../_components/LineAskButton";
+import { lineAddUrl } from "../../_markup/footer";
+import QRCode from "qrcode";
 import { PairBundle } from "./PairBundle";
 import { buildPairs, relatedProducts } from "@/lib/pairs";
 import { getCoBought, getPairSettings } from "@/lib/pairs-db";
@@ -219,6 +222,15 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const lineAsk =
     p.price <= 0 ? ask("ขอสอบถามราคาสินค้า") : !p.inStock ? ask("ขอสอบถามวันที่สินค้าเข้า") : ask("ขอสอบถามเพิ่มเติมเกี่ยวกับสินค้า");
 
+  // ป๊อปอัป QR แอดไลน์ (คอมพิวเตอร์) — QR = ลิงก์เพิ่มเพื่อน
+  const addUrl = lineAddUrl(info);
+  const lineQr = addUrl ? await QRCode.toString(addUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#111111", light: "#ffffff" } }) : null;
+  const lineBtn = (cls: string, label: React.ReactNode, topic: string, dataAsk = false) => (
+    <LineAskButton href={lineAsk} className={cls} qrSvg={lineQr} lineId={info.lineId} topic={topic} dataAsk={dataAsk} product={{ name: p.name, sku: p.sku, img: p.images[0]?.sm }}>
+      {label}
+    </LineAskButton>
+  );
+
   return (
     <main id="main" tabIndex={-1}>
       <PageHead crumbs={crumbs} selfHref={selfHref} title="" />
@@ -239,7 +251,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               (p.inStock ? (
                 <div className={`pdp-stock ${low ? "low" : "ok"}`}>{low ? `เหลือ ${p.stockLeft} ${p.unit}` : "มีสินค้าพร้อมส่ง"}</div>
               ) : (
-                <div className="pdp-stock out">สินค้าหมดชั่วคราว</div>
+                <div className="pdp-stock out"><i className="pdp-stock-dot" aria-hidden="true" />สินค้าหมดชั่วคราว</div>
               ))}
             {p.variants && rows.length > 0 && (
               <div className="pdp-variants" data-variants>
@@ -290,24 +302,23 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                   tiers={p.tiers}
                   img={p.images[0]?.sm}
                 />
-                <p className="pdp-ask">
-                  <a className="link-more" href={lineAsk} target="_blank" rel="noopener">
-                    สอบถามเพิ่มเติมทาง LINE
-                  </a>
-                </p>
+                <div className="pdp-ask">
+                  {lineBtn("link-more", "สอบถามเพิ่มเติมทาง LINE", "สอบถามเพิ่มเติมเกี่ยวกับสินค้า")}
+                </div>
               </>
             ) : (
-              <div className="pdp-actions">
-                <a className="btn btn-line pdp-line" href={lineAsk} target="_blank" rel="noopener" data-line-ask>
-                  {p.price > 0 ? "สอบถามวันที่สินค้าเข้า ทาง LINE" : "สอบถามราคาทาง LINE"}
-                </a>
-                {p.price > 0 && <StockAlertForm slug={p.slug} />}
-                <p className="pdp-qty-note">
-                  {p.price > 0
-                    ? "สินค้าหมดชั่วคราว — ทักร้านเพื่อจองหรือสอบถามรุ่นใกล้เคียง"
-                    : "ราคาขึ้นกับจำนวนและหน้างาน — กดปุ่มเพื่อส่งชื่อและรหัสสินค้าให้ร้านทาง LINE"}
-                </p>
-              </div>
+              p.price > 0 ? (
+                <StockAlertForm
+                  slug={p.slug}
+                  line={lineBtn("sa-line", <><LineIcon /> สอบถามวันที่สินค้าเข้า ทาง LINE</>, "สอบถามวันที่สินค้าเข้า", true)}
+                  altHref={related.length ? "#related" : catHref}
+                />
+              ) : (
+                <div className="pdp-actions">
+                  {lineBtn("btn btn-line pdp-line", "สอบถามราคาทาง LINE", "สอบถามราคาสินค้า", true)}
+                  <p className="pdp-qty-note">ราคาขึ้นกับจำนวนและหน้างาน — กดปุ่มเพื่อส่งชื่อและรหัสสินค้าให้ร้านทาง LINE</p>
+                </div>
+              )
             )}
             <div className="pdp-tools">
               <button type="button" className="pdp-tool" data-wish={p.slug} aria-pressed="false">
@@ -396,7 +407,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         {p.gallery && <ProductGallery g={p.gallery} name={p.name} />}
 
         {related.length > 0 && (
-          <section className="pdp-related" aria-labelledby="related-h">
+          <section className="pdp-related" id="related" aria-labelledby="related-h">
             <div className="sec-head">
               <h2 className="sec-title" id="related-h">
                 {pairSet.related.title}
