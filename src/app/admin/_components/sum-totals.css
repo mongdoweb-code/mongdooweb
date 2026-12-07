@@ -106,3 +106,6 @@ html[data-adm-theme="dark"] .dsum-row-cmp.cmp-same{background:rgba(255,255,255,.
 .main .kpis.has-sum .dsum-stats dt{font-size:11px}
 .main .kpis.has-sum .dsum-stats dd{font-size:12.5px}
 .main .kpis.has-sum .kpi.dsum .dsum-note{margin-top:3px;font-size:11px}
+/* ซ่อนบรรทัดคำอธิบายเล็กใต้ตัวเลข (ดูได้จาก tooltip ของการ์ดในหน้าเอกสาร) — สถิติในการ์ดยอดรวมยังแสดง */
+.main .kpis.has-sum .kpi:not(.dsum)>small,.main .kpis.has-sum .kpi.dsum .dsum-note{display:none}
+.main .kpis.has-sum .kpi:not(.dsum){display:flex;flex-direction:column;justify-content:center}

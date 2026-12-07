@@ -135,9 +135,9 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
       <div className="kpis has-sum" style={{ "--kn": kpis.length } as React.CSSProperties}>
         {kpis.map((k) =>
           k.tab ? (
-            <Link key={k.label} className={`kpi ${k.hot ? "hot" : ""}`} href={`${base}${qs({ tab: k.tab })}`}><span>{k.label}</span><b className="num">{k.value}</b><small>{k.sub}</small></Link>
+            <Link key={k.label} className={`kpi ${k.hot ? "hot" : ""}`} title={k.sub} href={`${base}${qs({ tab: k.tab })}`}><span>{k.label}</span><b className="num">{k.value}</b><small>{k.sub}</small></Link>
           ) : (
-            <div key={k.label} className="kpi"><span>{k.label}</span><b className="num">{k.value}</b><small>{k.sub}</small></div>
+            <div key={k.label} className="kpi" title={k.sub}><span>{k.label}</span><b className="num">{k.value}</b><small>{k.sub}</small></div>
           ),
         )}
         <SumCard v={sv} />
