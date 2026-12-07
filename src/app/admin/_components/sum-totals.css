@@ -85,3 +85,27 @@ html[data-adm-theme="dark"] .rgq-l,html[data-adm-theme="dark"] .rgq-shown{color:
 html[data-adm-theme="dark"] .dsum-row-cmp{background:rgba(91,208,138,.15);color:#8FE3B0;border-color:rgba(91,208,138,.35)}
 html[data-adm-theme="dark"] .dsum-row-cmp.cmp-bad{background:rgba(255,112,112,.14);color:#FFA3A3;border-color:rgba(255,112,112,.35)}
 html[data-adm-theme="dark"] .dsum-row-cmp.cmp-same{background:rgba(255,255,255,.06);color:#C9C2B5;border-color:rgba(255,255,255,.15)}
+
+/* แถว KPI แบบกะทัดรัด (หน้ารายการเอกสาร + หน้าคำสั่งซื้อ): ลดความสูงทั้งแถว ~40%
+   — ตัวเลขเล็กลง ระยะขอบแคบลง · การ์ดยอดรวมเรียงสถิติเป็นแถวเดียว (ป้าย+ค่าในบรรทัดเดียว) */
+.main .kpis.has-sum{gap:10px}
+.main .kpis.has-sum .kpi{padding:11px 16px}
+.main .kpis.has-sum .kpi span{font-size:12.5px}
+.main .kpis.has-sum .kpi b{font-size:22px;line-height:1.2;margin:2px 0 1px}
+.main .kpis.has-sum .kpi small{font-size:11.5px;line-height:1.35}
+.main .kpis.has-sum .kpi.dsum{padding:10px 16px;gap:0}
+.main .kpis.has-sum .kpi.dsum::after{width:90px;height:90px;right:-24px;top:-24px}
+.main .kpis.has-sum .dsum-ic{width:20px;height:20px;flex-basis:20px;border-radius:5px}
+.main .kpis.has-sum .dsum-ic svg{width:13px;height:13px}
+.main .kpis.has-sum .dsum-chips i{line-height:18px;font-size:11px}
+.main .kpis.has-sum .kpi.dsum .dsum-lbl{margin-top:4px;font-size:11.5px}
+.main .kpis.has-sum .kpi.dsum .dsum-amt{font-size:22px;margin:0}
+.main .kpis.has-sum .kpi.dsum .dsum-cmp{margin-top:2px;font-size:11.5px}
+.main .kpis.has-sum .dsum-stats{gap:2px 14px;margin:5px 0 0;padding-top:5px}
+.main .kpis.has-sum .dsum-stats div{flex-direction:row;align-items:baseline;gap:5px}
+.main .kpis.has-sum .dsum-stats dt{font-size:11px}
+.main .kpis.has-sum .dsum-stats dd{font-size:12.5px}
+.main .kpis.has-sum .kpi.dsum .dsum-note{margin-top:3px;font-size:11px}
+/* ซ่อนบรรทัดคำอธิบายเล็กใต้ตัวเลข (ดูได้จาก tooltip ของการ์ดในหน้าเอกสาร) — สถิติในการ์ดยอดรวมยังแสดง */
+.main .kpis.has-sum .kpi:not(.dsum)>small,.main .kpis.has-sum .kpi.dsum .dsum-note{display:none}
+.main .kpis.has-sum .kpi:not(.dsum){display:flex;flex-direction:column;justify-content:center}
