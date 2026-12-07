@@ -35,7 +35,7 @@ function Cmp({ c, invert, cls }: { c: Change; invert?: boolean; cls: string }) {
 /** การ์ดมุมขวาบน (อยู่ในแถว KPI) */
 export function SumCard({ v }: { v: SumView }) {
   return (
-    <section className={`kpi dsum dsum-${v.tone}`} aria-label={`ยอดรวม ${v.chips.join(" · ") || "ทั้งหมด"}`} data-doc-sum>
+    <section className={`kpi dsum dsum-${v.tone}`} aria-label={`ยอดรวม ${v.chips.join(" · ") || "ทั้งหมด"}`} data-doc-sum title={v.note}>
       <div className="dsum-top">
         <span className="dsum-ic">{SIGMA}</span>
         <span className="dsum-h">ยอดรวม</span>

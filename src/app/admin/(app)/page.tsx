@@ -170,29 +170,29 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
 
       {sp.created === "1" && open && <div className="ok-box" role="status" style={{ marginBottom: 12 }} id="createdMsg">สร้างคำสั่งซื้อ {open} แล้ว</div>}
       <div className="kpis has-sum" style={{ "--kn": count("COD") > 0 ? 5 : 4 } as React.CSSProperties}>
-        <a className={`kpi ${pend ? "hot" : ""}`} href={href({ tab: "PENDING_VERIFICATION", page: 1 })}>
+        <a className={`kpi ${pend ? "hot" : ""}`} href={href({ tab: "PENDING_VERIFICATION", page: 1 })} title={pend ? "ตรวจคิวเก่าสุดก่อน" : "ไม่มีงานค้าง"}>
           <span>รอตรวจสลิป</span>
           <b className="num">{pend}</b>
           <small>{pend ? "ตรวจคิวเก่าสุดก่อน" : "ไม่มีงานค้าง"}</small>
         </a>
         {count("COD") > 0 && (
-          <a className="kpi hot" href={href({ tab: "COD", page: 1 })} id="kpiCod">
+          <a className="kpi hot" href={href({ tab: "COD", page: 1 })} id="kpiCod" title="โทรยืนยันก่อนจัดส่ง">
             <span>รอยืนยัน COD</span>
             <b className="num">{count("COD")}</b>
             <small>โทรยืนยันก่อนจัดส่ง</small>
           </a>
         )}
-        <a className="kpi" href={href({ tab: "PAID", page: 1 })}>
+        <a className="kpi" href={href({ tab: "PAID", page: 1 })} title={(count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ") + (count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : "")}>
           <span>ชำระแล้ว รอจัดส่ง</span>
           <b className="num">{count("PAID") + count("PROCESSING")}</b>
           <small>{count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ"}{count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : ""}</small>
         </a>
-        <div className="kpi">
+        <div className="kpi" title={`${stats.todayOrders} คำสั่งซื้อวันนี้`}>
           <span>ยอดขายวันนี้ (ยืนยันแล้ว)</span>
           <b className="num">{baht(stats.todaySalesSatang)}</b>
           <small>{stats.todayOrders} คำสั่งซื้อวันนี้</small>
         </div>
-        <a className="kpi" href={href({ tab: "SHIPPED", page: 1 })}>
+        <a className="kpi" href={href({ tab: "SHIPPED", page: 1 })} title="คำสั่งซื้อที่จัดส่งแล้วทั้งหมด">
           <span>จัดส่งแล้ว</span>
           <b className="num">{count("SHIPPED")}</b>
           <small>ทั้งหมด</small>
