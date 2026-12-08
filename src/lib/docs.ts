@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { Prisma, type Customer, type DocType, type SalesDocument, type ShopSetting } from "../../generated/prisma/client";
 import { addrText, calcTotals, docDateTime, fromYmd, promptPayPayload, ymdBkk, type DocTypeT } from "@/lib/doc-calc";
 import { applyIssuer, parseIssuer } from "@/lib/doc-issuer";
-import { DOC_META, displayStatus, docTaglineOf, isTaglineStyle, type CustSnap, type DocSt, type DocView, type LabelData, type Sender, type ShopHead } from "@/lib/doc-render";
+import { DOC_META, displayStatus, docTaglineOf, isPayBoxStyle, isTaglineStyle, type CustSnap, type DocSt, type DocView, type LabelData, type Sender, type ShopHead } from "@/lib/doc-render";
 import { formatPhone } from "@/lib/format";
 import { customerPhones, formatPhoneEntry } from "@/lib/phones";
 import { mediaUrl } from "@/lib/media";
@@ -84,6 +84,7 @@ export function shopHead(s: ShopSetting): ShopHead {
     signerName: s.signerName, signerTitle: s.signerTitle, quotePayInfo: s.quotePayInfo,
     shipImg: shipImgUrl(s.shipLineImg, (k) => mediaUrl(k)),
     tagline: docTaglineOf(s), taglineStyle: isTaglineStyle(s.docTaglineStyle) ? s.docTaglineStyle : "A",
+    payBoxStyle: isPayBoxStyle(s.payBoxStyle) ? s.payBoxStyle : "A",
   };
 }
 export const senderOf = (s: ShopSetting): Sender => ({ name: s.legalName, phone: s.phone, address: s.addressText, logo: (s.logoKey && mediaUrl(s.logoKey)) || DEFAULT_LOGO });

@@ -26,7 +26,10 @@
 .os-pay ul{margin:1mm 0 1mm 4mm}
 .os-pay ul.os-banks{list-style:none;margin:1.5mm 0 2mm;display:grid;grid-template-columns:repeat(auto-fit,minmax(60mm,1fr));gap:2.5mm}
 .os-bank{--bk:#5B5853;--bk-ink:#4A4743;background:#fff;border:.3mm solid #E2DED5;border-left:1.6mm solid var(--bk);border-radius:1.5mm;padding:2mm 3mm;display:flex;flex-direction:column;gap:.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.os-bk-name{font-weight:700;font-size:10pt}
+.os-bk-name{font-weight:700;font-size:10pt;display:flex;align-items:center;gap:1.8mm}
+.os-bk-ic{width:5.2mm;height:5.2mm;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--bk);color:#fff}
+.os-bk-ic svg{width:72%;height:72%;display:block}
+.os-bank.bk-BAY .os-bk-ic{color:#4B3A00}
 .os-bk-acc small{color:#777;font-size:8pt}
 .os-bk-acc b{font-size:13pt;font-weight:800;letter-spacing:.03em;color:var(--bk-ink);font-variant-numeric:tabular-nums}
 .os-bk-h{font-size:9pt;color:#444}

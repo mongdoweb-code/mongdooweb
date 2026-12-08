@@ -55,6 +55,20 @@
 .dtl-warn{display:block;color:#9A5B00;font-weight:600}
 @media (max-width:860px){.dtl-opt{grid-template-columns:20px 1fr}.dtl-paper{grid-column:1/-1}}
 
+/* กล่องช่องทางชำระเงิน 3 แบบ — ตัวอย่างใช้ CSS เอกสารจริง (.sh-pay ใน admin.css) ขนาดกล่องจริง 100 มม. */
+.pbs-h{margin:0;font-size:13px;font-weight:700;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pbs-h small{font-weight:400;color:var(--c-muted);font-size:12px}
+.pbs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.pbs-opt{display:grid;grid-template-columns:20px minmax(0,1fr);align-content:start;gap:10px 12px;padding:14px 16px;border:1.5px solid var(--c-line);background:#FCFBF9;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.pbs-opt:hover{border-color:#C9C5BC}
+.pbs-opt.on{border-color:#F26B38;background:#FFF7F3;box-shadow:0 0 0 3px rgba(242,107,56,.12)}
+.pbs-opt input[type=radio]{width:18px;height:18px;margin:2px 0 0;accent-color:#F26B38}
+.pbs-name b{display:block;font-size:14px;line-height:1.4}
+.pbs-name small{display:block;font-size:12px;color:var(--c-muted);line-height:1.5;margin-top:2px}
+.pbs-paper{grid-column:1/-1;display:block;background:#FFFFFF;color:#161616;border:1px solid #E7E4DD;padding:12px;overflow-x:auto;font-family:var(--font-noto-thai),'Noto Sans Thai',sans-serif;font-size:9pt;line-height:1.45}
+.pbs-paper .sh-pay{width:100mm;max-width:none;margin:0 auto;box-sizing:border-box}
+.pbs-paper *{box-sizing:border-box}
+
 /* ลายน้ำรูปภาพ */
 .wmf-hint{margin:0;font-size:12.5px;color:var(--c-muted)}
 .wmf-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:24px;align-items:start}

@@ -1,4 +1,5 @@
 // คำสั่งซื้อจากหน้าชำระเงิน: คำนวณยอดใหม่ฝั่ง server เสมอ (เงินเป็นสตางค์) ไม่เชื่อยอดจากเบราว์เซอร์
+import { bankLogoSvg } from "@/lib/bank-logos";
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma, type OrderStatus } from "../../generated/prisma/client";
@@ -21,7 +22,7 @@ export const MAX_QTY = 999;
 export async function getCheckoutConfig() {
   const s = await getSettings();
   return {
-    banks: parseBankAccounts(s.bankAccounts).map((b) => ({ ...b, bankName: bankLabel(b.bank) })),
+    banks: parseBankAccounts(s.bankAccounts).map((b) => ({ ...b, bankName: bankLabel(b.bank), logo: bankLogoSvg(b.bank) })),
     promptpay: s.promptpayId && /\d{9,}/.test(s.promptpayId.replace(/\D/g, "")) ? s.promptpayId : null,
     promptpayName: s.promptpayName,
     shipping: shippingOptions(s),

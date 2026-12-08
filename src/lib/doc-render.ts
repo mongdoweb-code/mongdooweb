@@ -1,6 +1,7 @@
 // สร้าง HTML ของเอกสาร A4 และใบปะหน้า (ย้ายจาก buildDocParts/labelHtml ในต้นแบบ)
 // เป็นฟังก์ชันล้วน ใช้ได้ทั้ง server (หน้าดู/พิมพ์) และเบราว์เซอร์ (ตัวอย่างสดในตัวแก้ไข) — ทุกข้อความ escape แล้ว
 import { addrText, bahtText, calcTotals, code128Svg, docDate, docDateTime, fmtTaxId, lineSatang, money, qtyFmt, type Addr, type DocTypeT, type VatModeT } from "./doc-calc";
+import { bankLogoSvg } from "./bank-logos";
 
 /** ที่อยู่ร้านบนหัวเอกสาร: บรรทัดเดียว (ยาวมาก = ตัวเล็กลง · ยาวเกินพื้นที่จริง ๆ ค่อยตัดบรรทัด) */
 const oneLine = (s: string) => String(s ?? "").replace(/\s+/g, " ").trim();
@@ -40,6 +41,8 @@ export type ShopHead = {
   tagline?: string;
   /** รูปแบบแถบ (ไม่ระบุ = A) */
   taglineStyle?: DocTaglineStyle;
+  /** รูปแบบกล่องช่องทางชำระเงิน (ใบแจ้งหนี้ + ใบเสนอราคา) — ไม่ระบุ = A */
+  payBoxStyle?: PayBoxStyle;
 };
 export type DocView = {
   type: DocTypeT; no: string | null; status: string; issueDate: string; validUntil: string; dueDate: string;
@@ -66,18 +69,32 @@ export type DocView = {
   previewSign?: boolean;
 };
 
-/** ไอคอนธนาคาร: วงกลมสีประจำธนาคาร + รูปอาคารธนาคารสีขาว (ไม่ใช้โลโก้จริง) — สีอยู่ใน admin.css (.bk-KBANK …) */
-const BANK_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5V9h18V7.5L12 3Z" fill="currentColor"/><path d="M5 10.5h2.2v6.5H5zM10.9 10.5h2.2v6.5h-2.2zM16.8 10.5H19v6.5h-2.2zM3 18.5h18V20H3z" fill="currentColor"/></svg>`;
+/** รูปแบบกล่อง "ช่องทางชำระเงิน" (ตั้งค่าร้าน → เอกสารขาย): A กะทัดรัด · B บัญชีวางคู่กัน · C มินิมอลไม่มีกรอบ */
+export const PAY_BOX_STYLES = {
+  A: { label: "กะทัดรัด", desc: "โครงเดิม QR ซ้าย รายการธนาคารเรียงลงมา อ่านง่ายที่สุด" },
+  B: { label: "บัญชีวางคู่กัน", desc: "บัญชีเป็นการ์ดเล็กเรียงข้างกัน กล่องเตี้ยที่สุด" },
+  C: { label: "มินิมอล", desc: "ไม่มีกรอบ มีเส้นบนเส้นเดียว QR อยู่ขวา ดูโปร่งแบบเอกสารบริษัท" },
+} as const;
+export type PayBoxStyle = keyof typeof PAY_BOX_STYLES;
+export const isPayBoxStyle = (v: unknown): v is PayBoxStyle => v === "A" || v === "B" || v === "C";
 
-/** รายการบัญชีธนาคาร: ชื่อบัญชีแสดงครั้งเดียวเมื่อทุกบัญชีชื่อเดียวกัน · ไอคอน · ชื่อธนาคาร · เลขที่บัญชี (ตัวหนา ชิดขวา) */
+/** รายการบัญชีธนาคาร: ชื่อบัญชีแสดงครั้งเดียวเมื่อทุกบัญชีชื่อเดียวกัน · โลโก้ธนาคารจริง (2D) · ชื่อธนาคาร · เลขที่บัญชี (ตัวหนา) */
 function bankList(banks: ShopHead["banks"]) {
   const holders = [...new Set(banks.map((b) => b.holder.trim()))];
   const same = holders.length === 1 && holders[0] !== "";
   const li = banks.map((b) => {
     const code = (b.code ?? "").replace(/[^A-Z]/g, "");
-    return `<li><span class="bk-ic${code ? ` bk-${code}` : ""}">${BANK_ICON}</span><span class="bk-name">${esc(b.name.replace(/^ธนาคาร/, ""))}</span><span class="bk-acc"><small>เลขที่บัญชี</small> <b>${esc(b.account)}</b></span>${!same && b.holder ? `<span class="bk-h">ชื่อบัญชี ${esc(b.holder)}</span>` : ""}</li>`;
+    return `<li><span class="bk-ic${code ? ` bk-${code}` : ""}">${bankLogoSvg(code)}</span><span class="bk-name">${esc(b.name.replace(/^ธนาคาร/, ""))}</span><b class="bk-acc">${esc(b.account)}</b>${!same && b.holder ? `<span class="bk-h">ชื่อบัญชี ${esc(b.holder)}</span>` : ""}</li>`;
   });
   return `${same ? `<div class="bk-holder">ชื่อบัญชี <b>${esc(holders[0])}</b></div>` : ""}<ul class="bk-list">${li.join("")}</ul>`;
+}
+
+/** กล่องช่องทางชำระเงินของใบแจ้งหนี้ — ใช้ทั้งเอกสารจริงและตัวอย่างในตั้งค่าร้าน */
+export function invoicePayBoxHtml(o: { style?: PayBoxStyle; qr: string | null; promptpayName: string; outstanding: number; banks: ShopHead["banks"] }) {
+  const st = isPayBoxStyle(o.style) ? o.style : "A";
+  return `<div class="sh-pay sh-ivpay pb-${st}" data-pay-style="${st}">${o.qr ? `<figure class="sh-ppqr"><img class="sh-qr" src="${esc(o.qr)}" alt="PromptPay QR"><figcaption><b>สแกนจ่ายพร้อมเพย์</b>${o.promptpayName && st === "A" ? `<span>${esc(o.promptpayName)}</span>` : ""}</figcaption></figure>` : ""}
+      <div class="pay-main"><div class="pay-hd"><h5>ช่องทางชำระเงิน</h5>${o.outstanding > 0 ? `<span class="pay-amt">ยอดชำระ <b>${money(o.outstanding)}</b> บาท</span>` : ""}</div>
+      ${o.banks.length ? bankList(o.banks) : ""}</div></div>`;
 }
 
 /** แถบท้ายเอกสารทุกใบ — สินค้า/บริการของร้าน (ค่าเริ่มต้น · แก้ได้ที่ ตั้งค่าร้าน → ข้อความท้ายเอกสาร) */
@@ -219,9 +236,7 @@ export function buildDocParts(d: DocView): DocParts {
   let payBox = "";
   if (d.type === "INVOICE") {
     // ใบแจ้งหนี้: QR พร้อมเพย์ (ยอดค้างชำระ) ซ้าย · หัวข้อ + ยอดชำระ · ชื่อบัญชี · รายการธนาคารพร้อมไอคอน
-    payBox = `<div class="sh-pay sh-ivpay">${d.qr ? `<figure class="sh-ppqr"><img class="sh-qr" src="${esc(d.qr)}" alt="PromptPay QR"><figcaption><b>สแกนจ่ายพร้อมเพย์</b>${s.promptpayName ? `<span>${esc(s.promptpayName)}</span>` : ""}</figcaption></figure>` : ""}
-      <div class="pay-main"><div class="pay-hd"><h5>ช่องทางชำระเงิน</h5>${outstanding > 0 ? `<span class="pay-amt">ยอดชำระ <b>${money(outstanding)}</b> บาท</span>` : ""}</div>
-      ${s.banks.length ? bankList(s.banks) : ""}</div></div>`;
+    payBox = invoicePayBoxHtml({ style: s.payBoxStyle, qr: d.qr, promptpayName: s.promptpayName, outstanding, banks: s.banks });
   }
   if (isCn) {
     // ใบลดหนี้ตามมาตรา 86/10: มูลค่าเดิม · มูลค่าที่ถูกต้อง · ผลต่าง (+ VAT ของผลต่างเมื่อเปิด VAT) · เหตุผล
@@ -234,7 +249,7 @@ export function buildDocParts(d: DocView): DocParts {
   const bankOn = (d.showBank ?? s.quotePayInfo) !== false && s.banks.length > 0;
   if (d.type === "QUOTATION" && (bankOn || d.online)) {
     // ใบเสนอราคา: บัญชีธนาคาร (ตั้งค่าได้) + QR เปิดดู/ยืนยันออนไลน์
-    payBox = `<div class="sh-pay sh-qpay">${d.online ? `<figure class="sh-oqr"><img class="sh-qr" src="${esc(d.online.qr)}" alt="QR เปิดใบเสนอราคาออนไลน์"><figcaption>สแกนเพื่อดู<br>และยืนยันสั่งซื้อ</figcaption></figure>` : ""}<div>
+    payBox = `<div class="sh-pay sh-qpay pb-${isPayBoxStyle(s.payBoxStyle) ? s.payBoxStyle : "A"}">${d.online ? `<figure class="sh-oqr"><img class="sh-qr" src="${esc(d.online.qr)}" alt="QR เปิดใบเสนอราคาออนไลน์"><figcaption>สแกนเพื่อดู<br>และยืนยันสั่งซื้อ</figcaption></figure>` : ""}<div>
       ${bankOn ? `<div class="pay-main"><div class="pay-hd"><h5>ช่องทางชำระเงิน (เมื่อยืนยันสั่งซื้อ)</h5></div>${bankList(s.banks)}</div>` : ""}
       </div></div>`;
   }
