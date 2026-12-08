@@ -721,6 +721,8 @@ model SalesDocument {
   signImage       Boolean   @default(true) // ใส่ลายเซ็น/ตราประทับอิเล็กทรอนิกส์ (ต้องอัปโหลดในตั้งค่าร้านก่อน)
   signBlank       Boolean   @default(false) // ช่องลงนามฝั่งร้านเว้นว่าง (ไม่มีลายเซ็น ชื่อ วันที่) — เซ็นชื่อ+วันที่ด้วยมือภายหลัง
   showBank        Boolean   @default(true) // ใบเสนอราคา: แสดงเลขบัญชีธนาคาร
+  showTerms       Boolean   @default(true) // ใบแจ้งหนี้: พิมพ์ข้อความ "เงื่อนไขการชำระเงิน"
+  showPayBox      Boolean   @default(true) // ใบแจ้งหนี้: พิมพ์กล่อง "ช่องทางชำระเงิน" (QR พร้อมเพย์ + บัญชีธนาคาร)
   issuer          Json? // ผู้ออกเอกสาร (หัวเอกสารฝั่งผู้ขาย) แบบสำเนา — null = ข้อมูลร้าน · src/lib/doc-issuer.ts
   /// ใบเสร็จรับเงินมัดจำ (RC ที่ออกจากใบเสนอราคา sourceId = QT) — หักออกจากใบแจ้งหนี้อัตโนมัติเมื่อออกใบแจ้งหนี้ของใบเสนอราคานั้น
   isDeposit       Boolean   @default(false)

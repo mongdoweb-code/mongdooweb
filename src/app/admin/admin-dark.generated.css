@@ -2293,6 +2293,9 @@ html[data-adm-theme="dark"] .sign-form input[type=date] {
 html[data-adm-theme="dark"] .sign-form .sign-mode {
     border: 0
 }
+html[data-adm-theme="dark"] #ivBoxForm .iv-box-h {
+    color: var(--c-ink,#E2E2E2)
+}
 html[data-adm-theme="dark"] .ra-print {
     color: #919EB2
 }

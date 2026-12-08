@@ -70,6 +70,22 @@ export async function setSignDate(f: FormData) {
   refresh();
 }
 
+/** ใบแจ้งหนี้: แสดง/ซ่อน เงื่อนไขการชำระเงิน และกล่องช่องทางชำระเงิน (QR + บัญชี) บนเอกสาร — ไม่กระทบยอด/เลขที่ */
+export async function setInvoiceBoxes(f: FormData) {
+  const admin = await requireAdmin();
+  const id = String(f.get("id") ?? "").slice(0, 40);
+  const d = await prisma.salesDocument.findUnique({ where: { id }, select: { id: true, type: true, docNo: true, showTerms: true, showPayBox: true } });
+  if (!d || d.type !== "INVOICE") return;
+  const pick = (k: string, cur: boolean) => (f.get(k) === "show" ? true : f.get(k) === "hide" ? false : cur);
+  const showTerms = pick("showTerms", d.showTerms), showPayBox = pick("showPayBox", d.showPayBox);
+  await prisma.salesDocument.update({ where: { id }, data: { showTerms, showPayBox } });
+  if (showTerms !== d.showTerms || showPayBox !== d.showPayBox)
+    await logAdmin(admin.id, "DOC", `ใบแจ้งหนี้ ${d.docNo ?? "ฉบับร่าง"}: เงื่อนไขการชำระเงิน ${showTerms ? "แสดง" : "ซ่อน"} · ช่องทางชำระเงิน ${showPayBox ? "แสดง" : "ซ่อน"}`, {
+      diff: { showTerms: [d.showTerms, showTerms], showPayBox: [d.showPayBox, showPayBox] },
+    });
+  refresh();
+}
+
 export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
   const admin = await requireAdmin();
   let p: Payload;
@@ -320,7 +336,7 @@ async function copyToDraft(srcId: string, type: DocTypeT, adminId: string, link:
         ...totalsFor(items, src.discountSatang, vatMode, s.vatRateBp), vatMode, vatRateBp: vatMode === "NONE" ? 0 : s.vatRateBp,
         paymentMethod: src.paymentMethod, paymentTerms: type === src.type ? src.paymentTerms : defaultTerms(s, type) || null, carrier: src.carrier, note: src.note,
         internalNote: src.internalNote, sourceId: link.sourceId ?? null, orderId: link.orderId ?? null,
-        signImage: src.signImage, showBank: src.showBank, signBlank: src.signBlank, issuer: issuerData(src.issuer),
+        signImage: src.signImage, showBank: src.showBank, signBlank: src.signBlank, showTerms: src.showTerms, showPayBox: src.showPayBox, issuer: issuerData(src.issuer),
         items: { create: items },
       },
     });
