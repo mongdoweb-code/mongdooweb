@@ -1,0 +1,125 @@
+/* เมนูซ้ายหลังบ้านแบบ A / B / C (AdminSideNav.tsx) — แถบด้านข้างเป็นสีเข้มเสมอ (.side ไม่ถูกแปลงโดย gen:admin-dark) */
+.side .nv{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:start}
+.side .nv-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.side .nv-search{flex:1;display:flex;align-items:center;gap:8px;background:#1d1d1d;border:1px solid #2e2e2e;border-radius:8px;padding:0 10px;height:36px;min-width:0}
+.side .nv-search:focus-within{border-color:var(--c-orange)}
+.side .nv-search svg{width:16px;height:16px;color:#8d887f;flex-shrink:0}
+.side .nv-search input{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:14px;outline:none}
+.side .nv-search input::placeholder{color:#76716a}
+.side .nv-tool{flex-shrink:0;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:#a9a49a;background:none;border:0;cursor:pointer}
+.side .nv-tool:hover{background:#222;color:#fff}
+.side .nv-tool svg{width:18px;height:18px}
+.side .nv-row{position:relative;display:flex;align-items:center}
+.side .nv-row .nav-i{flex:1;min-width:0}
+.side .nv .nav-i{padding:8px 12px;font-size:14.5px}
+.side .nv .nav-i svg{color:var(--g,#cfcac0)}
+.side .nv-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .nv-sub{font-size:11.5px;font-weight:700;letter-spacing:.3px;color:#76716a;padding:8px 12px 2px}
+.side .nv-empty{font-size:13px;color:#8d887f;padding:8px 12px}
+.side .nv-msg{font-size:12.5px;color:#F5B041;padding:4px 12px}
+/* หัวกลุ่มพับได้ */
+.side .nv-grp{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;font:inherit;font-size:14.5px;font-weight:600;color:#cfcac0;background:none;border:0;border-radius:8px;cursor:pointer;text-align:left}
+.side .nv-grp:hover{background:#222;color:#fff}
+.side .nv-grp svg:first-child{width:20px;height:20px;flex-shrink:0;color:var(--g)}
+.side .nv-grp .badge{background:var(--c-orange);color:#fff;font-size:12px;font-weight:700;min-width:22px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
+.side .nv-chev{width:14px;height:14px;flex-shrink:0;color:#76716a;transition:transform .15s}
+.side .nv-grp[aria-expanded="true"] .nv-chev{transform:rotate(90deg)}
+.side .nv-grp-wrap.has-on>.nv-grp{color:#fff;box-shadow:inset 3px 0 0 var(--g)}
+.side .nv-items{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;margin:2px 0 6px 18px;padding-left:8px;border-left:1px solid #2e2e2e}
+.side .nv-items[hidden]{display:none}
+.side .nv-items .nav-i{font-size:14px}
+.side .nv-items .nav-i svg{width:18px;height:18px}
+/* ปุ่มดาว (แบบ C) */
+.side .nv-star{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:6px;background:none;color:#5f5a53;font-size:15px;cursor:pointer;opacity:0}
+.side .nv-row:hover .nv-star,.side .nv-star:focus-visible,.side .nv-star.on{opacity:1}
+.side .nv-star.on{color:#F5B731}
+.side .nv-star:hover{background:#2a2a2a;color:#F5B731}
+.side .nv-row.has-star .nav-i{padding-right:34px}
+.side .nv-row.has-star .nav-i .badge{margin-right:4px}
+.side .nv-pins{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;padding:6px;margin-bottom:8px;border-radius:10px;background:#1a1a1a;border:1px solid #2a2a2a}
+.side .nv-pins-h{font-size:12px;font-weight:700;color:#F5B731;padding:4px 8px}
+.side .nv-hub::after{content:"›";color:#76716a;font-size:18px;line-height:1;margin-left:6px}
+.side .nv-single .nav-i svg{color:var(--g)}
+
+/* แบบ A ย่อเหลือไอคอน (≥861px) */
+@media (min-width:861px){
+  .shell[data-nav=accordion][data-nav-mini]{--side:72px}
+  .shell[data-nav-mini] .side{padding:16px 10px;overflow:visible}
+  .shell[data-nav-mini] .side .logo{padding:0 0 18px;justify-content:center}
+  .shell[data-nav-mini] .side .logo>div:last-child,.shell[data-nav-mini] .side-foot b{display:none}
+  .shell[data-nav-mini] .side-foot{padding:12px 0 0;text-align:center;font-size:11px}
+  .shell[data-nav-mini] .side .nv-head{justify-content:center}
+  .shell[data-nav-mini] .side .nv-lbl,.shell[data-nav-mini] .side .nv-chev{display:none}
+  .shell[data-nav-mini] .side .nv-grp,.shell[data-nav-mini] .side .nv-single .nav-i{justify-content:center;padding:10px 0;position:relative}
+  .shell[data-nav-mini] .side .nv-grp .badge,.shell[data-nav-mini] .side .nv-single .badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  .shell[data-nav-mini] .side .nv-grp-wrap.has-on>.nv-grp{background:#262626}
+}
+.side .nv-fly{position:fixed;left:64px;z-index:80;min-width:230px;grid-template-columns:minmax(0,1fr);max-height:calc(100vh - 16px);overflow:auto;background:#191919;border:1px solid #333;border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.45);display:grid;gap:1px}
+.side .nv-fly::before{content:"";position:absolute;left:-12px;top:0;bottom:0;width:12px}
+.side .nv-fly-h{font-size:12.5px;font-weight:700;color:var(--g);padding:6px 12px 4px}
+
+/* แบบ B: แถบไอคอน + แผงเมนูย่อย */
+.shell[data-nav=rail]{--side:296px}
+.shell[data-nav=rail][data-nav-nopanel]{--side:80px}
+.shell[data-nav=rail] .side{padding:14px 0 14px 0}
+.shell[data-nav=rail] .side .logo{padding:0 14px 14px}
+.shell[data-nav=rail][data-nav-nopanel] .side .logo{padding:0 0 14px;justify-content:center}
+.shell[data-nav=rail][data-nav-nopanel] .side .logo>div:last-child,.shell[data-nav=rail][data-nav-nopanel] .side-foot b{display:none}
+.shell[data-nav=rail] .side-foot{padding:12px 14px 0}
+.shell[data-nav=rail][data-nav-nopanel] .side-foot{text-align:center;padding:12px 4px 0;font-size:11px}
+.side .nv-b{display:flex;gap:0;flex:1;min-height:0;align-items:stretch}
+.side .rv-rail{width:80px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:0 6px;border-right:1px solid #262626}
+.side .rv-gap{flex:1;min-height:10px}
+.side .rv-btn{position:relative;display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:10px;color:#a9a49a;background:none;border:0;font:inherit;font-size:11px;font-weight:600;cursor:pointer;text-align:center;line-height:1.25}
+.side .rv-btn svg{width:22px;height:22px;color:var(--g)}
+.side .rv-btn:hover{background:#222;color:#fff}
+.side .rv-btn.on{color:#fff}
+.side .rv-btn.on::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--g)}
+.side .rv-btn.pick{background:#262626;color:#fff}
+.side .rv-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .rv-dot{position:absolute;top:3px;right:8px;background:var(--c-orange);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px}
+.side .rv-panel{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-content:start;padding:0 10px;overflow-y:auto}
+.side .rv-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px 12px;border-bottom:2px solid var(--g);margin-bottom:4px}
+.side .rv-head b{color:#fff;font-size:15px}
+.shell[data-nav=rail] .side{overflow:hidden}
+
+/* มือถือ: ใช้เมนูเต็มเสมอ (ไม่ย่อ) */
+@media (max-width:860px){
+  .shell[data-nav] .side .nv-tool[data-nav-mini-btn]{display:none}
+  .shell[data-nav=rail] .side{width:300px}
+}
+
+/* หน้ารวม /admin/hub/<id> (แบบ C) */
+.hub-sec{margin-top:22px}
+.hub-sec h2{font-size:15px;margin:0 0 10px;color:#6b665e;font-weight:700}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hub-card{display:flex;gap:14px;align-items:flex-start;padding:16px;background:#fff;border:1px solid #e6e1d8;border-radius:12px;color:inherit;transition:border-color .15s,box-shadow .15s}
+.hub-card:hover{border-color:#F26B38;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.hub-ic{width:42px;height:42px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:#FDEFE8;color:#F26B38}
+.hub-ic svg{width:22px;height:22px}
+.hub-card b{display:block;font-size:15px;margin-bottom:3px}
+.hub-card small{display:block;font-size:13px;color:#6b665e;line-height:1.5}
+
+/* กล่องเลือกรูปแบบเมนู (ตั้งค่าร้าน) */
+.nvs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.nvs-opt{position:relative;display:grid;gap:8px;padding:10px;border:2px solid #e6e1d8;border-radius:12px;cursor:pointer;background:#fff}
+.nvs-opt:hover{border-color:#f3b59b}
+.nvs-opt:has(input:checked){border-color:#F26B38;box-shadow:0 0 0 3px rgba(242,107,56,.15)}
+.nvs-opt input{position:absolute;top:12px;right:12px;accent-color:#F26B38;width:18px;height:18px}
+.nvs-opt b{font-size:15px}
+.nvs-opt small{font-size:12.5px;color:#6b665e;line-height:1.5}
+.nvs-pv{height:120px;border-radius:8px;background:#111;display:flex;gap:6px;padding:8px;overflow:hidden}
+.nvs-pv i{display:block;height:7px;border-radius:3px;background:#3a3a3a}
+.nvs-pv .o{background:#F26B38}
+.nvs-pv .g{background:#2EBD7A}
+.nvs-pv .p{background:#A78BFA}
+.nvs-pv .y{background:#F5B731}
+.nvs-pv .col{display:grid;gap:5px;align-content:start;width:72px}
+.nvs-pv .rail{display:grid;gap:7px;align-content:start;width:16px}
+.nvs-pv .rail i{height:14px;width:14px;border-radius:4px}
+.nvs-pv .panel{display:grid;gap:5px;align-content:start;width:60px;padding-left:6px;border-left:1px solid #333}
+.nvs-pv .page{flex:1;border-radius:4px;background:#f4f1ec}
+.nvs-pv .head{height:9px;border-radius:3px;background:#262626;display:flex;align-items:center;gap:3px;padding:0 3px}
+.nvs-pv .search{height:10px;border:1px solid #444;border-radius:3px;background:none}
+.nvs-pv .pins{display:grid;gap:4px;padding:4px;border:1px solid #333;border-radius:4px}
+.nvs-pv .ind{margin-left:8px}

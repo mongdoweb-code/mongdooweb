@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { logoutAction } from "../actions";
 import { SideToggle } from "../_components/AdminClient";
 import { AdminNav } from "../_components/AdminNav";
+import { AdminSideNav } from "../_components/AdminSideNav";
+import { cookies } from "next/headers";
+import { NAV_COOKIE, navSections, parseNavPins, parseNavStyle, parseNavUi } from "@/lib/admin-nav";
 import { TopTools } from "../_components/TopTools";
 import { SaveCenter } from "../_components/SaveCenter";
 import { SelectEnhancer } from "@/components/select-enhancer/SelectEnhancer";
@@ -12,6 +15,7 @@ import { menuFor, type MenuBadge } from "@/lib/admin-menu";
 import { QuickBar } from "../_components/QuickBar";
 import { availableQuickItems, parseQuickMenu } from "@/lib/quick-menu";
 import "../lot12.css";
+import "../_components/admin-nav.css";
 import { TypographyStyle } from "@/components/TypographyStyle";
 import { googleFontsUrl, parseTypography, typographyCss } from "@/lib/typography";
 
@@ -31,14 +35,24 @@ export default async function AdminAppLayout({ children }: LayoutProps<"/admin">
     prisma.adminTask.count({ where: { done: false, assigneeId: admin.id, dueAt: { lt: new Date() } } }),
     owner ? prisma.dataRequest.count({ where: { status: "NEW" } }) : 0,
     prisma.stockCount.count({ where: { status: "OPEN" } }),
-    prisma.admin.findUnique({ where: { id: admin.id }, select: { quickMenu: true } }),
+    prisma.admin.findUnique({ where: { id: admin.id }, select: { quickMenu: true, navPins: true } }),
   ]);
   // ตัวอักษรที่ตั้งจากหลังร้าน (ตั้งค่า → ตัวอักษร)
-  const typo = parseTypography((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { typography: true } }))?.typography).admin;
+  const shop = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { typography: true, adminNavStyle: true } });
+  const typo = parseTypography(shop?.typography).admin;
+  // รูปแบบเมนูซ้าย (ตั้งค่าร้าน) — บัญชีที่ต้องเปลี่ยนรหัสผ่านใช้แบบเดิม (เห็นแค่ "บัญชีของฉัน")
+  const navStyle = admin.mustChangePassword ? "classic" : parseNavStyle(shop?.adminNavStyle);
+  const navUi = parseNavUi((await cookies()).get(NAV_COOKIE)?.value);
+  const menu = menuFor(owner);
   // ตัวเลขป้ายข้างเมนู (คีย์ตาม src/lib/admin-menu.ts)
   const badges: Record<MenuBadge, number> = { pending, unpaid, inquiries, claims, docSlips, reviews, waiting, myOverdue, pdpaNew, countsOpen };
   return (
-    <div className="shell">
+    <div
+      className="shell"
+      data-nav={navStyle}
+      data-nav-mini={navStyle === "accordion" && navUi.mini ? "" : undefined}
+      data-nav-nopanel={navStyle === "rail" && !navUi.panel ? "" : undefined}
+    >
       <TypographyStyle css={typographyCss(typo, "admin")} url={googleFontsUrl([typo])} />
       <aside className="side" id="side" aria-label="เมนูหลังร้าน">
         <div className="logo">
@@ -49,17 +63,35 @@ export default async function AdminAppLayout({ children }: LayoutProps<"/admin">
             มองดูเว็บ<small>ระบบหลังร้าน</small>
           </div>
         </div>
-        <AdminNav
-          locked={admin.mustChangePassword}
-          items={menuFor(owner).map((m) => ({
-            href: m.href,
-            label: m.label,
-            icon: <Ico k={m.icon as IconKey} />,
-            group: m.group,
-            ...(m.badge ? { badge: badges[m.badge] } : {}),
-            ...(m.external ? { external: true } : {}),
-          }))}
-        />
+        {navStyle === "classic" ? (
+          <AdminNav
+            locked={admin.mustChangePassword}
+            items={menu.map((m) => ({
+              href: m.href,
+              label: m.label,
+              icon: <Ico k={m.icon as IconKey} />,
+              group: m.group,
+              ...(m.badge ? { badge: badges[m.badge] } : {}),
+              ...(m.external ? { external: true } : {}),
+            }))}
+          />
+        ) : (
+          <AdminSideNav
+            style={navStyle}
+            ui={navUi}
+            pins={parseNavPins(me?.navPins, menu)}
+            sections={navSections(menu).map((s) => ({
+              id: s.id, label: s.label, short: s.short, color: s.color, hub: s.hub, bottom: s.bottom,
+              icon: <Ico k={s.icon as IconKey} />,
+              items: s.items.map((m) => ({
+                key: m.key, href: m.href, label: m.label, sec: m.sec,
+                icon: <Ico k={m.icon as IconKey} />,
+                ...(m.badge && badges[m.badge] ? { badge: badges[m.badge] } : {}),
+                ...(m.external ? { external: true } : {}),
+              })),
+            }))}
+          />
+        )}
         <div className="side-foot">
           <b>{admin.displayName}</b>
           <form action={logoutAction}>

@@ -6743,3 +6743,35 @@ html[data-adm-theme="dark"] .stb-per > a.on {
 html[data-adm-theme="dark"] .stb :focus-visible {
     outline: 2px solid var(--stb-acc)
 }
+/*  src/app/admin/_components/admin-nav.css  */
+html[data-adm-theme="dark"] .hub-sec h2 {
+    color: #AFABA4
+}
+html[data-adm-theme="dark"] .hub-card {
+    background: #1E2127;
+    border: 1px solid #2B2F37;
+    color: inherit
+}
+html[data-adm-theme="dark"] .hub-card:hover {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .hub-ic {
+    background: #241812;
+    color: #F18055
+}
+html[data-adm-theme="dark"] .hub-card small {
+    color: #AFABA4
+}
+html[data-adm-theme="dark"] .nvs-opt {
+    border: 2px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .nvs-opt:hover {
+    border-color: #4E2F22
+}
+html[data-adm-theme="dark"] .nvs-opt:has(input:checked) {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .nvs-opt small {
+    color: #AFABA4
+}
