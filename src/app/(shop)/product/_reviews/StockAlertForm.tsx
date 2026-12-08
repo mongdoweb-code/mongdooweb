@@ -169,10 +169,8 @@ export function StockAlertForm({ slug, line, altHref }: { slug: string; /** ป�
         <span className="sa-bell" aria-hidden="true">
           <BellIcon />
         </span>
-        <div>
-          <p className="sa-kicker">สินค้าหมดชั่วคราว</p>
-          <h2 className="sa-title">อยากได้ชิ้นนี้? ให้เราแจ้งคุณทันทีที่ของเข้า</h2>
-        </div>
+        {/* สถานะ "สินค้าหมดชั่วคราว" แสดงอยู่แล้วที่ป้ายใต้ราคา (.pdp-stock.out) — การ์ดจึงมีแค่หัวข้อ */}
+        <h2 className="sa-title">อยากได้ชิ้นนี้? ให้เราแจ้งคุณทันทีที่ของเข้า</h2>
       </div>
       {crowd}
 
@@ -195,7 +193,7 @@ export function StockAlertForm({ slug, line, altHref }: { slug: string; /** ป�
           </ul>
           <button type="button" className="sa-cta l10-sa-btn" onClick={openForm} aria-expanded="false" aria-controls={`${uid}-form`}>
             <BellIcon />
-            <span>แจ้งเมื่อมีของ</span>
+            <span className="sa-cta-txt">แจ้งเมื่อมีของ</span>
             <small>ใช้เวลาไม่ถึง 10 วินาที</small>
           </button>
         </>

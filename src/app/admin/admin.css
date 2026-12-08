@@ -1873,6 +1873,8 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 /* ---------- ตัวแก้ไขเอกสาร: รูปหน้ารายการ ---------- */
 .de-line{grid-template-columns:24px 22px 56px minmax(0,1fr) auto;grid-template-areas:"h n i m a" "h n i x x" "h n e e e"}
 .ln-img{grid-area:i;position:relative}
+/* ใบแจ้งหนี้/ใบเสร็จ/ใบลดหนี้/ใบส่งของ ไม่พิมพ์รูป → ไม่มีช่องรูปในตัวแก้ไข */
+.de-lines.no-img .de-line{grid-template-columns:24px 22px minmax(0,1fr) auto;grid-template-areas:"h n m a" "h n x x" "h n e e"}
 .ln-img-btn{position:relative;width:56px;height:56px;border:1.5px solid var(--c-line);border-radius:8px;background:#fff;overflow:hidden;display:grid;place-items:center;color:#b9b2a3}
 .ln-img-btn.empty{border-style:dashed}
 .ln-img-btn img{width:100%;height:100%;object-fit:contain}
@@ -1897,6 +1899,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 #ivBoxForm .iv-box-h{flex-basis:100%;font-size:13px;color:var(--c-ink,#222)}
 @media (max-width:860px){
   .de-line{grid-template-columns:22px 56px minmax(0,1fr)!important;grid-template-areas:"n i m" "n i a" "n x x" "n e e"!important}
+  .de-lines.no-img .de-line{grid-template-columns:22px minmax(0,1fr)!important;grid-template-areas:"n m" "n a" "n x" "n e"!important}
 }
 
 /* รายการเอกสาร: พิมพ์ (เทา) · ยกเลิก (ส้มเข้ม) */

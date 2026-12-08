@@ -26,6 +26,8 @@ export type CustSnap = {
   /** ทุกเบอร์ (จัดรูปแบบแล้ว) — เอกสารเก่ามีแค่ phone */ phones?: string[]; fax?: string;
   address?: Addr; shipTo?: { name?: string; phone?: string; address?: Addr } | null;
 };
+/** เอกสารที่พิมพ์รูปสินค้าหน้ารายการ — ใบเสนอราคาเท่านั้น (IV/RC/CN/DO = ตัวอักษรล้วนแบบเอกสารบัญชีสากล) */
+export const docShowsImages = (type: string) => type === "QUOTATION";
 /** img = ลิงก์รูปหน้ารายการ (ว่าง = ไม่แสดง) */
 export type DocLine = { sku: string; name: string; detail: string; unit: string; qtyMilli: number; priceSatang: number; discountSatang: number; img?: string };
 export type ShopHead = {
@@ -210,10 +212,11 @@ export function buildDocParts(d: DocView): DocParts {
       </div></section>`;
 
   const hasDisc = d.items.some((i) => i.discountSatang > 0);
-  // รูปสินค้าหน้ารายการ — มีรูปอย่างน้อย 1 รายการ = เว้นช่องรูปให้ทุกแถว (ชื่อรายการตรงกัน)
-  // ใบเสร็จรับเงิน: แสดงเฉพาะชื่อรายการ (ไม่มีรูป ไม่มีรายละเอียด/สเปก) ให้กระชับเหมือนใบเสร็จทั่วไป
+  // รูปสินค้าหน้ารายการ: เฉพาะใบเสนอราคา (เอกสารขาย/นำเสนอ) — มีรูปอย่างน้อย 1 รายการ = เว้นช่องรูปให้ทุกแถว
+  // ใบแจ้งหนี้ ใบเสร็จ ใบลดหนี้ ใบส่งของ = เอกสารบัญชี/ขนส่ง พิมพ์เป็นตัวอักษรล้วนตามมาตรฐานสากล (docShowsImages)
+  // ใบเสร็จรับเงิน: แสดงเฉพาะชื่อรายการ (ไม่มีรายละเอียด/สเปก) ให้กระชับเหมือนใบเสร็จทั่วไป
   const plain = d.type === "RECEIPT";
-  const hasImg = !plain && d.items.some((i) => i.img);
+  const hasImg = docShowsImages(d.type) && d.items.some((i) => i.img);
   const imgCell = (it: DocLine) => (hasImg ? `<span class="it-img">${it.img ? `<img src="${esc(it.img)}" alt="">` : ""}</span>` : "");
   const isDo = d.type === "DELIVERY";
   const thead = isDo

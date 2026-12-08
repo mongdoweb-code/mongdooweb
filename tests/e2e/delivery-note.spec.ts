@@ -42,9 +42,9 @@ test("ใบเสนอราคา → สร้างใบส่งของ
   doId = page.url().split("/").slice(-2)[0];
   await expect(page.locator(".de-do-hint" + V)).toContainText("ไม่พิมพ์ราคา");
   await expect(page.locator("#payMethod" + V)).toHaveCount(0);
-  // คงแถวค่าส่งไว้ (สินค้า + ค่าส่ง) พร้อมรูปรถขนส่ง — ลบได้ในตัวแก้ไข
+  // คงแถวค่าส่งไว้ (สินค้า + ค่าส่ง) · ใบส่งของไม่พิมพ์รูปสินค้า (เฉพาะใบเสนอราคา) → ไม่มีช่องเลือกรูป
   await expect(page.locator(".de-line" + V)).toHaveCount(2);
-  await expect(page.locator(".de-line" + V).nth(1).locator(".ln-img-btn img")).toHaveAttribute("src", "/img/doc-truck.png");
+  await expect(page.locator(".de-line .ln-img-btn" + V)).toHaveCount(0);
   await page.click(`button:has-text("บันทึกและออกเอกสาร")${V}`);
   await page.waitForURL(/\/admin\/docs\/DELIVERY\/[^/?]+\?issued=1/);
   await expect(page.locator(".dv-title .num" + V)).toHaveText(/^DO\d{4}-\d{5}$/);

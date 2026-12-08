@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { bahtText, calcTotals, lineSatang, money, type DocTypeT, type VatModeT } from "@/lib/doc-calc";
-import type { CustSnap, DocView, ShopHead } from "@/lib/doc-render";
+import { docShowsImages, type CustSnap, type DocView, type ShopHead } from "@/lib/doc-render";
 import { applyIssuer, type Issuer, type SavedIssuer } from "@/lib/doc-issuer";
 import { IssuerBox } from "./IssuerBox";
 import { isValidThaiTaxId } from "@/lib/format";
@@ -417,19 +417,19 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                 <button className="btn btn-primary btn-sm" type="button" onClick={() => setPicker(true)}>+ เลือกสินค้า</button>
               </div>
               <datalist id="units">{lists.units.map((u) => <option key={u} value={u} />)}</datalist>
-              <ol className="de-lines">
+              <ol className={`de-lines${docShowsImages(v.type) ? "" : " no-img"}`}>
                 {v.items.map((l, i) => (
                   <li key={l.key} className={`de-line ${lineBad[i] && (l.name || l.price) ? "has-err" : ""} ${serverBad(`line${i}`) ? "has-err" : ""}`}>
                     <span className="drag-h" aria-hidden="true" />
                     <span className="ln-no">{i + 1}</span>
-                    <ItemImage
+                    {docShowsImages(v.type) && <ItemImage
                       label={`รูปรายการที่ ${i + 1}`}
                       current={lineImgKey(l, products, shop.shipImg ?? SHIP_LINE_IMG)}
                       isDefault={l.image == null}
                       productImgs={(l.productId && products.find((p) => p.id === l.productId)?.imgs) || []}
                       shipDefault={!!(shop.shipImg ?? SHIP_LINE_IMG) && isShipSku(l.sku) && !((l.productId && products.find((p) => p.id === l.productId)?.imgs?.length))}
                       onChange={(image) => setLine(l.key, { image })}
-                    />
+                    />}
                     <div className="ln-main">
                       <ProductInput value={l.name} products={products} onText={(name) => setLine(l.key, { name })}
                         onPick={(p) => setLine(l.key, { productId: p.id, sku: p.sku, name: p.name, unit: p.unit || "ชิ้น", price: priceFor(p, l.qty), image: null })} label={`ชื่อรายการที่ ${i + 1}`} />
