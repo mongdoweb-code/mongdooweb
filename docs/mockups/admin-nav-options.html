@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เมนูหลังบ้าน 3 แบบ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#F26B38;--bg:#141414}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans Thai",system-ui,sans-serif;background:#E9E6DF;color:#1C1C1C;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-bottom:1px solid #E3E0D8;position:sticky;top:0;z-index:5}
+.top h1{font-size:18px}
+.tabs{display:flex;gap:6px}
+.tabs button{padding:8px 16px;border-radius:999px;border:1px solid #E3E0D8;font-weight:600;font-size:14px}
+.tabs button.on{background:#141414;color:#fff;border-color:#141414}
+.hint{font-size:13px;color:#6B6862}
+.wrap{padding:18px 20px}
+.desc{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px;font-size:14px;line-height:1.65}
+.desc b{font-size:16px}
+.desc ul{margin:6px 0 0 20px}
+.desc .c{color:#9C2F22}
+.app{display:flex;height:780px;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.1);background:#F4F2EE}
+.main{flex:1;padding:26px;overflow:auto;min-width:0}
+.main h2{font-size:24px;margin-bottom:4px}
+.main .crumb{font-size:13px;color:#8A867E;margin-bottom:18px}
+.main .ph{background:#fff;border-radius:10px;height:90px;margin-bottom:12px}
+.main .ph.t{height:420px}
+.ic{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* sidebar */
+.side{width:250px;background:var(--bg);color:#CFCAC0;display:flex;flex-direction:column;padding:14px 10px;font-size:14px;flex:0 0 auto;overflow-y:auto;transition:width .2s}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;padding:2px 6px 14px;white-space:nowrap}
+.logo i{width:30px;height:30px;flex:0 0 30px;border-radius:7px;background:var(--or);display:grid;place-items:center}
+.logo i::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff}
+.logo small{display:block;font-size:11px;color:#8d887f;font-weight:400}
+.srch{display:flex;align-items:center;gap:8px;background:#222;border:1px solid #333;border-radius:8px;padding:0 10px;margin:0 2px 10px}
+.srch input{flex:1;min-width:0;background:none;border:0;color:#fff;font:inherit;font-size:13px;padding:8px 0;outline:none}
+.srch kbd{font-size:10.5px;border:1px solid #444;border-radius:4px;padding:0 5px;color:#aaa;font-family:inherit}
+.g{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:8px;font-weight:600;color:#E6E1D8;text-align:left;white-space:nowrap}
+.g:hover{background:#1F1F1F}
+.g .ch{margin-left:auto;width:14px;height:14px;stroke:#777;fill:none;stroke-width:2;transition:transform .15s}
+.grp.open>.g .ch{transform:rotate(90deg)}
+.grp.open>.g{background:#1F1F1F}
+.g.on{background:var(--or)!important;color:#fff}
+.sub{display:none;margin:2px 0 6px 19px;padding-left:12px;border-left:1px solid #333}
+.grp.open>.sub{display:grid;gap:1px}
+.it{display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px;border-radius:6px;color:#BDB7AC;font-size:13.5px;text-align:left}
+.it:hover{background:#222;color:#fff}
+.it.on{background:var(--or);color:#fff;font-weight:600}
+.it mark{background:#5a3a12;color:#ffd9a8;border-radius:3px}
+.bdg{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--or);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.g .bdg{margin-left:6px}
+.g .bdg+.ch{margin-left:auto}
+.sep{height:1px;background:#2a2a2a;margin:8px 4px}
+.lbl{font-size:11px;letter-spacing:.6px;color:#77726A;font-weight:700;padding:10px 10px 4px;white-space:nowrap}
+.coll{display:flex;align-items:center;gap:8px;color:#8d887f;font-size:12.5px;padding:8px 10px;width:100%;white-space:nowrap}
+.coll:hover{color:#fff}
+.foot{margin-top:auto;border-top:1px solid #2a2a2a;padding:12px 8px 2px;font-size:12.5px;color:#8d887f;white-space:nowrap}
+.foot b{display:block;color:#fff;font-size:13.5px}
+.empty{font-size:12.5px;color:#8d887f;padding:8px 10px}
+/* A collapsed */
+.side.mini{width:64px}
+.side.mini .lbl-t,.side.mini .ch,.side.mini .srch,.side.mini .logo div,.side.mini .foot,.side.mini .g .bdg{display:none}
+.side.mini .g{justify-content:center;position:relative}
+.side.mini .grp{position:relative}
+.side.mini .grp>.sub{display:none!important}
+.side.mini .g .dotb{display:block}
+.dotb{display:none;position:absolute;top:5px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--or)}
+.fly{position:fixed;z-index:20;background:#1C1C1C;border:1px solid #333;border-radius:10px;padding:8px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none}
+.fly h6{font-size:12px;color:#8d887f;padding:4px 8px 6px}
+/* B */
+.rail{width:70px;background:#0E0E0E;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:3px;flex:0 0 auto}
+.rail .logo{padding:0 0 10px}
+.rb{width:58px;padding:8px 0 6px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#9E988D;font-size:10.5px;position:relative;text-align:center;line-height:1.2}
+.rb:hover{background:#1c1c1c;color:#fff}
+.rb .ic{width:20px;height:20px}
+.rb.on{background:var(--or);color:#fff}
+.rb .bdg{position:absolute;top:2px;right:6px;margin:0;min-width:16px;height:16px;font-size:10px}
+.panel{width:220px;background:#1A1A1A;border-right:1px solid #262626;padding:14px 10px;color:#CFCAC0;flex:0 0 auto;overflow-y:auto}
+.panel.hide{display:none}
+.panel .ph-h{display:flex;align-items:center;color:#fff;font-size:15px;font-weight:700;padding:2px 8px 10px}
+.panel .ph-h button{margin-left:auto;color:#8d887f;font-size:18px;line-height:1}
+/* C */
+.pin{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;color:#E6E1D8;font-size:13.5px;text-align:left}
+.pin:hover{background:#1F1F1F}
+.pin.on{background:var(--or);color:#fff;font-weight:600}
+.star{margin-left:auto;color:#5f5a52;font-size:14px;padding:0 2px;line-height:1}
+.it .star{margin-left:6px}
+.it .bdg+.star{margin-left:6px}
+.star.yes{color:#F5B731}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.hub button{background:#fff;border:1px solid #E3E0D8;border-radius:10px;padding:14px;display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;font-weight:600;color:#2A2824}
+.hub button:hover{border-color:var(--or)}
+.hub .ic{stroke:var(--or);width:22px;height:22px;flex-basis:22px}
+.note{background:#FFF7E6;border:1px solid #F5D9A6;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;color:#6B4A0E}
+@media (max-width:900px){.app{height:auto;min-height:700px}.main{padding:16px}}
+</style></head>
+<body>
+<div class="top">
+  <h1>เมนูหลังบ้าน — ลองกดใช้งาน 3 แบบ</h1>
+  <div class="tabs" role="tablist">
+    <button data-v="A" class="on">แบบ A · กลุ่มพับได้</button>
+    <button data-v="B">แบบ B · แถบไอคอน + แผงย่อย</button>
+    <button data-v="C">แบบ C · ใช้บ่อย + หน้ารวม</button>
+  </div>
+  <span class="hint">ตัวอย่างนี้ใช้เมนูจริงครบ 56 รายการ · ตัวเลขสีส้ม = งานรอทำ</span>
+</div>
+<div class="wrap">
+  <div class="desc" id="desc"></div>
+  <div class="app" id="app"></div>
+</div>
+<div class="fly" id="fly"></div>
+
+<script>
+const I={
+ home:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',
+ order:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+ box:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+ stock:'<path d="M4 7h16v13H4zM8 7V4h8v3M9 12h6"/>',
+ doc:'<path d="M7 3h8l4 4v14H7zM15 3v4h4"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.4-4.6-3.5-5.5"/>',
+ shop:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+ brush:'<path d="M18 3l3 3-9 9-3-3zM9 12l-4 4a3 3 0 0 0 4 4l4-4"/>'
+};
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24">${I[k]||I.doc}</svg>`;
+const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+
+// เมนูจริง 56 รายการ จัดเป็นกลุ่ม · sec = หัวข้อย่อยในแบบ B · b = ตัวเลขงานรอทำ
+const GROUPS=[
+ {id:"home",t:"ภาพรวม",ic:"home",single:true,items:[{t:"ภาพรวม"}]},
+ {id:"orders",t:"คำสั่งซื้อ",short:"คำสั่งซื้อ",ic:"order",items:[
+   {t:"คำสั่งซื้อ",b:3,sec:"ขาย"},{t:"คำขอจากลูกค้า",b:1,sec:"ขาย"},{t:"เคลม / คืนสินค้า",sec:"หลังการขาย"},{t:"งานที่ต้องทำ",b:1,sec:"หลังการขาย"}]},
+ {id:"products",t:"สินค้า",ic:"box",items:[
+   {t:"สินค้า",sec:"จัดการสินค้า"},{t:"หมวดหมู่สินค้า",sec:"จัดการสินค้า"},{t:"สเปกสินค้าต่อหมวด",sec:"จัดการสินค้า"},
+   {t:"ซื้อคู่กัน",sec:"ขายและแนะนำ"},{t:"จัดเรียงสินค้าหน้าร้าน",sec:"ขายและแนะนำ"},{t:"ข้อความแจ้งเตือนสินค้า",sec:"ขายและแนะนำ"},
+   {t:"รีวิวสินค้า",sec:"ความเห็นลูกค้า"},{t:"รอสินค้าเข้า",sec:"ความเห็นลูกค้า"},{t:"ตรวจรูปภาพ",sec:"สื่อ"}]},
+ {id:"stock",t:"สต็อก & จัดซื้อ",short:"สต็อก",ic:"stock",items:[
+   {t:"สต็อก",sec:"สต็อก"},{t:"นับสต็อกทั้งร้าน",b:1,sec:"สต็อก"},{t:"ใบสั่งซื้อ (PO)",sec:"จัดซื้อ"},{t:"ผู้ขาย",sec:"จัดซื้อ"}]},
+ {id:"docs",t:"เอกสารขาย",short:"เอกสาร",ic:"doc",items:[
+   {t:"ใบเสนอราคา",sec:"เอกสาร"},{t:"ใบแจ้งหนี้",sec:"เอกสาร"},{t:"ใบเสร็จรับเงิน",sec:"เอกสาร"},{t:"ใบลดหนี้ / คืนเงิน",sec:"เอกสาร"},{t:"ใบส่งของ",sec:"เอกสาร"},
+   {t:"สลิปจากลิงก์ใบแจ้งหนี้",sec:"รับชำระ"}]},
+ {id:"cust",t:"ลูกค้า & การตลาด",short:"ลูกค้า",ic:"users",items:[{t:"ลูกค้า",sec:"ลูกค้า"},{t:"คูปองส่วนลด",sec:"การตลาด"}]},
+ {id:"front",t:"หน้าร้าน & เนื้อหา",short:"หน้าร้าน",ic:"shop",hub:true,items:[
+   {t:"สไลด์หน้าแรก",sec:"หน้าแรก"},{t:"หน้าแรก / ความน่าเชื่อถือ",sec:"หน้าแรก"},{t:"หมวดยอดนิยม (หน้าแรก)",sec:"หน้าแรก"},{t:"ทำไมต้องมองดูเว็บ (หน้าแรก)",sec:"หน้าแรก"},
+   {t:"เมนูหน้าร้าน (Navbar)",sec:"เมนูและท้ายเว็บ"},{t:"เมนูหมวดสินค้า (กล่องแนะนำ)",sec:"เมนูและท้ายเว็บ"},{t:"ท้ายเว็บ (Footer)",sec:"เมนูและท้ายเว็บ"},
+   {t:"หน้าเนื้อหา / FAQ",sec:"เนื้อหา"},{t:"ผลงานติดตั้ง",sec:"เนื้อหา"},{t:"วิดีโอ",sec:"เนื้อหา"},{t:"บทความ",sec:"เนื้อหา"},
+   {t:"ค้นหา / คำพ้อง",sec:"SEO"},{t:"Redirect / หน้า 404",sec:"SEO"}]},
+ {id:"report",t:"รายงาน & บัญชี",short:"รายงาน",ic:"chart",items:[
+   {t:"รายงานยอดขาย",sec:"รายงาน"},{t:"ปิดยอดประจำวัน",sec:"รายงาน"},{t:"ลูกหนี้ค้างชำระ",sec:"บัญชี"},{t:"ค่าใช้จ่ายร้าน",sec:"บัญชี"},{t:"ภาษีถูกหัก ณ ที่จ่าย",sec:"บัญชี"}]},
+ {id:"set",t:"ตั้งค่า & ระบบ",short:"ตั้งค่า",ic:"gear",hub:true,bottom:true,items:[
+   {t:"ตั้งค่าร้าน",sec:"ร้าน"},{t:"ขนส่ง & ลิงก์ติดตาม",sec:"ร้าน"},{t:"หน้าเข้าสู่ระบบ",sec:"ร้าน"},
+   {t:"ผู้ใช้หลังบ้าน",sec:"ผู้ใช้และความปลอดภัย"},{t:"บันทึกการใช้งาน",sec:"ผู้ใช้และความปลอดภัย"},{t:"คำขอข้อมูลส่วนบุคคล",sec:"ผู้ใช้และความปลอดภัย"},
+   {t:"แจ้งเตือน LINE",sec:"ระบบ"},{t:"สถานะระบบ",sec:"ระบบ"},{t:"สำรองข้อมูล",sec:"ระบบ"}]},
+ {id:"help",t:"คู่มือการใช้งาน",ic:"help",single:true,bottom:true,items:[{t:"คู่มือการใช้งาน"}]},
+];
+const EXTRA=[{t:"บัญชีของฉัน",ic:"me"},{t:"ดูหน้าร้าน ↗",ic:"ext"}];
+const ALL=GROUPS.flatMap(g=>g.items.map(i=>({...i,g})));
+const sumB=g=>g.items.reduce((s,i)=>s+(i.b||0),0);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const groupOf=t=>ALL.find(i=>i.t===t)?.g;
+
+let view="A", cur="สินค้า", openG=new Set(["products"]), mini=false, q="", bGroup="products", bPanel=true;
+let pins; try{pins=JSON.parse(localStorage.getItem("mdw_mock_pins")||"null")}catch(e){}
+if(!Array.isArray(pins)) pins=["คำสั่งซื้อ","สินค้า","สต็อก","ใบเสนอราคา","ใบเสร็จรับเงิน"];
+const savePins=()=>{try{localStorage.setItem("mdw_mock_pins",JSON.stringify(pins))}catch(e){}};
+
+const DESC={
+ A:`<b>แบบ A — กลุ่มพับได้ (Accordion)</b> <span style="color:#B8491C;font-weight:700">แนะนำ</span>
+ <ul><li>เมนูเหลือ 11 บรรทัด · กดหัวกลุ่มเพื่อกาง/พับ · กลุ่มของหน้าที่เปิดอยู่กางเอง</li>
+ <li>ลองพิมพ์ในช่อง "ค้นหาเมนู" เช่น <i>ใบ</i> หรือ <i>หน้าแรก</i> → เห็นเฉพาะเมนูที่ตรง</li>
+ <li>ลองกด "« ย่อแถบเมนู" → เหลือแต่ไอคอน ชี้เมาส์ที่ไอคอนแล้วเมนูย่อยเด้งออกข้างๆ</li>
+ <li class="c">ไปหน้าที่อยู่คนละกลุ่มต้องกด 2 ครั้ง</li></ul>`,
+ B:`<b>แบบ B — แถบไอคอน + แผงเมนูย่อย 2 ชั้น</b>
+ <ul><li>กดไอคอนซ้ายสุดเพื่อเปลี่ยนหมวด → แผงข้างๆ แสดงเมนูของหมวดนั้น แบ่งหัวข้อย่อย</li>
+ <li>กด × ที่หัวแผงเพื่อซ่อนแผง (เหลือแถบไอคอนแคบ 70px) กดไอคอนอีกครั้งเพื่อเปิด</li>
+ <li class="c">เปลี่ยนหน้าตาจากเดิมมากที่สุด · ตอนเปิดแผงใช้ความกว้างรวม 290px</li></ul>`,
+ C:`<b>แบบ C — ใช้บ่อย (ปักหมุด) + กลุ่มพับ + หน้ารวม</b>
+ <ul><li>ด้านบนเป็น "★ ใช้บ่อย" · กาง "ทุกเมนู" แล้วกด ☆ หลังชื่อเมนูเพื่อปักขึ้นด้านบน (กด ★ อีกครั้งเพื่อเอาออก) — แต่ละคนจัดเองได้</li>
+ <li>"ปรับแต่งหน้าร้าน" และ "ตั้งค่า & ระบบ" เปิดเป็นหน้ารวมแบบปุ่มไอคอน (แทน 22 บรรทัดในแถบ)</li>
+ <li class="c">งานมากที่สุด (หน้ารวม 2 หน้า + ระบบปักหมุดต่อผู้ใช้)</li></ul>`
+};
+
+function mainHtml(){
+ const g=groupOf(cur);
+ if(view==="C" && cur.startsWith("#hub:")){
+   const hg=GROUPS.find(x=>x.id===cur.slice(5));
+   return `<h2>${esc(hg.id==="front"?"ปรับแต่งหน้าร้าน":hg.t)}</h2><div class="crumb">หน้ารวม · เลือกส่วนที่ต้องการแก้ไข</div>
+   <div class="hub">${hg.items.map(i=>`<button data-go="${esc(i.t)}">${ico(hg.ic)}${esc(i.t)}</button>`).join("")}</div>`;
+ }
+ return `<h2>${esc(cur)}</h2><div class="crumb">${g?esc(g.t)+" › ":""}${esc(cur)} · (พื้นที่เนื้อหาของหน้า)</div>
+ <div class="note">หน้าเดิมทุกหน้ายังอยู่ครบ · เปลี่ยนแค่วิธีจัดเมนูด้านซ้าย</div>
+ <div class="ph"></div><div class="ph t"></div>`;
+}
+const logo=`<div class="logo"><i></i><div>มองดูเว็บ<small>ระบบหลังร้าน</small></div></div>`;
+const foot=`<div class="foot"><b>เจ้าของร้าน</b>ออกจากระบบ</div>`;
+const hl=t=>{if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))};
+const itemBtn=(i,star)=>`<button class="it ${i.t===cur?"on":""}" data-go="${esc(i.t)}">${hl(i.t)}${i.b?`<span class="bdg">${i.b}</span>`:""}${star?`<span class="star ${pins.includes(i.t)?"yes":""}" data-pin="${esc(i.t)}" title="ปักหมุด">${pins.includes(i.t)?"★":"☆"}</span>`:""}</button>`;
+
+function groupBlock(g,opts={}){
+ if(g.single){const i=g.items[0];return `<div class="grp"><button class="g ${cur===i.t?"on":""}" data-go="${esc(i.t)}" data-gid="${g.id}">${ico(g.ic)}<span class="lbl-t">${esc(g.t)}</span></button></div>`}
+ const n=sumB(g), open=q?true:openG.has(g.id);
+ const items=q?g.items.filter(i=>i.t.toLowerCase().includes(q.toLowerCase())):g.items;
+ if(q&&!items.length)return "";
+ return `<div class="grp ${open?"open":""}" data-gid="${g.id}"><button class="g" data-tg="${g.id}">${ico(g.ic)}<span class="lbl-t">${esc(g.t)}</span>${n?`<span class="bdg">${n}</span>`:""}${CH}${n?'<span class="dotb"></span>':""}</button>
+ <div class="sub">${items.map(i=>itemBtn(i,opts.star)).join("")}</div></div>`;
+}
+
+function renderA(){
+ const top=GROUPS.filter(g=>!g.bottom), bot=GROUPS.filter(g=>g.bottom);
+ const body=top.map(g=>groupBlock(g)).join("")+'<div class="sep"></div>'+bot.map(g=>groupBlock(g)).join("");
+ return `<aside class="side ${mini?"mini":""}" id="sideA">${logo}
+  <label class="srch">⌕<input id="q" placeholder="ค้นหาเมนู…" value="${esc(q)}"><kbd>Ctrl K</kbd></label>
+  <nav>${body||'<div class="empty">ไม่พบเมนู</div>'}</nav>
+  <button class="coll" data-mini>${mini?"»":"« ย่อแถบเมนู"}</button>${foot}</aside><main class="main">${mainHtml()}</main>`;
+}
+function renderB(){
+ const rb=g=>{const n=sumB(g);return `<button class="rb ${bGroup===g.id?"on":""}" data-rail="${g.id}" title="${esc(g.t)}">${n?`<span class="bdg">${n}</span>`:""}${ico(g.ic)}${esc(g.short||g.t)}</button>`};
+ const g=GROUPS.find(x=>x.id===bGroup);
+ let secs=[];g.items.forEach(i=>{const s=i.sec||"";let e=secs.find(x=>x.s===s);if(!e)secs.push(e={s,items:[]});e.items.push(i)});
+ const panel=`<div class="panel ${bPanel?"":"hide"}"><div class="ph-h">${esc(g.t)}<button data-pclose title="ซ่อนแผง">×</button></div>
+  ${secs.map(s=>`${s.s&&secs.length>1?`<div class="lbl">${esc(s.s)}</div>`:""}${s.items.map(i=>itemBtn(i)).join("")}`).join("")}</div>`;
+ return `<aside class="rail"><div class="logo"><i></i></div>${GROUPS.filter(x=>!x.bottom).map(rb).join("")}<div style="margin-top:auto"></div>${GROUPS.filter(x=>x.bottom).map(rb).join("")}
+  <button class="rb" title="บัญชีของฉัน">${ico("me")}บัญชี</button></aside>${panel}<main class="main">${mainHtml()}</main>`;
+}
+function renderC(){
+ const pinned=pins.map(t=>ALL.find(i=>i.t===t)).filter(Boolean);
+ const groups=GROUPS.filter(g=>!g.hub&&!g.single&&!g.bottom).map(g=>groupBlock(g,{star:true})).join("");
+ return `<aside class="side">${logo}
+  <label class="srch">⌕<input id="q" placeholder="ค้นหาเมนู…" value="${esc(q)}"><kbd>Ctrl K</kbd></label>
+  <button class="g ${cur==="ภาพรวม"?"on":""}" data-go="ภาพรวม">${ico("home")}ภาพรวม</button>
+  <div class="lbl">★ ใช้บ่อย</div>
+  ${pinned.length?pinned.map(i=>`<button class="pin ${i.t===cur?"on":""}" data-go="${esc(i.t)}">${ico(i.g.ic)}${esc(i.t)}${i.b?`<span class="bdg">${i.b}</span>`:""}</button>`).join(""):'<div class="empty">ยังไม่มี — กด ☆ หลังชื่อเมนู</div>'}
+  <div class="sep"></div><div class="lbl">ทุกเมนู</div>${groups}
+  <div class="sep"></div>
+  <button class="g ${cur==="#hub:front"?"on":""}" data-hub="front">${ico("brush")}ปรับแต่งหน้าร้าน ›</button>
+  <button class="g ${cur==="#hub:set"?"on":""}" data-hub="set">${ico("gear")}ตั้งค่า &amp; ระบบ ›</button>
+  <button class="g ${cur==="คู่มือการใช้งาน"?"on":""}" data-go="คู่มือการใช้งาน">${ico("help")}คู่มือการใช้งาน</button>
+  ${foot}</aside><main class="main">${mainHtml()}</main>`;
+}
+function render(keepFocus){
+ const app=document.getElementById("app");
+ app.innerHTML=view==="A"?renderA():view==="B"?renderB():renderC();
+ document.getElementById("desc").innerHTML=DESC[view];
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ if(keepFocus){const i=document.getElementById("q");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+}
+function go(t){
+ cur=t;q="";
+ const g=groupOf(t);if(g){openG.add(g.id);bGroup=g.id}
+ render();
+}
+document.addEventListener("click",e=>{
+ const pin=e.target.closest("[data-pin]");
+ if(pin){e.stopPropagation();const t=pin.dataset.pin;pins=pins.includes(t)?pins.filter(x=>x!==t):[...pins,t].slice(0,10);savePins();render();return}
+ const tab=e.target.closest(".tabs button");if(tab){view=tab.dataset.v;q="";hideFly();render();return}
+ const goB=e.target.closest("[data-go]");if(goB){hideFly();go(goB.dataset.go);return}
+ const tg=e.target.closest("[data-tg]");if(tg){const id=tg.dataset.tg;if(mini&&view==="A"){return}openG.has(id)?openG.delete(id):openG.add(id);render();return}
+ const rl=e.target.closest("[data-rail]");if(rl){if(bGroup===rl.dataset.rail)bPanel=!bPanel;else{bGroup=rl.dataset.rail;bPanel=true}render();return}
+ if(e.target.closest("[data-pclose]")){bPanel=false;render();return}
+ const hb=e.target.closest("[data-hub]");if(hb){cur="#hub:"+hb.dataset.hub;render();return}
+ if(e.target.closest("[data-mini]")){mini=!mini;hideFly();render();return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.trim();render(true)}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){const i=document.getElementById("q");if(i){e.preventDefault();i.focus()}}});
+// แบบ A ย่อแถบ: ชี้ไอคอนกลุ่ม → เมนูย่อยเด้งออก
+const fly=document.getElementById("fly");let flyT;
+function hideFly(){fly.style.display="none"}
+document.addEventListener("mouseover",e=>{
+ if(view!=="A"||!mini)return;
+ const grp=e.target.closest(".side.mini .grp");
+ if(grp){clearTimeout(flyT);const g=GROUPS.find(x=>x.id===grp.dataset.gid);const r=grp.getBoundingClientRect();
+   fly.innerHTML=`<h6>${esc(g.t)}</h6>${g.items.map(i=>itemBtn(i)).join("")}`;
+   fly.style.display="block";fly.style.left=(r.right+6)+"px";fly.style.top=Math.min(r.top,innerHeight-fly.offsetHeight-10)+"px";return}
+ if(e.target.closest("#fly"))clearTimeout(flyT);
+});
+document.addEventListener("mouseout",e=>{
+ if(view!=="A"||!mini)return;
+ const to=e.relatedTarget;
+ if(to&&(to.closest?.(".side.mini .grp")||to.closest?.("#fly")))return;
+ if(e.target.closest(".side.mini .grp")||e.target.closest("#fly")){clearTimeout(flyT);flyT=setTimeout(hideFly,300)}
+});
+render();
+</script>
+</body></html>
