@@ -7,6 +7,8 @@ import { mediaUrl } from "@/lib/media";
 import { BANKS, getSettings, parseBankAccounts, parseShippingTiers } from "@/lib/settings";
 import { SettingsForm } from "./SettingsForm";
 import { CheckoutSettings } from "./CheckoutSettings";
+import { NavStyleBox } from "./NavStyleBox";
+import { parseNavStyle } from "@/lib/admin-nav";
 import { DEFAULT_TEMPLATES, TEMPLATE_LABEL, TEMPLATE_VARS, smtpStatus } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { parseRemoteZips, parseWeightTiers } from "@/lib/shipping";
@@ -33,6 +35,7 @@ export default async function SettingsPage() {
           <Link className="btn btn-outline" href="/admin/system">สถานะระบบ / สำรองข้อมูล</Link>
         </div>
       </div>
+      <NavStyleBox value={parseNavStyle(s.adminNavStyle)} />
       <SettingsForm
           banks={BANKS}
           v={{

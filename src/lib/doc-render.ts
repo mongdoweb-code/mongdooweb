@@ -60,6 +60,8 @@ export type DocView = {
   signImage?: boolean; showBank?: boolean;
   /** ช่องลงนามฝั่งร้านเว้นว่าง (เซ็นชื่อ+วันที่ด้วยมือภายหลัง) */
   signBlank?: boolean;
+  /** ใบแจ้งหนี้: false = ไม่พิมพ์เงื่อนไขการชำระเงิน / กล่องช่องทางชำระเงิน */
+  showTerms?: boolean; showPayBox?: boolean;
   /** ตัวอย่างในตัวแก้ไข: แสดงลายเซ็นแม้เป็นฉบับร่าง (มีลายน้ำ "ฉบับร่าง" — พิมพ์จริงยังต้องออกเอกสารก่อน) */
   previewSign?: boolean;
 };
@@ -236,6 +238,7 @@ export function buildDocParts(d: DocView): DocParts {
       ${bankOn ? `<div class="pay-main"><div class="pay-hd"><h5>ช่องทางชำระเงิน (เมื่อยืนยันสั่งซื้อ)</h5></div>${bankList(s.banks)}</div>` : ""}
       </div></div>`;
   }
+  if (d.type === "INVOICE" && d.showPayBox === false) payBox = "";
   if (d.type === "INVOICE" && d.online && payBox) {
     payBox = payBox.replace('<div class="mut">', `<div class="mut">ดูใบแจ้งหนี้และแนบสลิปออนไลน์: สแกน QR มุมขวาล่าง · `);
   }
@@ -243,7 +246,7 @@ export function buildDocParts(d: DocView): DocParts {
     payBox = `<div class="sh-paid"><b>${d.deposit ? "ได้รับเงินมัดจำถูกต้องแล้ว" : "ได้รับเงินถูกต้องแล้ว"}</b> ชำระโดย ${esc(d.paymentMethod || "—")}${d.payRef ? ` · อ้างอิง ${esc(d.payRef)}` : ""}${
       d.wht ? `<dl class="sh-wht"><dt>ยอดตามใบเสร็จ</dt><dd>${money(t.grand)}</dd><dt>หักภาษี ณ ที่จ่าย ${d.wht.rateBp / 100}%${d.wht.certNo ? ` <small>(หนังสือรับรองเลขที่ ${esc(d.wht.certNo)})</small>` : ""}</dt><dd>${money(d.wht.satang)}</dd><dt><b>รับเงินสุทธิ</b></dt><dd><b>${money(t.grand - d.wht.satang)}</b></dd></dl>` : ""
     }</div>`;
-  const terms = d.paymentTerms.trim(), note = d.note.trim();
+  const terms = d.type === "INVOICE" && d.showTerms === false ? "" : d.paymentTerms.trim(), note = d.note.trim();
   // ช่องลงนาม: ฝั่งร้านใส่วันที่ให้ (วันที่ลงนามที่ตั้งไว้ หรือวันที่เอกสาร) · ฝั่งลูกค้าเว้นให้เขียนเอง
   const signDay = d.signDate || d.issueDate;
   // ลายเซ็น/ตราประทับฝั่งร้าน: เฉพาะเอกสารที่ออกแล้ว (ฉบับร่างไม่พิมพ์ — กันนำร่างไปใช้แทนเอกสารจริง)

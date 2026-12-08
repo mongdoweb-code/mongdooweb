@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/settings";
 import { ConfirmSubmit } from "../../../../_components/AdminClient";
 import { DocSheets } from "../../../../_components/DocSheets";
 import { LabelOptions } from "../../../../_components/LabelOptions";
-import { acceptQuote, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate } from "../../actions";
+import { acceptQuote, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate, setInvoiceBoxes } from "../../actions";
 import { DepositForm, PaymentForm, QuoteToReceiptForm, VoidForm } from "../../DocForms";
 import { DocOnline } from "../../DocOnline";
 import { WorkPanel } from "../../WorkTag";
@@ -258,6 +258,27 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
                 </div>
               </form>
               <small className="sub">วันที่ใช้เมื่อเลือกแบบแรก · ค่าเริ่มต้น = วันที่เอกสาร{!s.signatureKey ? " · อัปโหลดลายเซ็นได้ที่ ตั้งค่าร้าน" : ""}</small>
+            </section>
+          )}
+
+          {d.type === "INVOICE" && d.status !== "VOID" && (
+            <section className="dv-sec">
+              <h3>ข้อมูลการชำระเงินบนเอกสาร</h3>
+              <form action={setInvoiceBoxes} className="sign-form" id="ivBoxForm">
+                <input type="hidden" name="id" value={d.id} />
+                <fieldset className="sign-mode" aria-label="เงื่อนไขการชำระเงิน">
+                  <b className="iv-box-h">เงื่อนไขการชำระเงิน{d.paymentTerms?.trim() ? "" : " (ยังไม่ได้กรอก)"}</b>
+                  <label className="chk-row"><input type="radio" name="showTerms" value="show" defaultChecked={d.showTerms} /> แสดง</label>
+                  <label className="chk-row"><input type="radio" name="showTerms" value="hide" defaultChecked={!d.showTerms} /> ซ่อน</label>
+                </fieldset>
+                <fieldset className="sign-mode" aria-label="ช่องทางชำระเงิน">
+                  <b className="iv-box-h">ช่องทางชำระเงิน (QR พร้อมเพย์ + บัญชีธนาคาร)</b>
+                  <label className="chk-row"><input type="radio" name="showPayBox" value="show" defaultChecked={d.showPayBox} /> แสดง</label>
+                  <label className="chk-row"><input type="radio" name="showPayBox" value="hide" defaultChecked={!d.showPayBox} /> ซ่อน</label>
+                </fieldset>
+                <button className="btn btn-outline btn-sm" type="submit" data-iv-box-save>บันทึก</button>
+              </form>
+              <small className="sub">มีผลกับหน้าพิมพ์/PDF และลิงก์ที่ส่งให้ลูกค้า · ไม่กระทบยอดเงินหรือเลขที่เอกสาร</small>
             </section>
           )}
 

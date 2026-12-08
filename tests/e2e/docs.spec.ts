@@ -45,8 +45,10 @@ test("วงจร QT → IV → รับชำระบางส่วน/ค�
   const grand = Number(grandText);
   expect(grand).toBeGreaterThan(1000);
   // หน้าเอกสาร: หัว "ใบแจ้งหนี้" วรรณยุกต์ไม่ถูกตัด (กล่องหัวสูงพอ) · กล่องชำระเงินแบบใหม่ ไม่มีบรรทัด "โอนแล้วกรุณาแจ้งสลิป"
-  const sheet = page.locator(".sheet").first();
+  // เฉพาะแผ่นที่แสดงจริง — ระหว่างแบ่งหน้า แผ่นวัดขนาดใน #docMeasure (ซ่อน) อาจเป็น .sheet ตัวแรกของหน้า
+  const sheet = page.locator(":is(.pv-sheets, .pp-sheets) .sheet").first();
   await expect(sheet.locator(".sh-title")).toContainText("ใบแจ้งหนี้ / ใบวางบิล");
+  await expect(sheet.locator(".sh-title")).toBeVisible();
   const [title, body] = await Promise.all([sheet.locator(".sh-title").boundingBox(), sheet.locator(".sh-body").boundingBox()]);
   expect(title!.y).toBeGreaterThanOrEqual(body!.y);
   const lh = await sheet.locator(".sh-title").evaluate((e) => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize));

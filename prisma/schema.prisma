@@ -52,6 +52,7 @@ model Admin {
   sessions   AdminSession[]
 
   notifSeenAt    DateTime? // อ่านศูนย์แจ้งเตือนถึงเวลานี้ (A28)
+  navPins        Json? // เมนูซ้ายแบบ C: เมนู "ใช้บ่อย" ที่ปักไว้ ["orders", …] (คีย์ใน src/lib/admin-menu.ts) — null = ค่าเริ่มต้น (src/lib/admin-nav.ts)
   quickMenu      Json? // แถบเมนูด่วนด้านบน: ["qt-new", …] — null = ค่าเริ่มต้น (src/lib/quick-menu.ts)
   notes          InternalNote[]
   tasksCreated   AdminTask[]     @relation("TaskCreator")
@@ -440,6 +441,7 @@ model ShopSetting {
   carriers       Json    @default("{}") // ขนส่ง + ลิงก์ติดตามพัสดุ (src/lib/carriers.ts) — {} = รายการเริ่มต้น
   carrierHealth  Json    @default("{}") // ผลตรวจลิงก์ติดตามพัสดุอัตโนมัติ (src/lib/carrier-health.ts) ต่อ id ขนส่ง
   pairs          Json    @default("{}") // ซื้อคู่กัน ทั้งร้าน: เปิด/หัวข้อ/จำนวน/แหล่งคู่อัตโนมัติ/เตือนในตะกร้า/สินค้าหมวดเดียวกัน (src/lib/pairs.ts)
+  adminNavStyle  String  @default("classic") // รูปแบบเมนูซ้ายหลังบ้าน: classic | accordion (A) | rail (B) | pinned (C) — src/lib/admin-nav.ts
   quotePayInfo   Boolean @default(true) // ใบเสนอราคา: แสดงบัญชีธนาคาร
   quoteOnlineQr  Boolean @default(true) // ใบเสนอราคา/ใบแจ้งหนี้: QR เปิดดู/ยืนยันออนไลน์
   docTagline     String? @db.Text // แถบข้อความท้ายเอกสารทุกใบ (null = ข้อความเดิม DOC_TAGLINE)
@@ -719,6 +721,8 @@ model SalesDocument {
   signImage       Boolean   @default(true) // ใส่ลายเซ็น/ตราประทับอิเล็กทรอนิกส์ (ต้องอัปโหลดในตั้งค่าร้านก่อน)
   signBlank       Boolean   @default(false) // ช่องลงนามฝั่งร้านเว้นว่าง (ไม่มีลายเซ็น ชื่อ วันที่) — เซ็นชื่อ+วันที่ด้วยมือภายหลัง
   showBank        Boolean   @default(true) // ใบเสนอราคา: แสดงเลขบัญชีธนาคาร
+  showTerms       Boolean   @default(true) // ใบแจ้งหนี้: พิมพ์ข้อความ "เงื่อนไขการชำระเงิน"
+  showPayBox      Boolean   @default(true) // ใบแจ้งหนี้: พิมพ์กล่อง "ช่องทางชำระเงิน" (QR พร้อมเพย์ + บัญชีธนาคาร)
   issuer          Json? // ผู้ออกเอกสาร (หัวเอกสารฝั่งผู้ขาย) แบบสำเนา — null = ข้อมูลร้าน · src/lib/doc-issuer.ts
   /// ใบเสร็จรับเงินมัดจำ (RC ที่ออกจากใบเสนอราคา sourceId = QT) — หักออกจากใบแจ้งหนี้อัตโนมัติเมื่อออกใบแจ้งหนี้ของใบเสนอราคานั้น
   isDeposit       Boolean   @default(false)
