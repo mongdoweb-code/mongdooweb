@@ -23,7 +23,7 @@ export const OUT = "src/app/(shop)/shop-dark.generated.css";
 export const CHECKOUT_SOURCES = ["src/app/(checkout)/checkout.css", "src/components/select-enhancer/select-enhancer.css"];
 export const CHECKOUT_OUT = "src/app/(checkout)/checkout-dark.generated.css";
 export const ROOT = 'html[data-theme="dark"]';
-export const EXCLUDE = /\bimg\b|\.ph\b|\.thumb\b|\.ci-thumb|\.cat-media|\.ccar-img|\.pi-slides|\.lb-stage|\.lb-thumb|\.pdp-thumbs button|\.f-qr|qr|\.logo-mark|\.slide|\.s-[a-z]|\.slider|\.sheet\b|\.sh-|\.label\b|\.bk-ic/;
+export const EXCLUDE = /\bimg\b|\.ph\b|\.thumb\b|\.ci-thumb|\.cat-media|\.ccar-img|\.pi-slides|\.lb-stage|\.lb-thumb|\.pdp-thumbs button|\.f-qr|qr|\.logo-mark|\.slide|\.s-[a-z]|\.slider|\.sheet\b|\.sh-|\.label\b|\.bk-ic|\.sa-cta-txt/;
 
 /** ตัวแปรสีที่ความหมายเปลี่ยนตามบทบาท: ตัวอักษรสีดำ (var(--c-black)) → สีตัวอักษรของธีม */
 const fixVar = (prop, value, role) => (role === "text" && /var\(--c-black\)/.test(value) ? value.replace(/var\(--c-black\)/g, "var(--c-ink)") : null);

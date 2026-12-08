@@ -193,7 +193,7 @@ export function StockAlertForm({ slug, line, altHref }: { slug: string; /** ป�
           </ul>
           <button type="button" className="sa-cta l10-sa-btn" onClick={openForm} aria-expanded="false" aria-controls={`${uid}-form`}>
             <BellIcon />
-            <span>แจ้งเมื่อมีของ</span>
+            <span className="sa-cta-txt">แจ้งเมื่อมีของ</span>
             <small>ใช้เวลาไม่ถึง 10 วินาที</small>
           </button>
         </>

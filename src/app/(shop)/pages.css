@@ -639,6 +639,13 @@ a.pb-nm:hover{color:var(--c-orange)}
 .sa-cta:hover{background:#9A3412}
 .sa-cta:hover .sa-ic{animation:saRing 1s ease-in-out}
 .sa-cta:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.sa-cta-txt{display:inline-block;padding-block:.12em;margin-block:-.12em;color:#FFFFFF}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .sa-cta-txt{color:transparent;background:linear-gradient(100deg,#FFFFFF 0%,#FFFFFF 22%,#FFDDB0 36%,#FFF1A8 50%,#FFDDB0 64%,#FFFFFF 78%,#FFFFFF 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:saTextFlow 3.2s linear infinite}
+  .sa-cta:hover .sa-cta-txt{animation-duration:1.6s}
+}
+@keyframes saTextFlow{from{background-position:100% 0}to{background-position:-150% 0}}
+@media (forced-colors:active){.sa-cta-txt{color:ButtonText;background:none;animation:none}}
 .sa-cta:disabled{cursor:progress;opacity:.8}
 .sa-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .sa-line{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#00843D;color:#FFFFFF;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s}
@@ -682,7 +689,7 @@ a.pb-nm:hover{color:var(--c-orange)}
 @keyframes saPulse{0%{opacity:.55;transform:scale(.85)}80%,100%{opacity:0;transform:scale(1.35)}}
 @keyframes saDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){
-  .sa-bell .sa-ic,.sa-cta:hover .sa-ic,.pdp-stock-dot::after{animation:none}
+  .sa-bell .sa-ic,.sa-cta:hover .sa-ic,.pdp-stock-dot::after,.sa-cta-txt{animation:none}
   .sa-check circle,.sa-check path{animation:none;stroke-dashoffset:0}
 }
 @media (max-width:560px){
