@@ -1656,33 +1656,24 @@ html[data-theme="dark"] .pdp-stock-dot::after {
     border: 2px solid #D92D20
 }
 html[data-theme="dark"] .sa-card {
-    border: 1.5px solid #503324;
-    background: linear-gradient(140deg,#271A13 0%,#1E2127 58%)
-}
-html[data-theme="dark"] .sa-card::before {
-    background: radial-gradient(circle,rgba(242,107,56,.20),rgba(242,107,56,0) 70%)
+    border: 1.5px solid var(--c-line);
+    border-left: 3px solid var(--c-orange);
+    background: #25221A
 }
 html[data-theme="dark"] .sa-bell {
-    color: #FFFFFF;
-    background: linear-gradient(140deg,#EE5A24,#B23A12)
-}
-html[data-theme="dark"] .sa-bell::after {
-    border: 2px solid #EE5A24
+    color: #EE7E58;
+    background: #231711
 }
 html[data-theme="dark"] .sa-ic {
     fill: none;
     stroke: currentColor
-}
-html[data-theme="dark"] .sa-kicker {
-    color: #E9675D;
-    background: #251412
 }
 html[data-theme="dark"] .sa-title {
     color: var(--c-ink)
 }
 html[data-theme="dark"] .sa-crowd {
     background: #1E2127;
-    border: 1px solid #4F3527;
+    border: 1px solid var(--c-line);
     color: #C49683
 }
 html[data-theme="dark"] .sa-crowd b {
@@ -1699,19 +1690,18 @@ html[data-theme="dark"] .sa-avs i:nth-child(2) {
     background: linear-gradient(140deg,#0B170F,#16A34A)
 }
 html[data-theme="dark"] .sa-perks {
-    color: #D1CDC9
+    color: var(--c-muted)
 }
 html[data-theme="dark"] .sa-perks li::before {
-    background: #121C16;
     color: #66E0AA
 }
 html[data-theme="dark"] .sa-cta {
     border: 0;
     color: #FFFFFF;
-    background: linear-gradient(95deg,#C93F14 0%,#B23A12 55%,#9C3010 100%)
+    background: #C2410C
 }
-html[data-theme="dark"] .sa-cta::after {
-    background: linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0))
+html[data-theme="dark"] .sa-cta:hover {
+    background: #9A3412
 }
 html[data-theme="dark"] .sa-cta:focus-visible {
     outline: 3px solid #F59E0B
@@ -1731,23 +1721,24 @@ html[data-theme="dark"] .sa-alt:hover {
     border-bottom-color: #A8350F
 }
 html[data-theme="dark"] .sa-card .sa-form {
-    background: transparent
+    background: transparent;
+    border: 0
 }
 html[data-theme="dark"] .sa-step {
     color: #D1CDC9
 }
 html[data-theme="dark"] .sa-tab {
-    border: 1.5px solid #2B2F37;
+    border: 1.5px solid var(--c-line);
     background: #1E2127;
     color: #D1CDC9
 }
 html[data-theme="dark"] .sa-tab:hover {
-    border-color: #482F24
+    border-color: #3B3935
 }
 html[data-theme="dark"] .sa-tab.on {
-    border-color: #B23A12;
-    background: #261912;
-    color: #EE7B58
+    border-color: #C2410C;
+    background: #281A13;
+    color: #EC7F5B
 }
 html[data-theme="dark"] .sa-tab:focus-visible {
     outline: 3px solid #F59E0B
@@ -1756,21 +1747,21 @@ html[data-theme="dark"] .sa-dot {
     background: #16A34A
 }
 html[data-theme="dark"] .sa-card .sa-field input {
-    border: 1.5px solid #2B2F37;
+    border: 1.5px solid var(--c-line);
     background: #1E2127
 }
 html[data-theme="dark"] .sa-card .sa-field input:focus {
     outline: none;
-    border-color: #B23A12
+    border-color: #C2410C
 }
 html[data-theme="dark"] .sa-card .sa-field.err input {
     border-color: #D92D20
 }
 html[data-theme="dark"] .sa-card .sa-name label {
-    color: #ACA9A4
+    color: var(--c-muted)
 }
 html[data-theme="dark"] .sa-privacy {
-    color: #ACA9A4
+    color: var(--c-muted)
 }
 html[data-theme="dark"] .sa-privacy a {
     color: inherit
@@ -1790,11 +1781,8 @@ html[data-theme="dark"] .sa-link {
     color: #6BDCA1
 }
 html[data-theme="dark"] .sa-card.is-done {
-    border-color: #2E4536;
-    background: linear-gradient(140deg,#162019 0%,#1E2127 60%)
-}
-html[data-theme="dark"] .sa-card.is-done::before {
-    background: radial-gradient(circle,rgba(22,163,74,.16),rgba(22,163,74,0) 70%)
+    border-left-color: #17734A;
+    background: #19241D
 }
 html[data-theme="dark"] .sa-card .sa-ok {
     background: none;
