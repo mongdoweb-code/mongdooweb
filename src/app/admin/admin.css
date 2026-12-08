@@ -2147,30 +2147,59 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .ra .bolt-ic{margin:0;width:16px;height:16px}
 .qd-kicker .bolt-ic{margin-right:5px}
 
-/* ---------- ช่องทางชำระเงินบนเอกสาร (ใบแจ้งหนี้ + ใบเสนอราคา): หัวข้อ + ยอด · ชื่อบัญชี · ธนาคารพร้อมไอคอน ---------- */
-.sh-ivpay{align-items:stretch;gap:4mm;padding:3mm 3.5mm}
-.sh-ppqr{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2mm;flex-shrink:0;padding-right:4mm;border-right:.2mm solid #e3e3e3}
-.sh-ppqr figcaption{font-size:7.2pt;line-height:1.35;color:#555;text-align:center;max-width:30mm}
-.sh-ppqr figcaption b{display:block;color:#161616;font-size:7.8pt}
-.pay-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.4mm}
+/* ---------- ช่องทางชำระเงินบนเอกสาร (ใบแจ้งหนี้ + ใบเสนอราคา) — 3 แบบ (ตั้งค่าร้าน → เอกสารขาย): .pb-A กะทัดรัด · .pb-B บัญชีวางคู่กัน · .pb-C มินิมอล ----------
+   โลโก้ธนาคารจริง 2D (src/lib/bank-logos.ts) ในวงกลมสีประจำธนาคาร .bk-ic.bk-<CODE> */
+.sh-ivpay{align-items:center;gap:3mm;padding:2mm 2.6mm}
+.sh-ppqr{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm;flex-shrink:0;padding-right:3mm;border-right:.2mm solid #e8e8e8}
+.sh-ppqr .sh-qr{width:19mm;height:19mm}
+.sh-ppqr figcaption{font-size:6.6pt;line-height:1.3;color:#555;text-align:center;max-width:26mm}
+.sh-ppqr figcaption b{display:block;color:#161616;font-size:7pt;font-weight:600}
+.sh-ppqr figcaption span{display:block}
+.pay-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.8mm}
 .sh-qpay > div{flex:1;min-width:0}
-.pay-hd{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding-bottom:1.4mm;border-bottom:.25mm solid #e3e3e3}
-.sh-pay .pay-hd h5{margin:0;font-size:9.6pt;font-weight:800;line-height:1.4}
-.pay-amt{flex-shrink:0;background:#E8F6EE;border:.25mm solid #86CBA2;color:#155D34;border-radius:1.6mm;padding:.5mm 2.4mm;font-size:8pt;white-space:nowrap;line-height:1.5}
-.pay-amt b{font-size:9.6pt;font-variant-numeric:tabular-nums}
-.bk-holder{font-size:8.4pt;color:#555}
+.pay-hd{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-bottom:.8mm;border-bottom:.2mm solid #eee}
+.sh-pay .pay-hd h5{margin:0;font-size:8.8pt;font-weight:800;line-height:1.45}
+.pay-amt{flex-shrink:0;background:#E8F6EE;border:.25mm solid #86CBA2;color:#155D34;border-radius:1.6mm;padding:.1mm 1.8mm;font-size:7.4pt;white-space:nowrap;line-height:1.5}
+.pay-amt b{font-size:8.6pt;font-variant-numeric:tabular-nums}
+.bk-holder{font-size:7.6pt;color:#555;line-height:1.4}
 .bk-holder b{color:#161616;font-weight:700}
 .bk-list{list-style:none;margin:0;padding:0}
-.bk-list li{display:grid;grid-template-columns:6.2mm minmax(0,1fr) auto;align-items:center;column-gap:2.6mm;padding:1.3mm 0;border-top:.2mm dashed #dedede}
-.bk-list li:first-child{border-top:0;padding-top:.6mm}
-.bk-ic{width:6.2mm;height:6.2mm;border-radius:50%;display:grid;place-items:center;color:#fff;background:#6b6b6b}
-.bk-ic svg{width:3.6mm;height:3.6mm}
-.bk-name{font-weight:600;font-size:8.8pt}
-.bk-acc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bk-acc small{color:#777;font-size:7.4pt;margin-right:1mm}
-.bk-acc b{font-size:10pt;font-weight:800;letter-spacing:.3pt}
-.bk-h{grid-column:2 / -1;font-size:7.6pt;color:#555;margin-top:-.4mm}
-/* สีประจำธนาคาร */
+.bk-list li{display:grid;grid-template-columns:4.4mm minmax(0,1fr) auto;align-items:center;column-gap:1.8mm;padding:.5mm 0;line-height:1.4}
+.bk-ic{width:4.4mm;height:4.4mm;border-radius:50%;display:grid;place-items:center;color:#fff;background:#6b6b6b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bk-ic svg{width:72%;height:72%;display:block}
+.bk-name{font-weight:600;font-size:8.2pt}
+.bk-acc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:9.2pt;font-weight:800;letter-spacing:.2pt}
+.bk-h{grid-column:2 / -1;font-size:7pt;color:#555;margin-top:-.4mm}
+/* B: บัญชีเป็นการ์ดเล็กวางคู่กัน (3–4 บัญชีขึ้นแถวใหม่) · QR 17 มม. ไม่มีคำบรรยายใต้ QR */
+.pb-B{gap:2.6mm;padding:2mm 2.4mm}
+.pb-B .sh-ppqr{padding-right:0;border-right:0}
+.pb-B .sh-ppqr .sh-qr{width:17mm;height:17mm}
+.pb-B .sh-ppqr figcaption{display:none}
+.pb-B .pay-main{gap:1mm}
+.pb-B .pay-hd{border-bottom:0;padding-bottom:0}
+.pb-B .bk-holder{font-size:7.4pt}
+.pb-B .bk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4mm}
+.pb-B .bk-list li{grid-template-columns:4.6mm minmax(0,1fr);grid-template-rows:auto auto;column-gap:1.4mm;row-gap:0;border:.2mm solid #e4e4e4;border-radius:1.4mm;padding:.8mm 1.4mm;line-height:1.2}
+.pb-B .bk-ic{width:4.6mm;height:4.6mm;grid-row:1 / span 2}
+.pb-B .bk-name{font-size:6.8pt;color:#555;grid-column:2}
+.pb-B .bk-acc{font-size:8.8pt;text-align:left;grid-column:2}
+.pb-B .bk-h{grid-column:1 / -1;margin-top:.3mm;font-size:6.6pt}
+/* C: มินิมอล — ไม่มีกรอบ เส้นดำด้านบน · QR ขวา 16 มม. · ยอดชำระเป็นตัวอักษรสีเขียว */
+.sh-pay.pb-C{border:0;border-top:.5mm solid #161616;border-radius:0;padding:1.6mm 0 0;align-items:flex-start;gap:3mm}
+.pb-C .sh-ppqr,.pb-C .sh-oqr{order:2;padding-right:0;border-right:0;gap:.3mm}
+.pb-C .sh-ppqr .sh-qr{width:16mm;height:16mm}
+.pb-C .sh-oqr .sh-qr{width:18mm;height:18mm}
+.pb-C .sh-ppqr figcaption b{font-weight:400;color:#555;font-size:6.4pt}
+.pb-C .pay-main{gap:.4mm}
+.pb-C .pay-hd{border-bottom:0;padding-bottom:0}
+.pb-C .pay-hd h5{font-size:8.6pt}
+.pb-C .pay-amt{background:none;border:0;padding:0}
+.pb-C .bk-holder{order:3;font-size:7.2pt;padding-top:.4mm}
+.pb-C .bk-list li{grid-template-columns:4mm minmax(0,1fr) auto;column-gap:1.6mm;padding:.35mm 0}
+.pb-C .bk-ic{width:4mm;height:4mm}
+.pb-C .bk-name{font-size:8pt}
+.pb-C .bk-acc{font-size:9pt}
+/* สีประจำธนาคาร (พื้นวงกลมโลโก้) — ตรงกับ BANK_COLOR ใน src/lib/bank-logos.ts */
 .bk-KBANK{background:#138F2D}.bk-SCB{background:#4E2E7F}.bk-BBL{background:#1E4598}.bk-KTB{background:#1BA5E1}
 .bk-BAY{background:#FEC43B;color:#4B3A00}.bk-TTB{background:#0050F0}.bk-GSB{background:#EB198D}.bk-BAAC{background:#4B9B1D}
 .bk-UOB{background:#0B3979}.bk-CIMB{background:#7E2F36}.bk-LHB{background:#6D6E71}.bk-KKP{background:#635F98}

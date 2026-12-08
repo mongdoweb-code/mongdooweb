@@ -8,6 +8,7 @@ import { formatPhone } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { getPublicOrder } from "@/lib/public-orders";
 import { bankLabel, getSettings, parseBankAccounts } from "@/lib/settings";
+import { bankLogoSvg, BANK_ICON_SVG } from "@/lib/bank-logos";
 import { PrintBar } from "./PrintBar";
 import "./order-sheet.css";
 
@@ -132,14 +133,14 @@ export default async function PublicOrderPage({ params, searchParams }: PageProp
                 <ul className="os-banks">
                   {banks.map((b) => (
                     <li key={b.account} className={`os-bank bk-${/^[A-Z]{2,6}$/.test(b.bank) ? b.bank : "OTHER"}`}>
-                      <span className="os-bk-name">{bankLabel(b.bank)}</span>
+                      <span className="os-bk-name"><span className="os-bk-ic" dangerouslySetInnerHTML={{ __html: bankLogoSvg(b.bank) }} />{bankLabel(b.bank)}</span>
                       <span className="os-bk-acc"><small>เลขที่บัญชี</small> <b>{fmtAcc(b.account)}</b></span>
                       {b.holder && <span className="os-bk-h">ชื่อบัญชี {b.holder}</span>}
                     </li>
                   ))}
                   {s.promptpayId && (
                     <li className="os-bank bk-PROMPTPAY">
-                      <span className="os-bk-name">พร้อมเพย์</span>
+                      <span className="os-bk-name"><span className="os-bk-ic" dangerouslySetInnerHTML={{ __html: BANK_ICON_SVG }} />พร้อมเพย์</span>
                       <span className="os-bk-acc"><small>หมายเลข</small> <b>{s.promptpayId}</b></span>
                       {s.promptpayName && <span className="os-bk-h">ชื่อบัญชี {s.promptpayName}</span>}
                     </li>

@@ -363,8 +363,10 @@ $('#step1').addEventListener('submit', async e => {
 const BANK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5V9h18V7.5L12 3Z"/><path d="M5 10.5h2.2v6.5H5zM10.9 10.5h2.2v6.5h-2.2zM16.8 10.5H19v6.5h-2.2zM3 18.5h18V20H3z"/></svg>';
 const COPY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const bankCode = b => /^[A-Z]{2,6}$/.test(b.bank || '') ? b.bank : 'OTHER';
+/* โลโก้ธนาคารจริง (SVG จากเซิร์ฟเวอร์ src/lib/bank-logos.ts) — ไม่มี/รูปแบบผิด = ไอคอนอาคาร */
+const bankIcon = b => typeof b.logo === 'string' && /^<svg class="bk-logo" viewBox="[\d .]+" fill="currentColor" aria-hidden="true">[^]*<\/svg>$/.test(b.logo) && !/<(script|foreignObject)|on\w+=/i.test(b.logo) ? b.logo : BANK_SVG;
 const bankCard = (b, i, n) => `<section class="bank-card bk-${bankCode(b)}" aria-label="บัญชีที่ ${i + 1} ${esc(b.bankName)}">
-    <div class="bk-head"><span class="bk-ic">${BANK_SVG}</span><div class="bk-t"><b class="bk-name">${esc(b.bankName)}</b>${n > 1 ? `<small>บัญชีที่ ${i + 1} จาก ${n}</small>` : ''}</div></div>
+    <div class="bk-head"><span class="bk-ic">${bankIcon(b)}</span><div class="bk-t"><b class="bk-name">${esc(b.bankName)}</b>${n > 1 ? `<small>บัญชีที่ ${i + 1} จาก ${n}</small>` : ''}</div></div>
     <div class="bk-accbox"><span class="bk-lbl">เลขที่บัญชี</span>
       <div class="bk-accline"><b class="bk-acc">${esc(fmtAcc(b.account))}</b><button type="button" class="copy copy-acc" data-copy="${esc(digits(b.account) || b.account)}" aria-label="คัดลอกเลขบัญชี ${esc(b.bankName)}">${COPY_SVG}<span>คัดลอก</span></button></div></div>
     ${b.holder ? `<div class="bk-holder"><span>ชื่อบัญชี</span><b>${esc(b.holder)}</b></div>` : ''}

@@ -1225,12 +1225,6 @@ html[data-adm-theme="dark"] .pd-row select:focus {
     border-color: var(--c-ink);
     outline: none
 }
-html[data-adm-theme="dark"] .pay-sum div {
-    background: #1E2127
-}
-html[data-adm-theme="dark"] .pay-sum span {
-    color: var(--c-muted)
-}
 html[data-adm-theme="dark"] #payForm {
     background: #1E2127
 }
@@ -2640,14 +2634,6 @@ html[data-adm-theme="dark"] .de-opts {
 }
 html[data-adm-theme="dark"] .de-opts .chk-row.off {
     color: var(--c-muted)
-}
-html[data-adm-theme="dark"] .pay-hd {
-    border-bottom: .25mm solid #2C2F38
-}
-html[data-adm-theme="dark"] .pay-amt {
-    background: #141E18;
-    border: .25mm solid #2A3E32;
-    color: #69DD9B
 }
 html[data-adm-theme="dark"] .wtag {
     border: 1.5px solid;
@@ -6414,6 +6400,23 @@ html[data-adm-theme="dark"] .dtl-off {
 }
 html[data-adm-theme="dark"] .dtl-warn {
     color: #F1B155
+}
+html[data-adm-theme="dark"] .pbs-h small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pbs-opt {
+    border: 1.5px solid var(--c-line);
+    background: #1C1E24
+}
+html[data-adm-theme="dark"] .pbs-opt:hover {
+    border-color: #3B3935
+}
+html[data-adm-theme="dark"] .pbs-opt.on {
+    border-color: #F26B38;
+    background: #2A1B14
+}
+html[data-adm-theme="dark"] .pbs-name small {
+    color: var(--c-muted)
 }
 html[data-adm-theme="dark"] .wmf-hint {
     color: var(--c-muted)
