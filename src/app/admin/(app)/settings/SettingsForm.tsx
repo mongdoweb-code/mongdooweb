@@ -353,7 +353,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
                 <label className="chk-row"><input type="radio" name="shipImgMode" value="off" checked={shipMode === "off"} onChange={() => setShipMode("off")} /> ไม่แสดงรูป</label>
               </div>
             </div>
-            <small>ใช้กับแถว &quot;ค่าส่งสินค้า&quot; ในใบเสนอราคา ใบแจ้งหนี้ ใบเสร็จ ใบส่งของ และแถวค่าจัดส่งของคำสั่งซื้อเว็บ · ลบรูปเฉพาะบางใบได้ในหน้าสร้างเอกสาร (กดที่รูป → &quot;ไม่แสดงรูป&quot;) · แนะนำ PNG พื้นใส สี่เหลี่ยมจัตุรัส</small>
+            <small>ใช้กับแถว &quot;ค่าส่งสินค้า&quot; ในใบเสนอราคา และแถวค่าจัดส่งของคำสั่งซื้อเว็บ (ใบแจ้งหนี้ ใบเสร็จ ใบลดหนี้ ใบส่งของ ไม่พิมพ์รูปสินค้าตามมาตรฐานเอกสารบัญชี) · ลบรูปเฉพาะบางใบได้ในหน้าสร้างเอกสาร (กดที่รูป → &quot;ไม่แสดงรูป&quot;) · แนะนำ PNG พื้นใส สี่เหลี่ยมจัตุรัส</small>
           </fieldset>
           <fieldset className="set-sign">
             <legend>ใบเสนอราคา</legend>
