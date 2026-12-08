@@ -1700,6 +1700,9 @@ html[data-theme="dark"] .sa-cta {
     color: #FFFFFF;
     background: #C2410C
 }
+html[data-theme="dark"] .sa-cta small {
+    color: #FFF1E6
+}
 html[data-theme="dark"] .sa-cta:hover {
     background: #9A3412
 }

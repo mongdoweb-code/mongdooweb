@@ -634,7 +634,7 @@ a.pb-nm:hover{color:var(--c-orange)}
 .sa-perks li{display:inline-flex;align-items:center;gap:6px}
 .sa-perks li::before{content:"✓";font-size:12px;font-weight:800;color:#17734A}
 .sa-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;padding:0 16px;border:0;cursor:pointer;font:inherit;font-size:15.5px;font-weight:600;color:#FFFFFF;background:#C2410C;transition:background .2s}
-.sa-cta small{font-size:12px;font-weight:400;opacity:.85}
+.sa-cta small{font-size:12px;font-weight:400;color:#FFF1E6}
 .sa-cta .sa-ic{width:18px;height:18px;transform-origin:50% 8%}
 .sa-cta:hover{background:#9A3412}
 .sa-cta:hover .sa-ic{animation:saRing 1s ease-in-out}
