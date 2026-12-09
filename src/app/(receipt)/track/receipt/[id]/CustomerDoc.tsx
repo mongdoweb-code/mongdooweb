@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { DocView } from "@/lib/doc-render";
 import { DocSheets } from "@/app/admin/_components/DocSheets";
+import { SaveImageButton } from "@/components/save-image/SaveImageButton";
 
 export function CustomerDoc({ view, voided }: { view: DocView; voided: boolean }) {
   const [pages, setPages] = useState(0);
@@ -25,9 +26,10 @@ export function CustomerDoc({ view, voided }: { view: DocView; voided: boolean }
         <button className="btn btn-primary btn-sm" type="button" onClick={() => window.print()} disabled={!pages}>
           พิมพ์ / บันทึก PDF
         </button>
+        <SaveImageButton fileName={view.no ?? "receipt"} disabled={!pages} />
       </div>
       <p className="pp-hint" style={{ padding: "8px 16px 0", textAlign: "center" }}>
-        กด “พิมพ์ / บันทึก PDF” แล้วเลือก “บันทึกเป็น PDF” — ชื่อไฟล์จะเป็น {title}.pdf
+        กด “พิมพ์ / บันทึก PDF” แล้วเลือก “บันทึกเป็น PDF” — ชื่อไฟล์จะเป็น {title}.pdf · หรือกด “บันทึกไฟล์ภาพ” เก็บเป็นรูป
       </p>
       <div className="pp-body">
         <DocSheets view={view} copies={["ต้นฉบับ"]} onPages={setPages} />

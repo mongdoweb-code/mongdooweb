@@ -1,0 +1,23 @@
+/* ปุ่ม "บันทึกไฟล์ภาพ" บนแถบหน้าพิมพ์ (หน้าพิมพ์ใช้ธีมสว่างเสมอ — สีคงที่) · ไม่พิมพ์ออก */
+.si-wrap{position:relative;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.si-split{display:inline-flex;align-items:stretch}
+.si-split .si-main{display:inline-flex;align-items:center;gap:6px;border-top-right-radius:0;border-bottom-right-radius:0;white-space:nowrap}
+.si-split .si-more{display:inline-flex;align-items:center;justify-content:center;padding-inline:8px;min-width:30px;margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}
+.si-ic,.si-chev{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.si-ic circle{fill:currentColor;stroke:none}
+.si-main[aria-busy]{cursor:progress}
+.si-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:240px;padding:6px;background:#FFFFFF;border:1px solid #E2DED6;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:grid;gap:2px}
+.si-menu button{display:grid;gap:2px;text-align:left;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#1A1A1A;font:inherit;cursor:pointer;height:auto}
+.si-menu button:hover,.si-menu button:focus-visible{background:#FFF1E6;outline:none}
+.si-menu b{font-size:14px;font-weight:700}
+.si-menu small{font-size:12px;color:#5F5A52}
+.si-msg{font-size:12.5px;line-height:1.4;max-width:360px}
+.si-msg.ok{color:#1E7A3C}
+.si-msg.bad{color:#B42318}
+/* หน้า Data Sheet: แถบสีเข้ม */
+.dsp-bar .si-wrap span{flex:none;min-width:0}
+.dsp-bar .si-split .si-main{border-radius:999px 0 0 999px;background:#FFFFFF;color:#141414}
+.dsp-bar .si-split .si-more{border-radius:0 999px 999px 0;background:#FFFFFF;color:#141414;border-left:1px solid #D6D1C8;padding:0 12px}
+.dsp-bar .si-msg.ok{color:#8FE3A8}
+.dsp-bar .si-msg.bad{color:#FFB4A8}
+@media print{.si-wrap{display:none!important}}

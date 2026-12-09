@@ -44,7 +44,7 @@ export default async function DatasheetPrint({ params, searchParams }: PageProps
   const printed = new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric" });
   return (
     <main className="dsp">
-      <PrintBar back={`/product/${encodeURIComponent(p.slug)}`} auto={sp.auto === "1"} />
+      <PrintBar back={`/product/${encodeURIComponent(p.slug)}`} auto={sp.auto === "1"} fileName={`DataSheet-${p.sku}`} />
       <article className="dsp-sheet">
         <header className="dsp-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
