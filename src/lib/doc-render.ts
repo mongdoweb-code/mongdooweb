@@ -159,7 +159,7 @@ export type DocParts = { head1: string; headN: string; parties: string; thead: s
 
 export function buildDocParts(d: DocView): DocParts {
   const s = d.shop, era = s.era, t = docTotals(d);
-  const c = d.customer ?? {}, isCo = c.kind === "COMPANY", vatOn = d.vatMode !== "NONE";
+  const c = d.customer ?? {}, vatOn = d.vatMode !== "NONE";
   const title = docTitle(d), en = d.type === "RECEIPT" && vatOn ? "RECEIPT / TAX INVOICE" : DOC_META[d.type].en;
   const label = d.no || "ฉบับร่าง";
   const outstanding = Math.max(0, t.grand - d.paidSatang);
