@@ -6467,6 +6467,19 @@ html[data-adm-theme="dark"] .wmf-pv small {
 html[data-adm-theme="dark"] .dfw-tip {
     color: var(--c-muted)
 }
+html[data-adm-theme="dark"] .dfw-site {
+    border: 1.5px solid var(--c-line);
+    background: var(--c-card,#1E2127)
+}
+html[data-adm-theme="dark"] .dfw-site:has(input:checked) {
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .dfw-site.off span {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .dfw-site em {
+    color: var(--c-muted)
+}
 /*  src/app/admin/(app)/products/badges.css  */
 html[data-adm-theme="dark"] .bge-box {
     border: 1.5px solid #2B2F37;

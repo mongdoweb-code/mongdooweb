@@ -24,7 +24,7 @@ export type SettingsValues = {
   prefixQuote: string; prefixInvoice: string; prefixReceipt: string; prefixCredit: string; prefixDelivery: string; dateEra: string;
   quoteValidDays: number; invoiceDueDays: number; termsQuote: string; termsInvoice: string; termsReceipt: string; showSignature: boolean;
   logoUrl: string | null;
-  signatureUrl: string | null; stampUrl: string | null; shipImgMode: ShipImgMode; shipImgUrl: string | null; signerName: string; signerTitle: string; quotePayInfo: boolean; quoteOnlineQr: boolean; docTagline: string | null; docTaglineOn: boolean; docTaglineStyle: string; docFootWeb: string | null; docFootWebOn: boolean; payBoxStyle: string; watermark: Watermark; watermarkUrl: string | null;
+  signatureUrl: string | null; stampUrl: string | null; shipImgMode: ShipImgMode; shipImgUrl: string | null; signerName: string; signerTitle: string; quotePayInfo: boolean; quoteOnlineQr: boolean; docTagline: string | null; docTaglineOn: boolean; docTaglineStyle: string; docFootWeb: string | null; docFootWebOn: boolean; docFootWebHide: string | null; payBoxStyle: string; watermark: Watermark; watermarkUrl: string | null;
   announcementEnabled: boolean; announcementText: string; announcementHref: string;
   datasheetStyle: string; datasheetCompare: boolean; cardBadgeStyle: string; cardBadgeLayout: string; cardBadgeOpacity: number;
   ga4Id: string; metaPixelId: string;
@@ -368,7 +368,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
             banks={accounts.filter((a) => a.account.trim()).map((a) => ({ code: a.bank, name: banks[a.bank] ?? a.bank, account: a.account.trim(), holder: a.holder.trim() }))}
           />
           <DocTaglineField init={v.docTagline} on={v.docTaglineOn} style={v.docTaglineStyle} />
-          <DocFootWebField init={v.docFootWeb} on={v.docFootWebOn} />
+          <DocFootWebField init={v.docFootWeb} on={v.docFootWebOn} hide={v.docFootWebHide} />
           <WatermarkField init={v.watermark} url={v.watermarkUrl} />
         </div>
       </div>

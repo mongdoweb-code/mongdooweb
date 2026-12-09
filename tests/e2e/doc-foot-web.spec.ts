@@ -17,10 +17,10 @@ async function q<T = Record<string, unknown>>(sql: string, args: unknown[] = [])
     await c.end();
   }
 }
-let saved: { docFootWeb: string | null; docFootWebOn: boolean };
+let saved: { docFootWeb: string | null; docFootWebOn: boolean; docFootWebHide: string | null };
 test.beforeAll(async () => {
-  [saved] = await q<typeof saved>(`SELECT "docFootWeb", "docFootWebOn" FROM "ShopSetting" WHERE id='shop'`);
-  await q(`UPDATE "ShopSetting" SET "docFootWeb"=NULL, "docFootWebOn"=true WHERE id='shop'`);
+  [saved] = await q<typeof saved>(`SELECT "docFootWeb", "docFootWebOn", "docFootWebHide" FROM "ShopSetting" WHERE id='shop'`);
+  await q(`UPDATE "ShopSetting" SET "docFootWeb"=NULL, "docFootWebOn"=true, "docFootWebHide"=NULL WHERE id='shop'`);
   await q(`INSERT INTO "Customer" (id, code, kind, name, phone, "updatedAt") VALUES ($1, $2, 'PERSON', 'ลูกค้าทดสอบเว็บท้าย', '0833333334', now())`, [CUST, `W${TAG.slice(-7)}`]);
   await q(
     `INSERT INTO "SalesDocument"(id, type, "docNo", status, "issueDate", "dueDate", "customerId", "customerSnapshot", "subtotalSatang", "grandSatang", "updatedAt")
@@ -31,7 +31,7 @@ test.beforeAll(async () => {
   await q(`INSERT INTO "SalesDocumentItem"(id, "documentId", "sortOrder", sku, name, unit, "qtyMilli", "priceSatang") VALUES ${rows}`);
 });
 test.afterAll(async () => {
-  await q(`UPDATE "ShopSetting" SET "docFootWeb"=$1, "docFootWebOn"=$2 WHERE id='shop'`, [saved.docFootWeb, saved.docFootWebOn]);
+  await q(`UPDATE "ShopSetting" SET "docFootWeb"=$1, "docFootWebOn"=$2, "docFootWebHide"=$3 WHERE id='shop'`, [saved.docFootWeb, saved.docFootWebOn, saved.docFootWebHide]);
   await q(`DELETE FROM "SalesDocument" WHERE id=$1`, [IV]);
   await q(`DELETE FROM "Customer" WHERE id=$1`, [CUST]);
 });
@@ -67,7 +67,7 @@ test("ใบแจ้งหนี้หลายหน้า: ทุกแผ่
     const res = await feet(page);
     expect(res.length).toBeGreaterThanOrEqual(2);
     for (const r of res) {
-      expect(r.web).toBe("www.mongdooweb.com|www.mongdoweb.com|www.มองดูเว็บ.com");
+      expect(r.web).toBe("www.mongdooweb.com"); // ค่าเริ่มต้น: อีก 2 เว็บเก็บไว้แต่ซ่อน
       expect(r.same).toBe(true);
       expect(r.leftDiff).toBeLessThan(1);
       expect(r.rightDiff).toBeLessThan(1);
@@ -78,14 +78,25 @@ test("ใบแจ้งหนี้หลายหน้า: ทุกแผ่
   }
 });
 
-test("ตั้งค่าร้าน: แก้ชื่อเว็บ (ตัด https:// ให้) แล้วซ่อนได้", async ({ page }) => {
+test("ตั้งค่าร้าน: เว็บที่ซ่อนยังอยู่ในรายชื่อ · ติ๊กแสดงกลับได้ · แก้ชื่อเว็บ (ตัด https:// ให้) · ซ่อนทั้งบรรทัดได้", async ({ page }) => {
   await login(page);
   await page.goto("/admin/settings");
   const box = page.locator("#docFootWeb");
-  await expect(box.locator("[data-foot-preview] [data-foot-web]")).toHaveText("www.mongdooweb.com|www.mongdoweb.com|www.มองดูเว็บ.com");
+  const pv = box.locator("[data-foot-preview] [data-foot-web]");
+  await expect(pv).toHaveText("www.mongdooweb.com");
+  await expect(box.locator("#docFootWebText")).toHaveValue("www.mongdooweb.com | www.mongdoweb.com | www.มองดูเว็บ.com");
+  await expect(box.locator('[data-foot-site="www.mongdoweb.com"] input')).not.toBeChecked();
+  await box.locator('[data-foot-site="www.mongdoweb.com"] input').check();
+  await expect(pv).toHaveText("www.mongdooweb.com|www.mongdoweb.com");
+  const save = page.locator('form button[type=submit]:has-text("บันทึกการตั้งค่า")').first();
+  await save.click();
+  await expect.poll(async () => (await q<{ v: string }>(`SELECT "docFootWebHide" v FROM "ShopSetting" WHERE id='shop'`))[0].v).toBe("www.มองดูเว็บ.com");
+  await page.goto(`/admin/print/doc/${IV}`);
+  expect((await feet(page))[0].web).toBe("www.mongdooweb.com|www.mongdoweb.com");
+  await page.goto("/admin/settings");
   await box.locator("#docFootWebText").fill("https://shop.example.com/");
-  await expect(box.locator("[data-foot-preview] [data-foot-web]")).toContainText("shop.example.com");
-  await page.locator('form button[type=submit]:has-text("บันทึกการตั้งค่า")').first().click();
+  await expect(pv).toContainText("shop.example.com");
+  await save.click();
   await expect.poll(async () => (await q<{ v: string }>(`SELECT "docFootWeb" v FROM "ShopSetting" WHERE id='shop'`))[0].v).toBe("shop.example.com");
   await page.goto(`/admin/print/doc/${IV}`);
   expect((await feet(page))[0].web).toBe("shop.example.com");

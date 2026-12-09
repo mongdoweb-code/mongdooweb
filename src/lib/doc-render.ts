@@ -123,16 +123,37 @@ export function taglineHtml(text: string, style: DocTaglineStyle = "A") {
 /** ชื่อเว็บไซต์ในบรรทัดล่างสุด (ต่อจาก "เลขที่ · พิมพ์เมื่อ …") — คั่นหลายเว็บด้วย " | " */
 export const DOC_FOOT_WEB = "www.mongdooweb.com | www.mongdoweb.com | www.มองดูเว็บ.com";
 export const DOC_FOOT_WEB_MAX = 80;
-/** ชื่อเว็บที่จะพิมพ์ ("" = ไม่แสดง) จากตั้งค่าร้าน */
-export const docFootWebOf = (s: { docFootWeb: string | null; docFootWebOn: boolean }) => (s.docFootWebOn ? s.docFootWeb?.trim() || DOC_FOOT_WEB : "");
+/** เว็บที่เก็บไว้แต่ซ่อน (ค่าเริ่มต้น เมื่อ docFootWebHide = null) — แสดงเฉพาะ www.mongdooweb.com */
+export const DOC_FOOT_WEB_HIDE = "www.mongdoweb.com | www.มองดูเว็บ.com";
+/** แยกรายชื่อเว็บ "a | b" → ["a","b"] */
+export const footSites = (t: string | null | undefined) => String(t ?? "").split("|").map((x) => x.trim()).filter(Boolean);
+/** เว็บที่ซ่อน (null = DOC_FOOT_WEB_HIDE) เฉพาะที่ยังอยู่ในรายชื่อ */
+export const footHidden = (sites: string[], hide: string | null | undefined) => {
+  const h = new Set(footSites(hide ?? DOC_FOOT_WEB_HIDE).map((x) => x.toLowerCase()));
+  return sites.filter((x) => h.has(x.toLowerCase()));
+};
+/** ชื่อเว็บที่จะพิมพ์ ("" = ไม่แสดง) จากตั้งค่าร้าน: รายชื่อทั้งหมด − ที่ซ่อนไว้ */
+export const docFootWebOf = (s: { docFootWeb: string | null; docFootWebOn: boolean; docFootWebHide?: string | null }) => {
+  if (!s.docFootWebOn) return "";
+  const sites = footSites(s.docFootWeb?.trim() || DOC_FOOT_WEB);
+  const hidden = new Set(footHidden(sites, s.docFootWebHide));
+  return sites.filter((x) => !hidden.has(x)).join(" | ");
+};
 /** ทำความสะอาด: ตัด https:// และ / ท้ายแต่ละเว็บ · ช่องว่างซ้อน → เดียว · ตรงกับค่าเดิม = null */
 export const cleanDocFootWeb = (raw: unknown) => {
   const t = String(raw ?? "").replace(/\s+/g, " ").split("|").map((x) => x.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "")).filter(Boolean).join(" | ").slice(0, DOC_FOOT_WEB_MAX).trim();
   return !t || t === DOC_FOOT_WEB ? null : t;
 };
+/** เว็บที่ซ่อน: เก็บเฉพาะที่อยู่ในรายชื่อ (ไม่สนตัวพิมพ์) · ตรงกับค่าเริ่มต้น = null · ไม่ซ่อนเลย = "" */
+export const cleanDocFootWebHide = (raw: unknown, web: string | null) => {
+  const sites = footSites(web ?? DOC_FOOT_WEB);
+  const want = new Set(footSites(String(raw ?? "")).map((x) => x.toLowerCase()));
+  const t = sites.filter((x) => want.has(x.toLowerCase())).join(" | ");
+  return t === footHidden(sites, null).join(" | ") ? null : t;
+};
 /** บรรทัดล่างสุดของทุกแผ่น: [เลขที่ · พิมพ์เมื่อ … | เว็บ 1 | เว็บ 2] ชิดซ้าย · [หน้า x / y] ชิดขวา — สีเทาเดียวกันทั้งบรรทัด */
 export function footHtml(info: string, web: string | undefined, page = "หน้า {{P}} / {{N}}") {
-  const sites = (web ?? DOC_FOOT_WEB).split(/\s*\|\s*/).filter(Boolean).map(esc);
+  const sites = (web ?? docFootWebOf({ docFootWeb: null, docFootWebOn: true })).split(/\s*\|\s*/).filter(Boolean).map(esc);
   const sep = '<i class="sh-fs" aria-hidden="true">|</i>';
   const w = sites.length ? `${sep}<span class="sh-fw" data-foot-web>${sites.join(sep)}</span>` : "";
   return `<footer class="sh-foot"><span class="sh-fl"><span class="sh-fi">${esc(info)}</span>${w}</span><span class="sh-fp">${page}</span></footer>`;
