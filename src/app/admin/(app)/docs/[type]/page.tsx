@@ -223,7 +223,7 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
                   <td>
                     {/* ชื่อลูกค้าคลิกเปิดเอกสารได้เหมือนเลขที่ */}
                     <Link className="row-link" href={href} tabIndex={-1}>
-                      <b>{d.customer?.name ?? "—"}</b>{d.customer && <span className="sub">รหัส {d.customer.code}</span>}
+                      <b className="dl-cust" title={d.customer?.name ?? undefined}>{d.customer?.name ?? "—"}</b>{d.customer && <span className="sub">รหัส {d.customer.code}</span>}
                     </Link>
                   </td>
                   <td className="c-pin">
