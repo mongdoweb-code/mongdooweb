@@ -67,7 +67,7 @@ test("ใบแจ้งหนี้หลายหน้า: ทุกแผ่
     const res = await feet(page);
     expect(res.length).toBeGreaterThanOrEqual(2);
     for (const r of res) {
-      expect(r.web).toBe("www.mongdoweb.com|www.มองดูเว็บ.com");
+      expect(r.web).toBe("www.mongdooweb.com|www.mongdoweb.com|www.มองดูเว็บ.com");
       expect(r.same).toBe(true);
       expect(r.leftDiff).toBeLessThan(1);
       expect(r.rightDiff).toBeLessThan(1);
@@ -82,7 +82,7 @@ test("ตั้งค่าร้าน: แก้ชื่อเว็บ (ต�
   await login(page);
   await page.goto("/admin/settings");
   const box = page.locator("#docFootWeb");
-  await expect(box.locator("[data-foot-preview] [data-foot-web]")).toHaveText("www.mongdoweb.com|www.มองดูเว็บ.com");
+  await expect(box.locator("[data-foot-preview] [data-foot-web]")).toHaveText("www.mongdooweb.com|www.mongdoweb.com|www.มองดูเว็บ.com");
   await box.locator("#docFootWebText").fill("https://shop.example.com/");
   await expect(box.locator("[data-foot-preview] [data-foot-web]")).toContainText("shop.example.com");
   await page.locator('form button[type=submit]:has-text("บันทึกการตั้งค่า")').first().click();
