@@ -96,3 +96,10 @@
 .dfw .dtl-strip .sh-foot{margin:0}
 .dfw .dtl-paper{padding:10px 16px 12px}
 .dfw-tip{display:block;color:var(--c-muted);font-size:12px;margin-top:6px}
+.dfw-sites{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px}
+.dfw-h{font-size:13px;font-weight:700;margin-right:4px}
+.dfw-site{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1.5px solid var(--c-line);font-size:13px;cursor:pointer;background:var(--c-card,#fff)}
+.dfw-site input{margin:0;accent-color:#F26B38}
+.dfw-site:has(input:checked){border-color:#F26B38}
+.dfw-site.off span{color:var(--c-muted);text-decoration:line-through}
+.dfw-site em{font-style:normal;font-size:11px;color:var(--c-muted)}

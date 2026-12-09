@@ -52,7 +52,7 @@ export default async function SettingsPage() {
             termsQuote: s.termsQuote ?? "", termsInvoice: s.termsInvoice ?? "", termsReceipt: s.termsReceipt ?? "", showSignature: s.showSignature,
             logoUrl: mediaUrl(s.logoKey),
             signatureUrl: mediaUrl(s.signatureKey), stampUrl: mediaUrl(s.stampKey), shipImgMode: shipImgMode(s.shipLineImg), shipImgUrl: s.shipLineImg ? mediaUrl(s.shipLineImg) : null, signerName: s.signerName, signerTitle: s.signerTitle,
-            quotePayInfo: s.quotePayInfo, quoteOnlineQr: s.quoteOnlineQr, docTagline: s.docTagline, docTaglineOn: s.docTaglineOn, docTaglineStyle: s.docTaglineStyle, docFootWeb: s.docFootWeb, docFootWebOn: s.docFootWebOn, payBoxStyle: s.payBoxStyle,
+            quotePayInfo: s.quotePayInfo, quoteOnlineQr: s.quoteOnlineQr, docTagline: s.docTagline, docTaglineOn: s.docTaglineOn, docTaglineStyle: s.docTaglineStyle, docFootWeb: s.docFootWeb, docFootWebOn: s.docFootWebOn, docFootWebHide: s.docFootWebHide, payBoxStyle: s.payBoxStyle,
             ...(() => { const w = parseWatermark(s.watermark); return { watermark: w, watermarkUrl: w.key ? mediaUrl(w.key) : null }; })(),
             datasheetStyle: s.datasheetStyle, datasheetCompare: s.datasheetCompare, cardBadgeStyle: s.cardBadgeStyle, cardBadgeLayout: s.cardBadgeLayout, cardBadgeOpacity: s.cardBadgeOpacity,
             announcementEnabled: s.announcementEnabled, announcementText: s.announcementText, announcementHref: s.announcementHref ?? "",
