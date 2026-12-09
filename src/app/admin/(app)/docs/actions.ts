@@ -684,14 +684,16 @@ export async function docFromOrder(f: FormData) {
   redirect(type === "RECEIPT" ? `${docPath({ type, id })}?issued=1` : `${docPath({ type, id })}/edit`);
 }
 
-/** บันทึกว่าพิมพ์แล้ว (เรียกจากหน้าพิมพ์) */
-export async function markPrinted(kind: "doc" | "label", ref: string) {
+/** บันทึกว่าพิมพ์แล้ว / บันทึกเป็นรูปแล้ว (เรียกจากหน้าพิมพ์) — how = png|jpg|copy|share */
+const SAVED_AS: Record<string, string> = { png: "บันทึกไฟล์ภาพ PNG", jpg: "บันทึกไฟล์ภาพ JPG", copy: "คัดลอกเป็นรูปภาพ", share: "แชร์เป็นรูปภาพ" };
+export async function markPrinted(kind: "doc" | "label", ref: string, how?: string) {
   const admin = await requireAdmin();
   const r = ref.slice(0, 200);
+  const img = how ? SAVED_AS[how] : undefined;
   if (kind === "doc") {
     const d = await prisma.salesDocument.findUnique({ where: { id: r }, select: { id: true, docNo: true } });
-    if (d) await prisma.salesDocumentEvent.create({ data: { documentId: d.id, type: "PRINTED", adminId: admin.id, note: "พิมพ์/บันทึก PDF" } });
-  } else await logAdmin(admin.id, "LABEL", `พิมพ์ใบปะหน้า ${r}`);
+    if (d) await prisma.salesDocumentEvent.create({ data: { documentId: d.id, type: "PRINTED", adminId: admin.id, note: img ?? "พิมพ์/บันทึก PDF" } });
+  } else await logAdmin(admin.id, "LABEL", img ? `${img}ใบปะหน้า ${r}` : `พิมพ์ใบปะหน้า ${r}`);
 }
 
 // ---------------------------------------------------------------------------

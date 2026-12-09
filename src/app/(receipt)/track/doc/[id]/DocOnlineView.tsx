@@ -7,6 +7,7 @@ import { IMAGE_TYPES, compressImage, fmtSize, uploadWithRetry } from "@/app/(sho
 import { acceptQuoteAction, type AcceptState } from "./actions";
 import "./doc-online.css";
 import { FileDrop } from "@/components/file-drop/FileDrop";
+import { SaveImageButton } from "@/components/save-image/SaveImageButton";
 
 type Slip = { id: string; amountSatang: number; at: string; status: string; rejectReason: string | null };
 type Props = {
@@ -35,6 +36,7 @@ export function DocOnlineView(p: Props) {
         <button className="btn btn-outline btn-sm" type="button" onClick={() => window.print()} disabled={!pages}>
           พิมพ์ / บันทึก PDF
         </button>
+        <SaveImageButton fileName={p.view.no ?? (p.type === "QUOTATION" ? "quotation" : "invoice")} disabled={!pages} />
       </div>
       <section className="do-panel" aria-label="ดำเนินการ">
         {p.type === "QUOTATION" ? <QuotePanel {...p} /> : <InvoicePanel {...p} />}

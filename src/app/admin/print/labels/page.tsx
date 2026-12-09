@@ -73,5 +73,5 @@ export default async function PrintLabelsPage({ searchParams }: PageProps<"/admi
       <main className="main"><div className="empty"><b>ไม่พบรายการสำหรับพิมพ์ใบปะหน้า</b><p><a className="link" href={back}>กลับ</a></p></div></main>
     );
   const html = labelSetHtml(list, opts, senderOf(s));
-  return <PrintLabels html={html} size={opts.size} count={list.length * opts.boxes} refText={list.length === 1 ? list[0].ref : `${list.length}-รายการ`} back={back} auto={one(sp.auto) === "1"} />;
+  return <PrintLabels html={html} size={opts.size} count={list.length * opts.boxes} refText={list.length === 1 ? list[0].ref : `${list.length}-รายการ`} fileRef={list.length === 1 ? list[0].ref : `${list.length}-items`} back={back} auto={one(sp.auto) === "1"} />;
 }
