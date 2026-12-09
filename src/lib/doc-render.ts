@@ -1,6 +1,6 @@
 // สร้าง HTML ของเอกสาร A4 และใบปะหน้า (ย้ายจาก buildDocParts/labelHtml ในต้นแบบ)
 // เป็นฟังก์ชันล้วน ใช้ได้ทั้ง server (หน้าดู/พิมพ์) และเบราว์เซอร์ (ตัวอย่างสดในตัวแก้ไข) — ทุกข้อความ escape แล้ว
-import { addrText, bahtText, calcTotals, code128Svg, docDate, docDateTime, fmtTaxId, lineSatang, money, qtyFmt, type Addr, type DocTypeT, type VatModeT } from "./doc-calc";
+import { addrText, bahtText, custBranch, calcTotals, code128Svg, docDate, docDateTime, fmtTaxId, lineSatang, money, qtyFmt, type Addr, type DocTypeT, type VatModeT } from "./doc-calc";
 import { bankLogoSvg } from "./bank-logos";
 
 /** ที่อยู่ร้านบนหัวเอกสาร: บรรทัดเดียว (ยาวมาก = ตัวเล็กลง · ยาวเกินพื้นที่จริง ๆ ค่อยตัดบรรทัด) */
@@ -159,7 +159,7 @@ export type DocParts = { head1: string; headN: string; parties: string; thead: s
 
 export function buildDocParts(d: DocView): DocParts {
   const s = d.shop, era = s.era, t = docTotals(d);
-  const c = d.customer ?? {}, isCo = c.kind === "COMPANY", vatOn = d.vatMode !== "NONE";
+  const c = d.customer ?? {}, vatOn = d.vatMode !== "NONE";
   const title = docTitle(d), en = d.type === "RECEIPT" && vatOn ? "RECEIPT / TAX INVOICE" : DOC_META[d.type].en;
   const label = d.no || "ฉบับร่าง";
   const outstanding = Math.max(0, t.grand - d.paidSatang);
@@ -169,13 +169,15 @@ export function buildDocParts(d: DocView): DocParts {
   if (d.type === "INVOICE") meta.push(["ครบกำหนดชำระ", esc(docDate(d.dueDate, era))]);
   if (d.ref) meta.push(["อ้างอิง", esc(d.ref)]);
   if (d.type === "RECEIPT") meta.push(["วันที่พิมพ์", esc(d.printedAt)]);
-  const shopTax = s.taxId ? `<div>เลขประจำตัวผู้เสียภาษี ${esc(fmtTaxId(s.taxId))}${s.branch ? ` <span class="nw">(${esc(s.branch)})</span>` : ""}</div>` : "";
+  // สาขาผู้ขาย (สำนักงานใหญ่/สาขาที่) พิมพ์ต่อท้ายชื่อ เมื่อมีเลขผู้เสียภาษีและตั้งสาขาไว้
+  const shopBr = s.taxId ? custBranch("", s.branch).branch : "";
+  const shopTax = s.taxId ? `<div>เลขประจำตัวผู้เสียภาษี ${esc(fmtTaxId(s.taxId))}</div>` : "";
   // ติดต่อร้าน: แถวแรก โทร + LINE · แถวสอง อีเมล (มีไอคอนนำหน้า)
   const row1 = [s.phone && ct("phone", `โทร ${esc(s.phone)}`), s.line && ct("line", `ไอดีไลน์ ${esc(s.line)}`)].filter(Boolean).join("");
   const contact = `${row1 ? `<div class="sh-cts">${row1}</div>` : ""}${s.email ? `<div class="sh-cts">${ct("mail", esc(s.email))}</div>` : ""}`;
   const head1 = `<header class="sh-head">
       <div class="sh-shop">${s.logo ? `<img class="sh-logo" src="${esc(s.logo)}" alt="">` : ""}
-        <div class="sh-shoptx"><b>${esc(s.name)}</b><div class="sh-addr${addrCls(s.address)}">${esc(oneLine(s.address))}</div>${contact}${shopTax}</div></div>
+        <div class="sh-shoptx"><b>${esc(s.name)}${shopBr ? ` <span class="sh-br">(${esc(shopBr)})</span>` : ""}</b><div class="sh-addr${addrCls(s.address)}">${esc(oneLine(s.address))}</div>${contact}${shopTax}</div></div>
       <div class="sh-tbox"><div class="sh-title${title.length > 16 ? " long" : ""}">${esc(title)}<small>${en}</small></div>
         <dl class="sh-meta">${meta.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>
     </header>`;
@@ -197,14 +199,16 @@ export function buildDocParts(d: DocView): DocParts {
   if (d.type === "INVOICE") info.push(["ยอดค้างชำระ", `<b>${money(outstanding)}</b>`]);
   if (d.carrier && d.type !== "QUOTATION" && d.type !== "DELIVERY") info.push(["ขนส่ง", esc(d.carrier)]);
   info.push(["หน้า", "{{P}} / {{N}}"]);
-  const branch = isCo ? c.branch || "สำนักงานใหญ่" : "";
+  // สำนักงานใหญ่/สาขา พิมพ์ต่อท้ายชื่อลูกค้า (ย้ายออกจากที่อยู่ถ้าเคยพิมพ์ไว้ในที่อยู่)
+  const cb = custBranch(c.kind, c.branch, c.address);
+  const branch = cb.branch;
   const st = c.shipTo;
   const custLbl = d.type === "INVOICE" ? "ส่งเบิกไปที่ / BILL TO" : "ลูกค้า / CUSTOMER";
   const parties = `<section class="sh-parties">
       <div class="sh-box sh-info"><dl class="kvs">${info.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>
       <div class="sh-box sh-cust"><h4>${custLbl}</h4>
-        ${c.name ? `<div class="cust-top"><div class="cust-id">${c.code ? `<span class="cust-code">รหัสลูกค้า ${esc(c.code)}</span>` : ""}<b class="cust-name">${esc(c.name)}</b></div>${branch ? `<span class="cust-br">${esc(branch)}</span>` : ""}</div>
-        <div><span class="k">ที่อยู่</span> ${esc(addrText(c.address)) || "—"}</div>
+        ${c.name ? `<div class="cust-top"><div class="cust-id">${c.code ? `<span class="cust-code">รหัสลูกค้า ${esc(c.code)}</span>` : ""}<b class="cust-name">${esc(c.name)}${branch ? ` <span class="cust-br">(${esc(branch)})</span>` : ""}</b></div></div>
+        <div><span class="k">ที่อยู่</span> ${esc(addrText(cb.address)) || "—"}</div>
         ${c.taxId || c.contact ? `<div>${c.taxId ? `<span class="nw"><span class="k">เลขประจำตัวผู้เสียภาษี</span> ${esc(fmtTaxId(c.taxId))}</span>` : ""}${c.taxId && c.contact ? " &nbsp; " : ""}${c.contact ? `<span class="nw"><span class="k">ผู้ติดต่อ</span> ${esc(c.contact)}</span>` : ""}</div>` : ""}
         ${custContact(c)}
         ${st && st.name && d.type !== "QUOTATION" && d.type !== "DELIVERY" ? `<div class="ship-to"><span class="k">ส่งของที่</span> ${esc(st.name)}${st.phone ? " โทร " + esc(st.phone) : ""} · ${esc(addrText(st.address))}</div>` : ""}`
@@ -289,7 +293,7 @@ export function buildDocParts(d: DocView): DocParts {
   const ivOnline = d.type === "INVOICE" && d.online ? `<figure class="sh-oqr sh-oqr-iv"><img class="sh-qr" src="${esc(d.online.qr)}" alt="QR เปิดใบแจ้งหนี้ออนไลน์"><figcaption>ดู/แนบสลิปออนไลน์</figcaption></figure>` : "";
   // ใบส่งของ: ไม่มีราคา/ยอดเงิน · รวมจำนวน · ส่งที่ · ข้อความรับรองการรับของ
   const qtyTotal = d.items.reduce((n, it) => n + it.qtyMilli, 0);
-  const doShip = c.shipTo?.name ? `${esc(c.shipTo.name)}${c.shipTo.phone ? ` โทร ${esc(c.shipTo.phone)}` : ""} · ${esc(addrText(c.shipTo.address))}` : esc(addrText(c.address)) || "—";
+  const doShip = c.shipTo?.name ? `${esc(c.shipTo.name)}${c.shipTo.phone ? ` โทร ${esc(c.shipTo.phone)}` : ""} · ${esc(addrText(c.shipTo.address))}` : esc(addrText(cb.address)) || "—";
   const tagline = d.shop.tagline ?? DOC_TAGLINE;
   const doTail = `<div class="sh-end">
       <section class="sh-tail sh-dotail">

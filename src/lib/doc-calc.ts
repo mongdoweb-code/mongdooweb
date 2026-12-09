@@ -89,6 +89,35 @@ export const fmtTaxId = (t: string | null | undefined) => {
   return s.length === 13 ? `${s[0]}-${s.slice(1, 5)}-${s.slice(5, 10)}-${s.slice(10, 12)}-${s[12]}` : s;
 };
 export type Addr = { line?: string | null; sub?: string | null; dist?: string | null; prov?: string | null; zip?: string | null };
+/** "สาขา 1" / "สาขาที่ 00001" / "00001" → "สาขาที่ 00001" · "0", "สนญ." → "สำนักงานใหญ่" · อย่างอื่นคงเดิม */
+export function normBranch(b: string | null | undefined) {
+  const t = String(b ?? "").trim().replace(/\s+/g, " ");
+  if (!t) return "";
+  if (/^(สำนักงานใหญ่|สนญ\.?|head ?office|hq)$/i.test(t)) return "สำนักงานใหญ่";
+  const m = /^(?:สาขา(?:ที่)?\s*)?(\d{1,5})$/.exec(t);
+  if (m) return Number(m[1]) === 0 ? "สำนักงานใหญ่" : `สาขาที่ ${m[1].padStart(5, "0")}`;
+  return t;
+}
+const BRANCH_LEAD = /^\s*(สำนักงานใหญ่|สนญ\.?|สาขา(?:ที่)?\s*\d{1,5})(?=[\s,·:;\-–)]|$)[\s,·:;\-–]*/;
+/**
+ * สาขาของลูกค้าที่จะพิมพ์ต่อท้ายชื่อ + บรรทัดที่อยู่ที่ตัดสาขาออกแล้ว
+ * ข้อมูลเก่าที่พิมพ์ "สาขา 00001" ไว้หน้าที่อยู่ → ย้ายมาหลังชื่อ ไม่พิมพ์ซ้ำในที่อยู่
+ * นิติบุคคลที่ไม่ได้ระบุ = สำนักงานใหญ่ · บุคคลธรรมดาไม่มีสาขา (เว้นแต่พิมพ์ไว้เอง)
+ */
+export function custBranch(kind: string | null | undefined, branch: string | null | undefined, addr?: Addr | null): { branch: string; address: Addr | null } {
+  let b = normBranch(branch);
+  let address = addr ?? null;
+  const m = address?.line ? BRANCH_LEAD.exec(address.line) : null;
+  if (m && address) {
+    const lead = normBranch(m[1]);
+    if (!b || b === lead) {
+      b = lead;
+      address = { ...address, line: address.line!.slice(m[0].length).trim() };
+    }
+  }
+  if (!b && kind === "COMPANY") b = "สำนักงานใหญ่";
+  return { branch: b, address };
+}
 /** ที่อยู่ไทย: เติม ต./อ./จ. หรือ แขวง/เขต (กรุงเทพฯ) ให้อัตโนมัติ */
 export function addrText(a: Addr | null | undefined, opts: { noZip?: boolean } = {}) {
   if (!a) return "";
