@@ -121,7 +121,7 @@ export function taglineHtml(text: string, style: DocTaglineStyle = "A") {
 }
 
 /** ชื่อเว็บไซต์ในบรรทัดล่างสุด (ต่อจาก "เลขที่ · พิมพ์เมื่อ …") — คั่นหลายเว็บด้วย " | " */
-export const DOC_FOOT_WEB = "www.mongdoweb.com | www.มองดูเว็บ.com";
+export const DOC_FOOT_WEB = "www.mongdooweb.com | www.mongdoweb.com | www.มองดูเว็บ.com";
 export const DOC_FOOT_WEB_MAX = 80;
 /** ชื่อเว็บที่จะพิมพ์ ("" = ไม่แสดง) จากตั้งค่าร้าน */
 export const docFootWebOf = (s: { docFootWeb: string | null; docFootWebOn: boolean }) => (s.docFootWebOn ? s.docFootWeb?.trim() || DOC_FOOT_WEB : "");
