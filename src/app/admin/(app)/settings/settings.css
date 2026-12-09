@@ -93,3 +93,6 @@
 .wmf-none{position:absolute;inset:0;display:grid;place-items:center;color:#FFFFFF;font-size:13px;opacity:.85}
 .wmf-pv small{display:block;margin-top:6px;font-size:11.5px;color:var(--c-muted)}
 @media (max-width:900px){.wmf-cols{grid-template-columns:1fr}}
+.dfw .dtl-strip .sh-foot{margin:0}
+.dfw .dtl-paper{padding:10px 16px 12px}
+.dfw-tip{display:block;color:var(--c-muted);font-size:12px;margin-top:6px}

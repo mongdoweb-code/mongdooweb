@@ -43,6 +43,8 @@ export type ShopHead = {
   tagline?: string;
   /** รูปแบบแถบ (ไม่ระบุ = A) */
   taglineStyle?: DocTaglineStyle;
+  /** ชื่อเว็บไซต์ต่อท้ายบรรทัด "พิมพ์เมื่อ" ล่างสุดทุกหน้า (ไม่ระบุ = DOC_FOOT_WEB · "" = ไม่แสดง) */
+  footWeb?: string;
   /** รูปแบบกล่องช่องทางชำระเงิน (ใบแจ้งหนี้ + ใบเสนอราคา) — ไม่ระบุ = A */
   payBoxStyle?: PayBoxStyle;
 };
@@ -116,6 +118,24 @@ export function taglineHtml(text: string, style: DocTaglineStyle = "A") {
   const parts = text.split(/\s*\|\s*/).filter(Boolean).map(esc);
   const body = style === "C" ? parts.join('<i class="tl-sep">•</i>') : parts.join(" | ");
   return `<div class="sh-thanks tl-${style.toLowerCase()}">${body}</div>`;
+}
+
+/** ชื่อเว็บไซต์ในบรรทัดล่างสุด (ต่อจาก "เลขที่ · พิมพ์เมื่อ …") — คั่นหลายเว็บด้วย " | " */
+export const DOC_FOOT_WEB = "www.mongdoweb.com | www.มองดูเว็บ.com";
+export const DOC_FOOT_WEB_MAX = 80;
+/** ชื่อเว็บที่จะพิมพ์ ("" = ไม่แสดง) จากตั้งค่าร้าน */
+export const docFootWebOf = (s: { docFootWeb: string | null; docFootWebOn: boolean }) => (s.docFootWebOn ? s.docFootWeb?.trim() || DOC_FOOT_WEB : "");
+/** ทำความสะอาด: ตัด https:// และ / ท้ายแต่ละเว็บ · ช่องว่างซ้อน → เดียว · ตรงกับค่าเดิม = null */
+export const cleanDocFootWeb = (raw: unknown) => {
+  const t = String(raw ?? "").replace(/\s+/g, " ").split("|").map((x) => x.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "")).filter(Boolean).join(" | ").slice(0, DOC_FOOT_WEB_MAX).trim();
+  return !t || t === DOC_FOOT_WEB ? null : t;
+};
+/** บรรทัดล่างสุดของทุกแผ่น: [เลขที่ · พิมพ์เมื่อ … | เว็บ 1 | เว็บ 2] ชิดซ้าย · [หน้า x / y] ชิดขวา — สีเทาเดียวกันทั้งบรรทัด */
+export function footHtml(info: string, web: string | undefined, page = "หน้า {{P}} / {{N}}") {
+  const sites = (web ?? DOC_FOOT_WEB).split(/\s*\|\s*/).filter(Boolean).map(esc);
+  const sep = '<i class="sh-fs" aria-hidden="true">|</i>';
+  const w = sites.length ? `${sep}<span class="sh-fw" data-foot-web>${sites.join(sep)}</span>` : "";
+  return `<footer class="sh-foot"><span class="sh-fl"><span class="sh-fi">${esc(info)}</span>${w}</span><span class="sh-fp">${page}</span></footer>`;
 }
 
 /** ข้อความท้ายเอกสารที่จะพิมพ์ ("" = ไม่แสดง) จากตั้งค่าร้าน */
@@ -328,7 +348,7 @@ export function buildDocParts(d: DocView): DocParts {
       ${sign}
       ${tagline ? taglineHtml(tagline, d.shop.taglineStyle ?? "A") : ""}
     </div>`;
-  const foot = `<footer class="sh-foot"><span>${esc(label)} · พิมพ์เมื่อ ${esc(d.printedAt)}</span><span>หน้า {{P}} / {{N}}</span></footer>`;
+  const foot = footHtml(`${label} · พิมพ์เมื่อ ${d.printedAt}`, d.shop.footWeb);
   const mark = d.status === "VOID" ? `<div class="sh-mark void"><span>ยกเลิก</span>${d.voidReason ? `<em>${esc(d.voidReason)}</em>` : ""}</div>` : d.status === "DRAFT" ? '<div class="sh-mark draft"><span>ฉบับร่าง</span></div>' : "";
   return { head1, headN, parties, thead, rows, tail, foot, mark };
 }

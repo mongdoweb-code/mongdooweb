@@ -1,0 +1,2 @@
+ALTER TABLE "ShopSetting" ADD COLUMN "docFootWeb" TEXT,
+ADD COLUMN "docFootWebOn" BOOLEAN NOT NULL DEFAULT true;
