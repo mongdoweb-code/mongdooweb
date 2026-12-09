@@ -97,3 +97,17 @@ html[data-adm-theme="dark"] .doc-tbl a.row-link:hover b{color:#FB923C}
   .doc-tbl tbody tr.pin-sep td{display:block;padding:10px 4px 4px;background:transparent}
   .doc-tbl tbody tr.pin-sep td::before{content:none}
 }
+
+/* ---------- ความสูงแถวรายการเอกสาร (แบบ A — สมดุล, 2026-12-09) ----------
+   สถานะเอกสาร + สถานะงานวางคู่กันบรรทัดเดียว · แถวสูง 58 px · ระยะซ้าย/ขวา 16 px และบน/ล่าง 9 px เท่ากันทุกคอลัมน์
+   (เฉพาะตารางเอกสาร — .st-cell หน้าอื่นไม่เปลี่ยน) */
+@media (min-width:861px){
+  .doc-tbl th{padding-top:10px;padding-bottom:10px}
+  .doc-tbl tbody tr[class*="ds-"] td{padding-top:9px;padding-bottom:9px;height:58px}
+  .doc-tbl td .sub{line-height:1.45;margin-top:1px}
+  .doc-tbl .st-cell{flex-direction:row;align-items:center;gap:6px;flex-wrap:nowrap}
+  .doc-tbl tbody tr.pin-sep td{padding:8px 16px 5px}
+  /* เลขที่ + วันที่ ไม่ตัดบรรทัด · ชื่อลูกค้ายาวแสดงบรรทัดเดียว + … (ชี้ดูชื่อเต็ม) */
+  .doc-tbl tbody tr[class*="ds-"] td:first-child{white-space:nowrap}
+  .doc-tbl .dl-cust{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;overflow-wrap:anywhere}
+}
