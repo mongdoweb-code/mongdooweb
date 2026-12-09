@@ -3,7 +3,7 @@ import { onlineQrFor } from "@/lib/public-docs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { docDate, docDateTime, money, ymdBkk } from "@/lib/doc-calc";
+import { custBranch, docDate, docDateTime, money, ymdBkk } from "@/lib/doc-calc";
 import { DOC_META, DOC_ST } from "@/lib/doc-render";
 import { copyBlock, quoteEditBlock, DOC_INCLUDE, LOST_REASONS, docLabel, PAY_METHODS, asSnap, docPath, isDocType, statusOf, toView, todayYmd, ymdOf } from "@/lib/docs";
 import { prisma } from "@/lib/prisma";
@@ -42,6 +42,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
   const meta = DOC_META[d.type];
   const era = s.dateEra;
   const c = asSnap(d.customerSnapshot);
+  const cBr = custBranch(c.kind, c.branch, c.address).branch;
   const outstanding = Math.max(0, d.grandSatang - d.paidSatang);
   const livePays = d.payments.filter((p) => !p.voided);
   const liveIv = d.derived.find((x) => x.type === "INVOICE" && x.status !== "VOID");
@@ -71,7 +72,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
         <div>
           <p><Link className="link back-btn" href={`/admin/docs/${d.type}`}>← {label}ทั้งหมด</Link></p>
           <h1 className="dv-title"><span className={d.docNo ? "num" : "draft-no"}>{d.docNo ?? `${label} (ฉบับร่าง)`}</span><span className={`dst dst-${stc} ds-${st}`}>{stl}</span></h1>
-          <p>{c.name ?? "—"}{d.issueDate ? ` · วันที่ ${docDate(ymdBkk(d.issueDate), era)}` : ""}</p>
+          <p>{c.name ?? "—"}{c.name && cBr ? ` (${cBr})` : ""}{d.issueDate ? ` · วันที่ ${docDate(ymdBkk(d.issueDate), era)}` : ""}</p>
         </div>
         <div className="head-actions">
           {d.status === "DRAFT" && <Link className="btn btn-outline" href={`${docPath(d)}/edit`}>แก้ไข</Link>}

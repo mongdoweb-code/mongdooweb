@@ -892,8 +892,8 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .kvs dd{font-weight:600;overflow-wrap:anywhere}
 .cust-top{display:flex;gap:4mm;align-items:baseline;justify-content:space-between;margin-bottom:.8mm}
 .cust-id{display:flex;gap:3mm;align-items:baseline;flex-wrap:wrap;min-width:0}
-/* สาขาของลูกค้า (นิติบุคคล) ชิดขวาบรรทัดเดียวกับชื่อ */
-.cust-br{flex-shrink:0;white-space:nowrap;font-size:8pt;font-weight:700;color:#444;border:.25mm solid #bdbdbd;border-radius:1.2mm;padding:.2mm 2.2mm;line-height:1.5}
+/* สำนักงานใหญ่/สาขา ต่อท้ายชื่อลูกค้า/ผู้ขาย ในวงเล็บ (ไม่ตัดกลางคำ) */
+.cust-br,.sh-br{white-space:nowrap;font-size:.86em;font-weight:600;color:#333}
 .cust-code{font-size:8pt;color:#555}
 .cust-name{font-size:10.5pt}
 .sh-cust .k{color:#555}
