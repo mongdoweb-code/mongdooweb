@@ -447,6 +447,8 @@ model ShopSetting {
   docTagline     String? @db.Text // แถบข้อความท้ายเอกสารทุกใบ (null = ข้อความเดิม DOC_TAGLINE)
   docTaglineOn   Boolean @default(true) // แสดงแถบข้อความท้ายเอกสาร
   docTaglineStyle String @default("A") // รูปแบบแถบ: A กรอบเหลี่ยม · B แถบสีแบรนด์ · C เส้นคู่
+  docFootWeb     String? // ชื่อเว็บต่อท้ายบรรทัด "พิมพ์เมื่อ" (null = DOC_FOOT_WEB)
+  docFootWebOn   Boolean @default(true) // แสดงชื่อเว็บในบรรทัดล่างสุดของเอกสาร
   payBoxStyle    String  @default("A") // กล่องช่องทางชำระเงินบนใบแจ้งหนี้/ใบเสนอราคา: A กะทัดรัด · B บัญชีวางคู่กัน · C มินิมอล (PAY_BOX_STYLES ใน doc-render.ts)
   typography     Json    @default("{}") // ตัวอักษร (ฟอนต์) หลังบ้าน/หน้าร้าน: ค่ารวม + ส่วนต่างๆ — src/lib/typography.ts ({} = หน้าตาเดิม)
   gradient       Json    @default("{}") // สีไล่ระดับหน้าร้าน: หัวข้อ + ปุ่มหลัก — src/lib/gradient.ts ({} = ปิด หน้าตาเดิม)

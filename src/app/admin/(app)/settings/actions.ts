@@ -2,7 +2,7 @@
 // บันทึกตั้งค่าร้าน / โลโก้ / แถบประกาศ / รหัสวิเคราะห์ / งานอัตโนมัติ — เจ้าของร้านเท่านั้น
 // (รหัสผ่านย้ายไป /admin/account, ผู้ใช้ย้ายไป /admin/users)
 import { refresh } from "next/cache";
-import { cleanDocTagline, isPayBoxStyle, isTaglineStyle } from "@/lib/doc-render";
+import { cleanDocFootWeb, cleanDocTagline, isPayBoxStyle, isTaglineStyle } from "@/lib/doc-render";
 import { parseWatermark } from "@/lib/watermark";
 import { diffOf, refreshStorefront, logAdmin } from "@/lib/admin-log";
 import { requireOwner } from "@/lib/auth";
@@ -174,6 +174,8 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
       quoteOnlineQr: f.get("quoteOnlineQr") === "on",
       docTagline: cleanDocTagline(f.get("docTagline")),
       docTaglineOn: f.get("docTaglineOn") === "on",
+      docFootWeb: cleanDocFootWeb(f.get("docFootWeb")),
+      docFootWebOn: f.get("docFootWebOn") === "on",
       watermark: watermark.key ? watermark : {},
       docTaglineStyle: isTaglineStyle(f.get("docTaglineStyle")) ? String(f.get("docTaglineStyle")) : "A",
       payBoxStyle: isPayBoxStyle(f.get("payBoxStyle")) ? String(f.get("payBoxStyle")) : "A",
