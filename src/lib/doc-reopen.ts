@@ -1,4 +1,5 @@
-// ใบเสร็จรับเงิน + ใบแจ้งหนี้: "ยกเลิกเพื่อกลับไปแก้ไข" โดยใช้เลขที่เดิม (เจ้าของร้านเลือกแบบ A 2026-12-10 · ใบแจ้งหนี้กฎ ก)
+// ใบเสร็จรับเงิน + ใบแจ้งหนี้ + ใบเสนอราคา: "ยกเลิกเพื่อกลับไปแก้ไข" โดยใช้เลขที่เดิม (เจ้าของร้านเลือกแบบ A 2026-12-10 · ใบแจ้งหนี้กฎ ก)
+// - ใบเสนอราคา: รอตอบรับ/ตอบรับแล้ว/ไม่ตอบรับ ที่ยังไม่มีเอกสารต่อเนื่อง · ออกใหม่ = กลับเป็น "รอตอบรับ" (ลูกค้าต้องตอบรับฉบับใหม่)
 // - เปิดแก้ = ตั้ง editingAt + เหตุผล (สถานะยังเป็น ISSUED → รายงาน/ยอดรับชำระไม่หายระหว่างแก้)
 // - บันทึกในตัวแก้ไข = ออกใหม่เลขที่เดิม revision + 1 · ประวัติเก็บสำเนาฉบับเดิมไว้ (event REOPENED.snapshot)
 // - ใบเสร็จ/ใบกำกับภาษี (เปิด VAT) ใช้ไม่ได้: สรรพากรให้ยกเลิกแล้วออกใบใหม่เลขใหม่ (ใบแจ้งหนี้ไม่ใช่ใบกำกับภาษี → ได้)
@@ -7,9 +8,12 @@
 
 export const REOPEN_REASONS = ["ชื่อ/ที่อยู่ลูกค้าผิด", "รายการ/ราคาผิด", "วันที่ผิด", "เลขผู้เสียภาษี/สาขาผิด", "ช่องทางชำระเงินผิด"] as const;
 export const REOPEN_REASONS_IV = ["ชื่อ/ที่อยู่ลูกค้าผิด", "รายการ/ราคาผิด", "วันครบกำหนดผิด", "เงื่อนไขชำระผิด", "เลขผู้เสียภาษี/สาขาผิด"] as const;
-export const reopenReasons = (type: string) => (type === "INVOICE" ? REOPEN_REASONS_IV : REOPEN_REASONS);
+export const REOPEN_REASONS_QT = ["ชื่อ/ที่อยู่ลูกค้าผิด", "รายการ/ราคาผิด", "ลูกค้าขอปรับรายการ/จำนวน", "วันยืนราคา/เงื่อนไขผิด", "ส่วนลด/VAT ผิด"] as const;
+export const reopenReasons = (type: string) => (type === "INVOICE" ? REOPEN_REASONS_IV : type === "QUOTATION" ? REOPEN_REASONS_QT : REOPEN_REASONS);
 /** ชนิดเอกสารที่ยกเลิกเพื่อแก้ไข (เลขเดิม) ได้ */
-export const canReopenType = (type: string) => type === "RECEIPT" || type === "INVOICE";
+export const canReopenType = (type: string) => type === "RECEIPT" || type === "INVOICE" || type === "QUOTATION";
+const WHAT: Record<string, string> = { INVOICE: "ใบแจ้งหนี้", QUOTATION: "ใบเสนอราคา", RECEIPT: "ใบเสร็จ" };
+export const QT_LINKED_BLOCK = "มีเอกสารที่สร้างต่อจากใบเสนอราคานี้แล้ว (ใบแจ้งหนี้/ใบเสร็จ/มัดจำ/ใบส่งของ) — ยกเลิกเอกสารเหล่านั้นก่อน หรือใช้ “สร้างฉบับแก้ไข” (เลขที่ใหม่)";
 
 export type ReopenCheck = {
   type: string; status: string; vatMode: string; editingAt?: Date | string | null;
@@ -17,15 +21,22 @@ export type ReopenCheck = {
   creditNotes: number;
   /** ใบแจ้งหนี้: ยอดรวม / รับชำระแล้ว (สตางค์) */
   grandSatang?: number; paidSatang?: number;
+  /** ใบเสนอราคา: เอกสารต่อเนื่องที่ยังไม่ยกเลิก (ใบแจ้งหนี้/ใบเสร็จ/มัดจำ/ใบส่งของ) */
+  linked?: number;
 };
 
 /** เหตุผลที่เปิดแก้ไม่ได้ (null = เปิดแก้ได้) */
 export function reopenBlock(d: ReopenCheck): string | null {
-  if (!canReopenType(d.type)) return "ยกเลิกเพื่อแก้ไขได้เฉพาะใบเสร็จรับเงินและใบแจ้งหนี้";
-  const what = d.type === "INVOICE" ? "ใบแจ้งหนี้" : "ใบเสร็จ";
+  if (!canReopenType(d.type)) return "ยกเลิกเพื่อแก้ไขได้เฉพาะใบเสนอราคา ใบแจ้งหนี้ และใบเสร็จรับเงิน";
+  const what = WHAT[d.type];
   if (d.status === "VOID") return `${what}นี้ยกเลิกแล้ว`;
   if (d.status === "DRAFT") return `${what}นี้ยังไม่ได้ออก — แก้ฉบับร่างได้เลย`;
   if (d.editingAt) return `${what}นี้อยู่ระหว่างแก้ไขแล้ว`;
+  if (d.type === "QUOTATION") {
+    if (!["ISSUED", "ACCEPTED", "REJECTED"].includes(d.status)) return "สถานะนี้แก้ไขไม่ได้";
+    if ((d.linked ?? 0) > 0) return QT_LINKED_BLOCK;
+    return null;
+  }
   if (d.type === "INVOICE") {
     if (d.status === "PAID" || ((d.grandSatang ?? 0) > 0 && (d.paidSatang ?? 0) >= (d.grandSatang ?? 0))) return "ใบแจ้งหนี้นี้ชำระครบแล้ว — แก้ไม่ได้ (ยกเลิกใบเสร็จของงวดที่ต้องการแก้ก่อน)";
     if (d.status !== "ISSUED" && d.status !== "PARTIAL") return "สถานะนี้แก้ไขไม่ได้";

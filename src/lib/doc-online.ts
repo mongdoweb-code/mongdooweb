@@ -33,9 +33,10 @@ export async function acceptQuoteOnline(input: { id: string; token: string; name
   if (!input.agree) throw new DocOnlineError("กรุณาติ๊กยอมรับราคาและเงื่อนไขในใบเสนอราคา", 400, ["agree"]);
   if (d.status === "ACCEPTED") throw new DocOnlineError("ใบเสนอราคานี้ยืนยันแล้ว", 409);
   if (d.status !== "ISSUED") throw new DocOnlineError("ใบเสนอราคานี้ไม่อยู่ในสถานะที่ยืนยันได้ กรุณาติดต่อร้าน", 409);
+  if (d.editingAt) throw new DocOnlineError("ร้านกำลังปรับปรุงใบเสนอราคานี้ กรุณารอสักครู่แล้วโหลดหน้าใหม่ หรือติดต่อร้าน", 409);
   if (d.validUntil && ymdOf(d.validUntil) < todayYmd()) throw new DocOnlineError("ใบเสนอราคานี้หมดอายุแล้ว กรุณาติดต่อร้านเพื่อขอใบเสนอราคาใหม่", 409);
   const ok = await prisma.$transaction(async (tx) => {
-    const r = await tx.salesDocument.updateMany({ where: { id: d.id, type: "QUOTATION", status: "ISSUED" }, data: { status: "ACCEPTED", acceptedAt: new Date(), acceptedBy: name } });
+    const r = await tx.salesDocument.updateMany({ where: { id: d.id, type: "QUOTATION", status: "ISSUED", editingAt: null }, data: { status: "ACCEPTED", acceptedAt: new Date(), acceptedBy: name } });
     if (r.count !== 1) return false;
     await tx.salesDocumentEvent.create({ data: { documentId: d.id, type: "CUSTOMER_ACCEPTED", note: `ลูกค้ายืนยันใบเสนอราคาออนไลน์ — ผู้ยืนยัน: ${name}` } });
     return true;

@@ -97,8 +97,7 @@ test("วันที่ต้องอยู่เดือนเดียว�
     [IV, CUST, QT],
   );
   await page.goto(`/admin/docs/QUOTATION/${QT}/edit`);
-  await page.waitForURL(/err=/);
-  await expect(page.locator(".login-err" + V).first()).toContainText("มีเอกสารที่สร้างต่อ");
+  await expect(page.locator("[data-edit-block]")).toContainText("มีเอกสารที่สร้างต่อ");
   await expect(page.getByRole("link", { name: "แก้ไขใบเสนอราคา (เลขที่เดิม)" })).toHaveCount(0);
   await page.goto(`/admin/docs/QUOTATION?q=${encodeURIComponent(TAG)}`);
   await expect(page.locator(`.doc-tbl tr:has-text("${QT_NO}") .ra-edit${V}`)).toHaveAttribute("data-tip", "แก้ไข (สร้างฉบับแก้ไข)");
@@ -107,8 +106,7 @@ test("วันที่ต้องอยู่เดือนเดียว�
   // ตอบรับแล้ว → แก้ไม่ได้
   await q(`UPDATE "SalesDocument" SET status='ACCEPTED' WHERE id=$1`, [QT]);
   await page.goto(`/admin/docs/QUOTATION/${QT}/edit`);
-  await page.waitForURL(/err=/);
-  await expect(page.locator(".login-err" + V).first()).toContainText("ตอบรับแล้ว");
+  await expect(page.locator("[data-edit-block]")).toContainText("ตอบรับแล้ว");
   await q(`UPDATE "SalesDocument" SET status='ISSUED' WHERE id=$1`, [QT]);
 });
 

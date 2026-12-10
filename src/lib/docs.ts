@@ -162,23 +162,23 @@ export function statusWhere(st: DocSt | "all", today = todayYmd()): Prisma.Sales
   switch (st) {
     case "draft": return { status: "DRAFT" };
     case "void": return { status: "VOID" };
-    case "accepted": return { status: "ACCEPTED" };
-    case "rejected": return { status: "REJECTED" };
+    case "accepted": return { status: "ACCEPTED", editingAt: null };
+    case "rejected": return { status: "REJECTED", editingAt: null };
     case "paid": return { status: "PAID" };
     case "issued": return { status: "ISSUED", editingAt: null };
-    case "editing": return { status: { in: ["ISSUED", "PARTIAL"] }, editingAt: { not: null } };
+    case "editing": return { status: { in: ["ISSUED", "PARTIAL", "ACCEPTED", "REJECTED"] }, editingAt: { not: null } };
     // ใบส่งของ: รอเซ็นรับ = ออกแล้ว · ส่งมอบแล้ว = ลูกค้าเซ็นรับ (ACCEPTED)
     case "shipping": return { status: "ISSUED" };
     case "delivered": return { status: "ACCEPTED" };
-    case "open": return { status: "ISSUED", ...notPast("validUntil") };
-    case "expired": return { status: "ISSUED", validUntil: { lt: t0 } };
+    case "open": return { status: "ISSUED", editingAt: null, ...notPast("validUntil") };
+    case "expired": return { status: "ISSUED", editingAt: null, validUntil: { lt: t0 } };
     case "unpaid": return { status: "ISSUED", editingAt: null, ...notPast("dueDate") };
     case "partial": return { status: "PARTIAL", editingAt: null, ...notPast("dueDate") };
     case "overdue": return { status: { in: ["ISSUED", "PARTIAL"] }, editingAt: null, dueDate: { lt: t0 } };
     // ติดตาม: รอตอบรับที่ถึง/เลยวันนัดแล้ว
-    case "follow": return { type: "QUOTATION", status: "ISSUED", followUpAt: { lt: new Date(t0.getTime() + 864e5) } };
+    case "follow": return { type: "QUOTATION", status: "ISSUED", editingAt: null, followUpAt: { lt: new Date(t0.getTime() + 864e5) } };
     // ใกล้หมดอายุ: รอตอบรับที่ยืนราคาเหลือ 0–7 วัน
-    case "expiring": return { type: "QUOTATION", status: "ISSUED", validUntil: { gte: t0, lt: new Date(t0.getTime() + 8 * 864e5) } };
+    case "expiring": return { type: "QUOTATION", status: "ISSUED", editingAt: null, validUntil: { gte: t0, lt: new Date(t0.getTime() + 8 * 864e5) } };
     default: return {};
   }
 }
@@ -212,8 +212,8 @@ export function copyBlock(d: { type: string; isDeposit?: boolean }): string | nu
 export function quoteEditBlock(q: { type: string; status: string }, linked: number): string | null {
   if (q.type !== "QUOTATION") return "แก้ไขเลขที่เดิมได้เฉพาะใบเสนอราคา";
   if (q.status === "DRAFT") return null;
-  if (q.status === "ACCEPTED") return "ลูกค้าตอบรับแล้ว — แก้ไม่ได้ (ถ้าต้องเปลี่ยน ให้ยกเลิกการตอบรับก่อน)";
-  if (q.status === "REJECTED") return "ลูกค้าไม่ตอบรับแล้ว — กด “กลับเป็นรอตอบรับ” ก่อน หรือสร้างฉบับแก้ไข";
+  if (q.status === "ACCEPTED") return "ลูกค้าตอบรับแล้ว — กด “ยกเลิกใบเสนอราคา” แล้วเลือก “ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม” ก่อน (ออกใหม่แล้วลูกค้าต้องตอบรับอีกครั้ง)";
+  if (q.status === "REJECTED") return "ลูกค้าไม่ตอบรับแล้ว — กด “ยกเลิกใบเสนอราคา” แล้วเลือก “ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม” หรือสร้างฉบับแก้ไข";
   if (q.status === "VOID") return "ใบเสนอราคานี้ยกเลิกแล้ว";
   if (q.status !== "ISSUED") return "สถานะนี้แก้ไขไม่ได้";
   if (linked > 0) return "มีเอกสารที่สร้างต่อจากใบเสนอราคานี้แล้ว (ใบแจ้งหนี้/ใบเสร็จ/มัดจำ/ใบส่งของ) — ใช้สร้างฉบับแก้ไขแทน";

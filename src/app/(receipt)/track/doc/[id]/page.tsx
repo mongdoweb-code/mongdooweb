@@ -38,7 +38,7 @@ export default async function PublicDocPage({ params, searchParams }: PageProps<
       id={d.id}
       token={token}
       type={d.type === "QUOTATION" ? "QUOTATION" : "INVOICE"}
-      status={d.status}
+      status={d.type === "QUOTATION" && d.editingAt ? "EDITING" : d.status}
       expired={expired}
       acceptedBy={d.acceptedBy}
       acceptedAt={d.acceptedAt?.toISOString() ?? null}

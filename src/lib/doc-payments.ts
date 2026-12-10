@@ -154,6 +154,7 @@ export async function recordDepositTx(
   const qt = await tx.salesDocument.findUnique({ where: { id: quoteId }, include: { derived: { where: { type: "INVOICE", status: { not: "VOID" } }, select: { docNo: true } } } });
   if (!qt || qt.type !== "QUOTATION") throw new DocUserError("ไม่พบใบเสนอราคา");
   if (!["ISSUED", "ACCEPTED"].includes(qt.status)) throw new DocUserError("รับมัดจำได้เฉพาะใบเสนอราคาที่ออกแล้วและยังไม่ยกเลิก");
+  if (qt.editingAt) throw new DocUserError("ใบเสนอราคานี้กำลังแก้ไข (ยกเลิกเพื่อแก้ไข) — ออกใบเสนอราคาอีกครั้งก่อน แล้วจึงรับมัดจำ");
   if (qt.derived.length) throw new DocUserError(`ใบเสนอราคานี้มีใบแจ้งหนี้ ${qt.derived[0].docNo ?? "(ฉบับร่าง)"} แล้ว — บันทึกรับชำระที่ใบแจ้งหนี้แทน`);
   if (paidYmd < ymdBkk(qt.issueDate ?? qt.createdAt)) throw new DocUserError("วันที่รับเงินต้องไม่ก่อนวันที่ใบเสนอราคา");
   const prev = await tx.salesDocument.aggregate({ where: { sourceId: quoteId, type: "RECEIPT", isDeposit: true, status: "ISSUED" }, _sum: { grandSatang: true }, _count: { _all: true } });
