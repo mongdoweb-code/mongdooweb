@@ -70,6 +70,7 @@ export async function recordInvoicePaymentTx(
   const iv = await tx.salesDocument.findUnique({ where: { id }, include: { items: { orderBy: { sortOrder: "asc" } }, payments: { where: { voided: false } } } });
   if (!iv || iv.type !== "INVOICE") throw new DocUserError("ไม่พบใบแจ้งหนี้");
   if (!["ISSUED", "PARTIAL"].includes(iv.status)) throw new DocUserError(iv.status === "PAID" ? "ใบแจ้งหนี้นี้ชำระครบแล้ว" : "ใบแจ้งหนี้นี้ยังไม่ได้ออก หรือถูกยกเลิก");
+  if (iv.editingAt) throw new DocUserError("ใบแจ้งหนี้นี้กำลังแก้ไข (ยกเลิกเพื่อแก้ไข) — ออกใบแจ้งหนี้อีกครั้งก่อน แล้วจึงรับชำระ");
   const outstanding = iv.grandSatang - iv.paidSatang;
   if (amount > outstanding) throw new DocUserError(`ยอดรับชำระเกินยอดค้าง (คงค้าง ${money(outstanding)} บาท)`);
   if (paidYmd < ymdBkk(iv.issueDate ?? iv.createdAt)) throw new DocUserError("วันที่รับชำระต้องไม่ก่อนวันที่ออกใบแจ้งหนี้");

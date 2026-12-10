@@ -52,14 +52,17 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       const block = d.type === "QUOTATION" ? quoteEditBlock(d, await prisma.salesDocument.count({ where: { sourceId: d.id, ...LINKED_WHERE } }))
         : d.type === "RECEIPT" && d.status === "ISSUED" && d.editingAt ? null
         : d.type === "RECEIPT" && d.status === "ISSUED" ? "ใบเสร็จที่ออกแล้ว: กด “ยกเลิกใบเสร็จ” แล้วเลือก “ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม” ก่อน"
+        : d.type === "INVOICE" && (d.status === "ISSUED" || d.status === "PARTIAL") && d.editingAt ? null
+        : d.type === "INVOICE" && (d.status === "ISSUED" || d.status === "PARTIAL") ? "ใบแจ้งหนี้ที่ออกแล้ว: กด “ยกเลิกใบแจ้งหนี้” แล้วเลือก “ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม” ก่อน"
+        : d.type === "INVOICE" && d.status === "PAID" ? "ใบแจ้งหนี้นี้ชำระครบแล้ว — แก้ไม่ได้ (ยกเลิกใบเสร็จของงวดที่ต้องการแก้ก่อน)"
         : "เอกสารที่ออกแล้วแก้ไขไม่ได้ — ยกเลิกแล้วออกใหม่";
       // ใบเสร็จ: แสดงข้อความในหน้าแทนการเด้งกลับ — redirect ถูกเบราว์เซอร์จำไว้ แล้วเด้งซ้ำหลังกด "ยกเลิกเพื่อแก้ไข"
-      if (block && d.type === "RECEIPT")
+      if (block && (d.type === "RECEIPT" || d.type === "INVOICE"))
         return (
           <main className="main">
-            <div className="page-head"><div><p><Link className="link back-btn" href={docPath(d)}>← กลับ</Link></p><h1>แก้ไขใบเสร็จรับเงิน {d.docNo}</h1></div></div>
+            <div className="page-head"><div><p><Link className="link back-btn" href={docPath(d)}>← กลับ</Link></p><h1>แก้ไข{DOC_META[d.type].th.split(" /")[0]} {d.docNo}</h1></div></div>
             <div className="login-err" role="alert" data-edit-block>{block}</div>
-            <p style={{ marginTop: 12 }}><Link className="btn btn-primary" href={docPath(d)}>ไปหน้าใบเสร็จ</Link></p>
+            <p style={{ marginTop: 12 }}><Link className="btn btn-primary" href={docPath(d)}>ไปหน้า{d.type === "INVOICE" ? "ใบแจ้งหนี้" : "ใบเสร็จ"}</Link></p>
           </main>
         );
       if (block) redirect(`${docPath(d)}?err=${encodeURIComponent(block)}`);
@@ -76,7 +79,8 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       issueDate: ymdOf(d.issueDate) || today, validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate),
       items: d.items.map((i) => ({ productId: i.productId ?? "", sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qty: String(i.qtyMilli / 1000), price: (i.priceSatang / 100).toFixed(2), discount: i.discountSatang ? (i.discountSatang / 100).toFixed(2) : "", image: i.image })),
       discount: d.discountSatang ? (d.discountSatang / 100).toFixed(2) : "", vatMode: s.vatEnabled ? d.vatMode : "NONE", signDate: ymdOf(d.signDate),
-      signImage: d.signImage, showBank: d.showBank, issuer: parseIssuer(d.issuer), ...(sameNo ? { docNo: sameNo, ...(d.type === "RECEIPT" ? { reopen: { reason: d.editReason ?? "", rev: d.revision + 1, amountLocked: d.isDeposit || !!d.receiptFor?.whtSatang || (!!d.orderId && !d.receiptFor) } } : {}) } : {}), ...(overwriteNo ? { overwriteNo } : {}),
+      signImage: d.signImage, showBank: d.showBank, issuer: parseIssuer(d.issuer), ...(sameNo ? { docNo: sameNo, ...(d.type === "RECEIPT" ? { reopen: { reason: d.editReason ?? "", rev: d.revision + 1, amountLocked: d.isDeposit || !!d.receiptFor?.whtSatang || (!!d.orderId && !d.receiptFor) } }
+        : d.type === "INVOICE" ? { reopen: { reason: d.editReason ?? "", rev: d.revision + 1, amountLocked: false, minSatang: d.paidSatang } } : {}) } : {}), ...(overwriteNo ? { overwriteNo } : {}),
       paymentMethod: d.paymentMethod ?? "", paymentTerms: d.paymentTerms ?? "", carrier: d.carrier ?? "", note: d.note ?? "", internalNote: d.internalNote ?? "",
     };
     if (type === "CREDIT_NOTE" && d.source) {
@@ -91,7 +95,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
   return (
     <DocEditor
       init={init}
-      title={id === "new" ? `สร้าง${DOC_META[type].th.split(" /")[0]}` : sameNo && type === "RECEIPT" ? `แก้ไขใบเสร็จรับเงิน ${sameNo} (ออกใหม่เลขที่เดิม)` : sameNo ? `แก้ไข${DOC_META[type].th.split(" /")[0]} ${sameNo}` : `แก้ไข${DOC_META[type].th.split(" /")[0]} (ฉบับร่าง)`}
+      title={id === "new" ? `สร้าง${DOC_META[type].th.split(" /")[0]}` : sameNo && (type === "RECEIPT" || type === "INVOICE") ? `แก้ไข${DOC_META[type].th.split(" /")[0]} ${sameNo} (ออกใหม่เลขที่เดิม)` : sameNo ? `แก้ไข${DOC_META[type].th.split(" /")[0]} ${sameNo}` : `แก้ไข${DOC_META[type].th.split(" /")[0]} (ฉบับร่าง)`}
       back={id === "new" ? `/admin/docs/${type}` : `/admin/docs/${type}/${id}`}
       customers={customers.map((c) => ({ id: c.id, snap: custSnapshot(c) }))}
       // ราคาตั้งต้น = ราคาขายจริง (ราคาลดตามช่วงเวลา) + ราคาขายส่งตามจำนวน — แก้ได้ในตัวแก้ไข

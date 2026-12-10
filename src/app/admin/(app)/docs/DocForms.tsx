@@ -100,15 +100,15 @@ export function DepositForm({ id, grand, received, today, methods, minDate }: { 
   );
 }
 
-/** reopen (ใบเสร็จเท่านั้น): ok = เลือก "ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม" ได้ · why = เหตุผลที่ใช้ไม่ได้ */
-export function VoidForm({ id, label, hint, reopen }: { id: string; label: string; hint?: string; reopen?: { ok: boolean; why?: string | null } }) {
+/** reopen (ใบเสร็จ/ใบแจ้งหนี้): ok = เลือก "ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม" ได้ · why = เหตุผลที่ใช้ไม่ได้ · reasons = ปุ่มเหตุผลที่ใช้บ่อย · note = คำอธิบายใต้ตัวเลือก */
+export function VoidForm({ id, label, hint, reopen }: { id: string; label: string; hint?: string; reopen?: { ok: boolean; why?: string | null; reasons?: readonly string[]; note?: string } }) {
   const [state, onSubmit, pending] = useFormAction<DocState>(voidDoc, {});
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"edit" | "void">(reopen?.ok ? "edit" : "void");
   const [reason, setReason] = useState("");
   if (!open) return <button className="btn btn-ghost" type="button" onClick={() => setOpen(true)} style={{ color: "var(--c-err)" }} data-void-open>ยกเลิก{label}</button>;
   const edit = !!reopen && mode === "edit";
-  const chips = edit ? REOPEN_REASONS : null;
+  const chips = edit ? reopen?.reasons ?? REOPEN_REASONS : null;
   return (
     <form onSubmit={onSubmit} className="void-form" data-void-form>
       <input type="hidden" name="id" value={id} />
@@ -119,7 +119,7 @@ export function VoidForm({ id, label, hint, reopen }: { id: string; label: strin
           <label className={`vf-mode${mode === "edit" ? " on" : ""}${reopen.ok ? "" : " off"}`} data-void-mode="edit">
             <input type="radio" name="vfMode" checked={mode === "edit"} disabled={!reopen.ok} onChange={() => setMode("edit")} />
             <span><b>ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม</b>
-              <small>{reopen.ok ? "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ฉบับเดิมเก็บไว้ในประวัติ ระหว่างแก้ยอดรับชำระยังนับตามเดิม" : reopen.why}</small></span>
+              <small>{reopen.ok ? reopen.note ?? "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ฉบับเดิมเก็บไว้ในประวัติ ระหว่างแก้ยอดรับชำระยังนับตามเดิม" : reopen.why}</small></span>
           </label>
           <label className={`vf-mode danger${mode === "void" ? " on" : ""}`} data-void-mode="void">
             <input type="radio" name="vfMode" checked={mode === "void"} onChange={() => setMode("void")} />

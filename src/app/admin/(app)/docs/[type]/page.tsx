@@ -202,7 +202,7 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
                 ) : type === "DELIVERY" ? (
                   <>{d.source?.docNo ?? "—"}{d.acceptedAt ? <span className="sub">รับ {docDate(ymdBkk(d.acceptedAt), era)} · {d.acceptedBy}</span> : d.carrier && <span className="sub">{d.carrier}</span>}</>
                 ) : (
-                  <>{d.paymentMethod ?? "—"}{d.order && <span className="sub">{d.order.orderNo}</span>}</>
+                  <><span className="dl-one" title={d.paymentMethod ?? undefined}>{d.paymentMethod ?? "—"}</span>{d.order && <span className="sub">{d.order.orderNo}</span>}</>
                 );
               // เส้นแบ่งโซน: ใบที่ปักดาว (บนสุด) | ใบอื่น
               const sep = !d.pinnedAt && i > 0 && !!rows[i - 1].pinnedAt;
@@ -223,7 +223,8 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
                   <td>
                     {/* ชื่อลูกค้าคลิกเปิดเอกสารได้เหมือนเลขที่ */}
                     <Link className="row-link" href={href} tabIndex={-1}>
-                      <b className="dl-cust" title={d.customer?.name ?? undefined}>{d.customer?.name ?? "—"}</b>{d.customer && <span className="sub">รหัส {d.customer.code}</span>}
+                      <b className="dl-cust" title={d.customer?.name ?? undefined}>{d.customer?.name ?? "—"}</b>{d.customer && !d.internalNote && <span className="sub">รหัส {d.customer.code}</span>}
+                      {d.internalNote && <span className="dl-note" title={`โน้ตภายในร้าน: ${d.internalNote}`} data-dl-note>📝 {d.internalNote.replace(/\s+/g, " ").slice(0, 60)}</span>}
                     </Link>
                   </td>
                   <td className="c-pin">

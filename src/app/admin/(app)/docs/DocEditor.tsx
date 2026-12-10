@@ -38,7 +38,8 @@ export type EditorInit = {
   /** ฉบับร่างแก้ไขที่บันทึกทับใบเดิมได้: เลขที่ของใบเดิม */
   overwriteNo?: string;
   /** ใบเสร็จที่ยกเลิกเพื่อแก้ไข: เหตุผล · ครั้งที่จะออกใหม่ · ยอดต้องเท่าเดิม (มัดจำ/หัก ณ ที่จ่าย/คำสั่งซื้อเว็บ) */
-  reopen?: { reason: string; rev: number; amountLocked: boolean };
+  /** minSatang = ใบแจ้งหนี้: ยอดรวมใหม่ต้องไม่น้อยกว่ายอดที่รับชำระแล้ว */
+  reopen?: { reason: string; rev: number; amountLocked: boolean; minSatang?: number };
   /** ผู้ออกเอกสาร (null = ข้อมูลร้าน) */
   issuer: Issuer | null;
 };
@@ -300,7 +301,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
           <h1>{title}</h1>
           <p>
             {init.reopen
-              ? <>ยกเลิกเพื่อแก้ไข{init.reopen.reason ? <> (เหตุผล: {init.reopen.reason})</> : null} · กด “ออกใบเสร็จอีกครั้ง” แล้วจะได้<b> เลขที่เดิม {init.docNo} </b>(ฉบับแก้ไขครั้งที่ {init.reopen.rev}) · ฉบับเดิมเก็บไว้ในประวัติ{init.reopen.amountLocked ? " · ใบนี้ยอดรวมต้องเท่าเดิม" : ""}</>
+              ? <>ยกเลิกเพื่อแก้ไข{init.reopen.reason ? <> (เหตุผล: {init.reopen.reason})</> : null} · กด “ออก{v.type === "INVOICE" ? "ใบแจ้งหนี้" : "ใบเสร็จ"}อีกครั้ง” แล้วจะได้<b> เลขที่เดิม {init.docNo} </b>(ฉบับแก้ไขครั้งที่ {init.reopen.rev}) · ฉบับเดิมเก็บไว้ในประวัติ{init.reopen.amountLocked ? " · ใบนี้ยอดรวมต้องเท่าเดิม" : ""}{init.reopen.minSatang ? <> · รับชำระแล้ว ฿{(init.reopen.minSatang / 100).toLocaleString("th-TH", { minimumFractionDigits: 2 })} — <b data-reopen-min>ยอดรวมใหม่ต้องไม่น้อยกว่านี้</b></> : ""}{v.type === "INVOICE" ? " · ระหว่างแก้ไข ลูกค้ายังเห็นฉบับเดิม และยังรับชำระไม่ได้" : ""}</>
               : init.docNo
               ? <>แก้ไขโดยใช้<b> เลขที่เดิม {init.docNo} </b>— ไม่สร้างเอกสารใหม่ · ลูกค้าที่เปิดลิงก์ออนไลน์จะเห็นฉบับล่าสุด · ประวัติการแก้ไขบันทึกไว้ในหน้าเอกสาร</>
               : init.overwriteNo
@@ -489,7 +490,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                 {billBad && <><span /><small className="err-msg">{Number.isNaN(billDiscSat) ? "ส่วนลดไม่ถูกต้อง (ใส่ตัวเลข หรือ 0–100%)" : "ส่วนลดเกินราคารวมสินค้า"}</small></>}
                 {!billBad && isPct(v.discount) && billDiscSat > 0 && <><span /><small className="sub">{v.discount.trim()} = ฿{money(billDiscSat)}</small></>}
                 {t.discount > 0 && <><span>ราคาหลังหักส่วนลด</span><b className="num">{money(t.afterDiscount)}</b></>}
-                {vatEnabled && !init.reopen && (
+                {vatEnabled && !(init.reopen && v.type === "RECEIPT") && (
                   <>
                     <label htmlFor="vatMode">ภาษีมูลค่าเพิ่ม</label>
                     <select id="vatMode" value={v.vatMode} onChange={(e) => set("vatMode", e.target.value as VatModeT)}>
@@ -556,7 +557,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
               </span>
               <span className="spacer" />
               {init.docNo ? (
-                <button ref={saveBtn} className="btn btn-primary de-same" type="submit" name="intent" value="update" disabled={pending} title={`บันทึกการแก้ไข — ใช้เลขที่เดิม ${init.docNo} (Ctrl+S)`} data-reissue={init.reopen ? "" : undefined}>{pending ? "กำลังบันทึก…" : init.reopen ? <>ออกใบเสร็จอีกครั้ง<small>เลขที่เดิม {init.docNo}</small></> : "บันทึกเอกสาร"}</button>
+                <button ref={saveBtn} className="btn btn-primary de-same" type="submit" name="intent" value="update" disabled={pending} title={`บันทึกการแก้ไข — ใช้เลขที่เดิม ${init.docNo} (Ctrl+S)`} data-reissue={init.reopen ? "" : undefined}>{pending ? "กำลังบันทึก…" : init.reopen ? <>ออก{v.type === "INVOICE" ? "ใบแจ้งหนี้" : "ใบเสร็จ"}อีกครั้ง<small>เลขที่เดิม {init.docNo}</small></> : "บันทึกเอกสาร"}</button>
               ) : (
                 <>
                   {init.overwriteNo && (
