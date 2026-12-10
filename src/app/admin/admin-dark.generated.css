@@ -1371,13 +1371,13 @@ html[data-adm-theme="dark"] .logo-row img {
     background: #1E2127
 }
 html[data-adm-theme="dark"] .kvs dt {
-    color: #B7B7B7
+    color: #ECECEC
 }
 html[data-adm-theme="dark"] .cust-br {
-    color: #D4D4D4
+    color: #ECECEC
 }
 html[data-adm-theme="dark"] .cust-code {
-    color: #B7B7B7
+    color: #ECECEC
 }
 html[data-adm-theme="dark"] .ship-to {
     border-top: .2mm dashed #272A32
@@ -3207,7 +3207,7 @@ html[data-adm-theme="dark"] .stnote-text {
 }
 html[data-adm-theme="dark"] .stnote-foot {
     border-top: 1px dashed #DCC25A;
-    color: #DCC06A
+    color: #E8C85F
 }
 html[data-adm-theme="dark"] .stnote-ta {
     border: 1.5px solid #D9B93A;
@@ -3218,7 +3218,7 @@ html[data-adm-theme="dark"] .stnote-ta:focus {
     outline: 2px solid #E0A800
 }
 html[data-adm-theme="dark"] .stnote-acts small {
-    color: #DCC06A
+    color: #E8C85F
 }
 html[data-adm-theme="dark"] .stnote-err {
     color: #E9675D
