@@ -37,6 +37,8 @@ export type EditorInit = {
   docNo?: string;
   /** ฉบับร่างแก้ไขที่บันทึกทับใบเดิมได้: เลขที่ของใบเดิม */
   overwriteNo?: string;
+  /** ใบเสร็จที่ยกเลิกเพื่อแก้ไข: เหตุผล · ครั้งที่จะออกใหม่ · ยอดต้องเท่าเดิม (มัดจำ/หัก ณ ที่จ่าย/คำสั่งซื้อเว็บ) */
+  reopen?: { reason: string; rev: number; amountLocked: boolean };
   /** ผู้ออกเอกสาร (null = ข้อมูลร้าน) */
   issuer: Issuer | null;
 };
@@ -173,7 +175,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
   const custSnap = v.customer;
 
   const view: DocView = {
-    type: v.type, no: init.docNo ?? null, status: init.docNo ? "ISSUED" : "DRAFT", issueDate: v.issueDate, validUntil: v.validUntil, dueDate: v.dueDate, customer: custSnap ?? {},
+    type: v.type, no: init.docNo ?? null, status: init.docNo ? "ISSUED" : "DRAFT", ...(init.reopen ? { revision: init.reopen.rev } : {}), issueDate: v.issueDate, validUntil: v.validUntil, dueDate: v.dueDate, customer: custSnap ?? {},
     items: v.items.map((l, i) => {
       const k = lineImgKey(l, products, shop.shipImg ?? SHIP_LINE_IMG);
       return { sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, ...safeItems[i], img: k ? thumb(k) : "" };
@@ -297,7 +299,9 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
           <p><Link className="link back-btn" href={back}>← กลับ</Link></p>
           <h1>{title}</h1>
           <p>
-            {init.docNo
+            {init.reopen
+              ? <>ยกเลิกเพื่อแก้ไข{init.reopen.reason ? <> (เหตุผล: {init.reopen.reason})</> : null} · กด “ออกใบเสร็จอีกครั้ง” แล้วจะได้<b> เลขที่เดิม {init.docNo} </b>(ฉบับแก้ไขครั้งที่ {init.reopen.rev}) · ฉบับเดิมเก็บไว้ในประวัติ{init.reopen.amountLocked ? " · ใบนี้ยอดรวมต้องเท่าเดิม" : ""}</>
+              : init.docNo
               ? <>แก้ไขโดยใช้<b> เลขที่เดิม {init.docNo} </b>— ไม่สร้างเอกสารใหม่ · ลูกค้าที่เปิดลิงก์ออนไลน์จะเห็นฉบับล่าสุด · ประวัติการแก้ไขบันทึกไว้ในหน้าเอกสาร</>
               : init.overwriteNo
                 ? <>ฉบับแก้ไขของ {init.overwriteNo}: กด “บันทึกเอกสาร” เพื่อบันทึกทับ<b> เลขที่เดิม </b>(ไม่ออกเลขใหม่) หรือ “บันทึกและออกเอกสาร” เพื่อออกเลขใหม่และยกเลิกใบเดิม</>
@@ -485,7 +489,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
                 {billBad && <><span /><small className="err-msg">{Number.isNaN(billDiscSat) ? "ส่วนลดไม่ถูกต้อง (ใส่ตัวเลข หรือ 0–100%)" : "ส่วนลดเกินราคารวมสินค้า"}</small></>}
                 {!billBad && isPct(v.discount) && billDiscSat > 0 && <><span /><small className="sub">{v.discount.trim()} = ฿{money(billDiscSat)}</small></>}
                 {t.discount > 0 && <><span>ราคาหลังหักส่วนลด</span><b className="num">{money(t.afterDiscount)}</b></>}
-                {vatEnabled && (
+                {vatEnabled && !init.reopen && (
                   <>
                     <label htmlFor="vatMode">ภาษีมูลค่าเพิ่ม</label>
                     <select id="vatMode" value={v.vatMode} onChange={(e) => set("vatMode", e.target.value as VatModeT)}>
@@ -552,7 +556,7 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
               </span>
               <span className="spacer" />
               {init.docNo ? (
-                <button ref={saveBtn} className="btn btn-primary de-same" type="submit" name="intent" value="update" disabled={pending} title={`บันทึกการแก้ไข — ใช้เลขที่เดิม ${init.docNo} (Ctrl+S)`}>{pending ? "กำลังบันทึก…" : "บันทึกเอกสาร"}</button>
+                <button ref={saveBtn} className="btn btn-primary de-same" type="submit" name="intent" value="update" disabled={pending} title={`บันทึกการแก้ไข — ใช้เลขที่เดิม ${init.docNo} (Ctrl+S)`} data-reissue={init.reopen ? "" : undefined}>{pending ? "กำลังบันทึก…" : init.reopen ? <>ออกใบเสร็จอีกครั้ง<small>เลขที่เดิม {init.docNo}</small></> : "บันทึกเอกสาร"}</button>
               ) : (
                 <>
                   {init.overwriteNo && (

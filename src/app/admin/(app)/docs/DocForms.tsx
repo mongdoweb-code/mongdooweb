@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useFormAction } from "../../_components/useFormAction";
 import { WHT_RATES, whtAmount, whtBase } from "@/lib/wht";
+import { REOPEN_REASONS } from "@/lib/doc-reopen";
 import { convertQuoteToReceipt, recordDeposit, recordPayment, voidDoc, type DocState } from "./actions";
 
 export function PaymentForm({ id, outstanding, today, methods, minDate, invoice, company = false }: {
@@ -99,22 +100,49 @@ export function DepositForm({ id, grand, received, today, methods, minDate }: { 
   );
 }
 
-export function VoidForm({ id, label, hint }: { id: string; label: string; hint?: string }) {
+/** reopen (ใบเสร็จเท่านั้น): ok = เลือก "ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม" ได้ · why = เหตุผลที่ใช้ไม่ได้ */
+export function VoidForm({ id, label, hint, reopen }: { id: string; label: string; hint?: string; reopen?: { ok: boolean; why?: string | null } }) {
   const [state, onSubmit, pending] = useFormAction<DocState>(voidDoc, {});
   const [open, setOpen] = useState(false);
-  if (!open) return <button className="btn btn-ghost" type="button" onClick={() => setOpen(true)} style={{ color: "var(--c-err)" }}>ยกเลิก{label}</button>;
+  const [mode, setMode] = useState<"edit" | "void">(reopen?.ok ? "edit" : "void");
+  const [reason, setReason] = useState("");
+  if (!open) return <button className="btn btn-ghost" type="button" onClick={() => setOpen(true)} style={{ color: "var(--c-err)" }} data-void-open>ยกเลิก{label}</button>;
+  const edit = !!reopen && mode === "edit";
+  const chips = edit ? REOPEN_REASONS : null;
   return (
-    <form onSubmit={onSubmit} className="void-form">
+    <form onSubmit={onSubmit} className="void-form" data-void-form>
       <input type="hidden" name="id" value={id} />
+      {reopen && <input type="hidden" name="mode" value={mode} />}
       {state.error && <div className="login-err" role="alert">{state.error}</div>}
+      {reopen && (
+        <div className="vf-modes" role="radiogroup" aria-label="วิธียกเลิก">
+          <label className={`vf-mode${mode === "edit" ? " on" : ""}${reopen.ok ? "" : " off"}`} data-void-mode="edit">
+            <input type="radio" name="vfMode" checked={mode === "edit"} disabled={!reopen.ok} onChange={() => setMode("edit")} />
+            <span><b>ยกเลิกเพื่อแก้ไข · ใช้เลขที่เดิม</b>
+              <small>{reopen.ok ? "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ฉบับเดิมเก็บไว้ในประวัติ ระหว่างแก้ยอดรับชำระยังนับตามเดิม" : reopen.why}</small></span>
+          </label>
+          <label className={`vf-mode danger${mode === "void" ? " on" : ""}`} data-void-mode="void">
+            <input type="radio" name="vfMode" checked={mode === "void"} onChange={() => setMode("void")} />
+            <span><b>ยกเลิกถาวร</b><small>เลขที่นี้ใช้ต่อไม่ได้ เอกสารมีตรา “ยกเลิก” · ถ้าต้องออกใหม่จะได้เลขที่ใหม่</small></span>
+          </label>
+        </div>
+      )}
       <div className="field">
-        <label htmlFor="vReason">เหตุผลการยกเลิก (แสดงบนเอกสาร)</label>
-        <input id="vReason" name="reason" required minLength={3} maxLength={200} placeholder="เช่น ออกผิดลูกค้า, ลูกค้ายกเลิกคำสั่งซื้อ" autoFocus />
-        {hint && <small>{hint}</small>}
+        <label htmlFor="vReason">{edit ? "เหตุผลที่แก้ไข (บันทึกในประวัติ)" : "เหตุผลการยกเลิก (แสดงบนเอกสาร)"}</label>
+        <input id="vReason" name="reason" required minLength={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)}
+          placeholder={edit ? "เช่น ชื่อลูกค้าผิด, ราคาผิด" : "เช่น ออกผิดลูกค้า, ลูกค้ายกเลิกคำสั่งซื้อ"} autoFocus />
+        {chips && (
+          <div className="vf-chips" aria-label="เหตุผลที่ใช้บ่อย">
+            {chips.map((c) => <button key={c} type="button" className={`vf-chip${reason === c ? " on" : ""}`} onClick={() => setReason(c)} data-void-chip>{c}</button>)}
+          </div>
+        )}
+        {hint && !edit && <small className="vf-hint">{hint}</small>}
       </div>
       <div className="act-row">
         <button className="btn btn-outline btn-sm" type="button" onClick={() => setOpen(false)}>ไม่ยกเลิก</button>
-        <button className="btn btn-danger btn-sm" type="submit" disabled={pending}>{pending ? "กำลังยกเลิก…" : `ยืนยันยกเลิก${label}`}</button>
+        {edit
+          ? <button className="btn btn-primary btn-sm" type="submit" disabled={pending} data-void-submit>{pending ? "กำลังเปิดแก้ไข…" : "ยกเลิกและไปหน้าแก้ไข"}</button>
+          : <button className="btn btn-danger btn-sm" type="submit" disabled={pending} data-void-submit>{pending ? "กำลังยกเลิก…" : `ยืนยันยกเลิก${label}`}</button>}
       </div>
     </form>
   );

@@ -71,6 +71,10 @@ export type DocView = {
   showTerms?: boolean; showPayBox?: boolean;
   /** ตัวอย่างในตัวแก้ไข: แสดงลายเซ็นแม้เป็นฉบับร่าง (มีลายน้ำ "ฉบับร่าง" — พิมพ์จริงยังต้องออกเอกสารก่อน) */
   previewSign?: boolean;
+  /** ใบเสร็จ: ออกใหม่เลขที่เดิมมาแล้วกี่ครั้ง (0 = ฉบับแรก) · กำลังแก้ไข (ยกเลิกเพื่อแก้ไข) + เหตุผล */
+  revision?: number; editing?: { reason: string } | null;
+  /** แสดงสำเนาฉบับก่อนแก้ไขจากประวัติ (ลายน้ำ "ฉบับก่อนแก้ไข") */
+  oldCopy?: { reason: string } | null;
 };
 
 /** รูปแบบกล่อง "ช่องทางชำระเงิน" (ตั้งค่าร้าน → เอกสารขาย): A กะทัดรัด · B บัญชีวางคู่กัน · C มินิมอลไม่มีกรอบ */
@@ -209,6 +213,7 @@ export function buildDocParts(d: DocView): DocParts {
   if (d.type === "QUOTATION") meta.push(["ยืนราคาถึง", esc(docDate(d.validUntil, era))]);
   if (d.type === "INVOICE") meta.push(["ครบกำหนดชำระ", esc(docDate(d.dueDate, era))]);
   if (d.ref) meta.push(["อ้างอิง", esc(d.ref)]);
+  if (d.revision && d.revision > 0) meta.push(["ฉบับแก้ไข", `<span class="sh-rev">ครั้งที่ ${Math.floor(d.revision)}</span>`]);
   if (d.type === "RECEIPT") meta.push(["วันที่พิมพ์", esc(d.printedAt)]);
   // สาขาผู้ขาย (สำนักงานใหญ่/สาขาที่) พิมพ์ต่อท้ายชื่อ เมื่อมีเลขผู้เสียภาษีและตั้งสาขาไว้
   const shopBr = s.taxId ? custBranch("", s.branch).branch : "";
@@ -370,7 +375,9 @@ export function buildDocParts(d: DocView): DocParts {
       ${tagline ? taglineHtml(tagline, d.shop.taglineStyle ?? "A") : ""}
     </div>`;
   const foot = footHtml(`${label} · พิมพ์เมื่อ ${d.printedAt}`, d.shop.footWeb);
-  const mark = d.status === "VOID" ? `<div class="sh-mark void"><span>ยกเลิก</span>${d.voidReason ? `<em>${esc(d.voidReason)}</em>` : ""}</div>` : d.status === "DRAFT" ? '<div class="sh-mark draft"><span>ฉบับร่าง</span></div>' : "";
+  const mark = d.oldCopy ? `<div class="sh-mark old"><span>ฉบับก่อนแก้ไข</span>${d.oldCopy.reason ? `<em>แก้ไขเพราะ: ${esc(d.oldCopy.reason)}</em>` : ""}</div>`
+    : d.status !== "VOID" && d.editing ? `<div class="sh-mark edit"><span>กำลังแก้ไข</span>${d.editing.reason ? `<em>${esc(d.editing.reason)}</em>` : ""}</div>`
+    : d.status === "VOID" ? `<div class="sh-mark void"><span>ยกเลิก</span>${d.voidReason ? `<em>${esc(d.voidReason)}</em>` : ""}</div>` : d.status === "DRAFT" ? '<div class="sh-mark draft"><span>ฉบับร่าง</span></div>' : "";
   return { head1, headN, parties, thead, rows, tail, foot, mark };
 }
 
@@ -470,6 +477,8 @@ export const DOC_ST = {
   draft: ["ฉบับร่าง", "gray"], open: ["รอตอบรับ", "pend"], accepted: ["ตอบรับแล้ว", "ok"], rejected: ["ไม่ตอบรับ", "bad"], expired: ["หมดอายุ", "gray"],
   shipping: ["รอเซ็นรับ", "pend"], delivered: ["ส่งมอบแล้ว", "ok"],
   unpaid: ["ค้างชำระ", "pend"], partial: ["ชำระบางส่วน", "info"], paid: ["ชำระแล้ว", "ok"], overdue: ["เกินกำหนด", "bad"], issued: ["ออกแล้ว", "ok"], void: ["ยกเลิก", "void"],
+  // ใบเสร็จที่ "ยกเลิกเพื่อแก้ไข" (ใช้เลขที่เดิม) — ยังนับเป็นออกแล้วในรายงานจนกว่าจะออกใหม่
+  editing: ["กำลังแก้ไข", "pend"],
   // แท็บติดตามใบเสนอราคา (ไม่ใช่สถานะของเอกสาร — ใช้กรองรายการเท่านั้น)
   follow: ["ต้องติดตาม", "pend"], expiring: ["ใกล้หมดอายุ", "pend"],
 } as const;
@@ -477,14 +486,15 @@ export type DocSt = keyof typeof DOC_ST;
 export const DOC_TABS: Record<DocTypeT, [DocSt | "all", string][]> = {
   QUOTATION: [["all", "ทั้งหมด"], ["follow", "ต้องติดตาม"], ["expiring", "ใกล้หมดอายุ"], ["draft", "ฉบับร่าง"], ["open", "รอตอบรับ"], ["accepted", "ตอบรับแล้ว"], ["rejected", "ไม่ตอบรับ"], ["expired", "หมดอายุ"], ["void", "ยกเลิก"]],
   INVOICE: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["unpaid", "ค้างชำระ"], ["partial", "ชำระบางส่วน"], ["overdue", "เกินกำหนด"], ["paid", "ชำระแล้ว"], ["void", "ยกเลิก"]],
-  RECEIPT: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["issued", "ออกแล้ว"], ["void", "ยกเลิก"]],
+  RECEIPT: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["issued", "ออกแล้ว"], ["editing", "กำลังแก้ไข"], ["void", "ยกเลิก"]],
   CREDIT_NOTE: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["issued", "ออกแล้ว"], ["void", "ยกเลิก"]],
   DELIVERY: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["shipping", "รอเซ็นรับ"], ["delivered", "ส่งมอบแล้ว"], ["void", "ยกเลิก"]],
 };
 /** วันที่ทั้งหมดเป็น "YYYY-MM-DD" ตามเวลาไทย */
-export function displayStatus(d: { type: DocTypeT; status: string; validUntil: string; dueDate: string; paidSatang: number; grandSatang: number }, today: string): DocSt {
+export function displayStatus(d: { type: DocTypeT; status: string; validUntil: string; dueDate: string; paidSatang: number; grandSatang: number; editing?: boolean }, today: string): DocSt {
   if (d.status === "VOID") return "void";
   if (d.status === "DRAFT") return "draft";
+  if (d.editing) return "editing";
   if (d.type === "QUOTATION") {
     if (d.status === "ACCEPTED") return "accepted";
     if (d.status === "REJECTED") return "rejected";

@@ -3,7 +3,7 @@
 // ยอดเงินคำนวณใหม่ที่ server ทุกครั้ง · เลขที่เอกสารจองใน transaction · ทุกการเปลี่ยนแปลงเก็บ event + บันทึกการใช้งาน
 import { PAID_STATES } from "@/lib/order-status";
 import { redirect } from "next/navigation";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import type { DocEventType, DocStatus, Prisma, VatMode } from "../../../../../generated/prisma/client";
 import { ISSUER_MAX, issuerError, issuerKey, parseIssuer, parseSavedIssuers, type Issuer, type SavedIssuer } from "@/lib/doc-issuer";
 import { logAdmin, refreshStorefront } from "@/lib/admin-log";
@@ -20,6 +20,7 @@ import { WORK_META, WORK_NOTE_MAX, parseWorkState, workEventNote } from "@/lib/d
 import { getSettings } from "@/lib/settings";
 import { afterOrderPaid, type ConfirmResult } from "@/lib/order-confirm";
 import { whtError } from "@/lib/wht";
+import { invoiceStatusAfter, makeSnapshot, reopenAmountError, reopenBlock } from "@/lib/doc-reopen";
 
 /** ชื่อรายการ: หลายบรรทัดได้ — ตัดช่องว่างซ้ำในแต่ละบรรทัด ไม่เก็บบรรทัดว่าง สูงสุด 5 บรรทัด / 250 ตัวอักษร */
 const normLineName = (v: unknown) =>
@@ -98,7 +99,8 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
   const issue = intent === "issue";
   // update = แก้ใบเสนอราคาที่ออกแล้ว (เลขที่เดิม) · overwrite = นำฉบับร่างแก้ไขไปบันทึกทับใบเดิม (เลขที่เดิม) แล้วลบฉบับร่าง
   const inPlace = intent === "update" || intent === "overwrite";
-  if (inPlace && (p?.type !== "QUOTATION" || !p.id)) return { error: "แก้ไขเลขที่เดิมได้เฉพาะใบเสนอราคา" };
+  // RECEIPT: เฉพาะใบที่ "ยกเลิกเพื่อแก้ไข" ไว้ (editingAt) — ตรวจซ้ำใน transaction
+  if (inPlace && (!p?.id || !(p.type === "QUOTATION" || (p.type === "RECEIPT" && intent === "update")))) return { error: "แก้ไขเลขที่เดิมได้เฉพาะใบเสนอราคา และใบเสร็จที่ยกเลิกเพื่อแก้ไข" };
   if (!p || !isDocType(String(p.type))) return { error: "ชนิดเอกสารไม่ถูกต้อง" };
   if (p.type === "CREDIT_NOTE" && !p.id) return { error: "ใบลดหนี้สร้างจากหน้าใบเสร็จรับเงิน (ปุ่ม \"ออกใบลดหนี้ / คืนเงิน\")" };
   const s = await getSettings();
@@ -164,9 +166,13 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
 
   let id = p.id ? String(p.id) : "";
   let docNo: string | null = null;
-  let edited: { no: string; before: number } | null = null;
+  let edited: { no: string; before: number; rev?: number } | null = null;
   try {
     await prisma.$transaction(async (tx) => {
+      if (inPlace && p.type === "RECEIPT") {
+        edited = await reissueReceiptTx(tx, id, admin.id, { data, items, issueYmd, grand: totals.grandSatang });
+        return;
+      }
       if (inPlace) {
         const cur = await tx.salesDocument.findUnique({ where: { id }, select: { id: true, type: true, status: true, sourceId: true } });
         if (!cur || cur.type !== "QUOTATION") throw new UserError("ไม่พบเอกสาร");
@@ -209,8 +215,10 @@ export async function saveDoc(_prev: DocState, f: FormData): Promise<DocState> {
   }
   if (issuer && p.saveIssuer) await rememberIssuer(issuer);
   if (edited) {
-    const e = edited as { no: string; before: number };
-    await logAdmin(admin.id, "DOC", `แก้ไข${DOC_META[p.type].th} ${e.no} (เลขที่เดิม) · ${customer!.name} · ฿${money(e.before)} → ฿${money(totals.grandSatang)}`);
+    const e = edited as { no: string; before: number; rev?: number };
+    await logAdmin(admin.id, "DOC", p.type === "RECEIPT"
+      ? `ออกใบเสร็จรับเงิน ${e.no} อีกครั้ง (เลขที่เดิม · แก้ไขครั้งที่ ${e.rev ?? 1}) · ${customer!.name} · ฿${money(e.before)} → ฿${money(totals.grandSatang)}`
+      : `แก้ไข${DOC_META[p.type].th} ${e.no} (เลขที่เดิม) · ${customer!.name} · ฿${money(e.before)} → ฿${money(totals.grandSatang)}`);
     redirect(`${docPath({ type: p.type, id })}?edited=1`);
   }
   await logAdmin(admin.id, "DOC", docNo ? `ออก${DOC_META[p.type].th} ${docNo} · ${customer!.name} · ฿${money(totals.grandSatang)}` : `บันทึกฉบับร่าง${DOC_META[p.type].th} · ${customer!.name}`);
@@ -573,6 +581,7 @@ export async function voidDoc(_prev: DocState, f: FormData): Promise<DocState> {
   const id = str(f, "id", 40);
   const reason = str(f, "reason", 200);
   if (reason.length < 3) return { error: "กรุณาระบุเหตุผลการยกเลิก", fields: ["reason"] };
+  if (str(f, "mode", 10) === "edit") return reopenReceipt(admin.id, id, reason);
   let label = "";
   let voided: { type: DocTypeT; id: string } | null = null;
   try {
@@ -607,7 +616,7 @@ export async function voidDoc(_prev: DocState, f: FormData): Promise<DocState> {
         await tx.salesDocument.update({ where: { id: iv.id }, data: { paidSatang: paid, status: iv.status === "VOID" ? "VOID" : paid <= 0 ? "ISSUED" : paid >= iv.grandSatang ? "PAID" : "PARTIAL" } });
         await event(tx, iv.id, "NOTE", admin.id, `ยกเลิกการรับชำระ ${money(pay.amountSatang)} บาท (ใบเสร็จ ${d.docNo} ถูกยกเลิก)`);
       }
-      await tx.salesDocument.update({ where: { id }, data: { status: "VOID", voidReason: reason } });
+      await tx.salesDocument.update({ where: { id }, data: { status: "VOID", voidReason: reason, editingAt: null, editReason: null } });
       await event(tx, id, "VOIDED", admin.id, reason);
       label = `ยกเลิก${DOC_META[d.type].th} ${d.docNo} · ${reason}`;
       voided = { type: d.type, id: d.id };
@@ -618,6 +627,97 @@ export async function voidDoc(_prev: DocState, f: FormData): Promise<DocState> {
   }
   await logAdmin(admin.id, "DOC", label);
   redirect(`${docPath(voided!)}?voided=1`);
+}
+
+// ---------------------------------------------------------------------------
+// ใบเสร็จ: ยกเลิกเพื่อกลับไปแก้ไข (ใช้เลขที่เดิม) — src/lib/doc-reopen.ts
+// สถานะยังเป็น ISSUED ระหว่างแก้ (ยอดรับชำระ/รายงานไม่เปลี่ยนจนกว่าจะออกใหม่) · เก็บสำเนาฉบับเดิมใน event
+// ---------------------------------------------------------------------------
+const SNAP_SELECT = {
+  id: true, type: true, status: true, docNo: true, vatMode: true, editingAt: true, revision: true, customerSnapshot: true, issueDate: true, signDate: true,
+  subtotalSatang: true, discountSatang: true, vatRateBp: true, vatSatang: true, grandSatang: true, paymentMethod: true, paymentTerms: true,
+  carrier: true, note: true, issuer: true, signImage: true, showBank: true,
+} satisfies Prisma.SalesDocumentSelect;
+
+async function reopenReceipt(adminId: string, id: string, reason: string): Promise<DocState> {
+  let no = "";
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM "SalesDocument" WHERE "id" = ${id} FOR UPDATE`;
+      const d = await tx.salesDocument.findUnique({ where: { id }, select: { ...SNAP_SELECT, items: { orderBy: { sortOrder: "asc" } } } });
+      if (!d) throw new UserError("ไม่พบเอกสาร");
+      const cn = await tx.salesDocument.count({ where: { sourceId: id, type: "CREDIT_NOTE", status: { in: ["DRAFT", "ISSUED"] } } });
+      const block = reopenBlock({ ...d, creditNotes: cn });
+      if (block) throw new UserError(block);
+      const { items, ...doc } = d;
+      await tx.salesDocument.update({ where: { id }, data: { editingAt: new Date(), editReason: reason } });
+      await tx.salesDocumentEvent.create({
+        data: { documentId: id, type: "REOPENED", adminId, note: reason.slice(0, 500), snapshot: makeSnapshot(doc, items) as unknown as Prisma.InputJsonObject },
+      });
+      no = d.docNo ?? "";
+    });
+  } catch (e) {
+    if (e instanceof UserError) return { error: e.message };
+    throw e;
+  }
+  await logAdmin(adminId, "DOC", `ยกเลิกใบเสร็จรับเงิน ${no} เพื่อแก้ไข (ใช้เลขที่เดิม) · ${reason}`);
+  // ล้างแคชฝั่งเบราว์เซอร์: หน้าแก้ไขที่เคยถูกเด้งกลับ (ยังไม่เปิดแก้) อาจถูกจำไว้
+  revalidatePath(`${docPath({ type: "RECEIPT", id })}/edit`);
+  redirect(`${docPath({ type: "RECEIPT", id })}/edit?reopened=1`);
+}
+
+/** ยกเลิกการแก้ไข — ใบเสร็จกลับเป็นฉบับเดิม (ไม่มีอะไรเปลี่ยนระหว่างแก้) */
+export async function cancelReopen(f: FormData) {
+  const admin = await requireAdmin();
+  const id = str(f, "id", 40);
+  const d = await prisma.salesDocument.findUnique({ where: { id }, select: { type: true, docNo: true, editingAt: true } });
+  if (!d || d.type !== "RECEIPT") redirect("/admin/docs/receipt");
+  if (d.editingAt) {
+    const n = await prisma.salesDocument.updateMany({ where: { id, editingAt: { not: null } }, data: { editingAt: null, editReason: null } });
+    if (n.count) {
+      await prisma.salesDocumentEvent.create({ data: { documentId: id, type: "NOTE", adminId: admin.id, note: "ยกเลิกการแก้ไข — ใช้ฉบับเดิมต่อ" } });
+      await logAdmin(admin.id, "DOC", `ยกเลิกการแก้ไขใบเสร็จรับเงิน ${d.docNo} (คงฉบับเดิม)`);
+    }
+  }
+  revalidatePath(`${docPath({ type: "RECEIPT", id })}/edit`);
+  redirect(docPath({ type: "RECEIPT", id }));
+}
+
+/** บันทึกใบเสร็จที่เปิดแก้ = ออกใหม่เลขที่เดิม (revision + 1) · ปรับยอดรับชำระของใบแจ้งหนี้ตามยอดใหม่ */
+async function reissueReceiptTx(
+  tx: Tx, id: string, adminId: string,
+  x: { data: Prisma.SalesDocumentUncheckedUpdateInput & { vatMode: VatMode }; items: Omit<Prisma.SalesDocumentItemCreateManyInput, "documentId">[]; issueYmd: string; grand: number },
+) {
+  await tx.$executeRaw`SELECT 1 FROM "SalesDocument" WHERE "id" = ${id} FOR UPDATE`;
+  const d = await tx.salesDocument.findUnique({ where: { id }, include: { receiptFor: true } });
+  if (!d || d.type !== "RECEIPT") throw new UserError("ไม่พบเอกสาร");
+  if (d.status !== "ISSUED" || !d.editingAt) throw new UserError("ใบเสร็จนี้ไม่ได้อยู่ระหว่างแก้ไข — กด “ยกเลิกใบเสร็จ” แล้วเลือก “ยกเลิกเพื่อแก้ไข” ก่อน");
+  if (x.data.vatMode !== "NONE") throw new UserError("ใบเสร็จที่แก้ไขด้วยเลขที่เดิมต้องไม่มี VAT — ถ้าต้องออกใบกำกับภาษี ให้ยกเลิกถาวรแล้วออกใบใหม่");
+  const ym = ymdOf(d.issueDate).slice(0, 7);
+  if (ym && x.issueYmd.slice(0, 7) !== ym) throw new UserError(`วันที่เอกสารต้องอยู่ในเดือนเดียวกับเลขที่ ${d.docNo} (${ym.slice(5)}/${ym.slice(0, 4)}) — ถ้าต้องการเดือนอื่น ให้ยกเลิกถาวรแล้วออกใบใหม่`);
+  const pay = d.receiptFor && !d.receiptFor.voided ? d.receiptFor : null;
+  let iv: { id: string; status: DocStatus; paidSatang: number; grandSatang: number; docNo: string | null } | null = null;
+  if (pay) {
+    await tx.$executeRaw`SELECT 1 FROM "SalesDocument" WHERE "id" = ${pay.invoiceId} FOR UPDATE`;
+    iv = await tx.salesDocument.findUniqueOrThrow({ where: { id: pay.invoiceId }, select: { id: true, status: true, paidSatang: true, grandSatang: true, docNo: true } });
+  }
+  const err = reopenAmountError(x.grand, {
+    before: d.grandSatang, deposit: d.isDeposit, fromOrder: !!d.orderId,
+    payment: pay && iv ? { whtSatang: pay.whtSatang, invoiceGrand: iv.grandSatang, invoicePaid: iv.paidSatang } : null,
+  });
+  if (err) throw new UserError(err);
+  if (pay && iv && x.grand !== d.grandSatang) {
+    const paid = Math.max(0, iv.paidSatang - d.grandSatang + x.grand);
+    await tx.docPayment.update({ where: { id: pay.id }, data: { amountSatang: x.grand } });
+    await tx.salesDocument.update({ where: { id: iv.id }, data: { paidSatang: paid, status: invoiceStatusAfter(iv.status, paid, iv.grandSatang) } });
+    await event(tx, iv.id, "NOTE", adminId, `ยอดรับชำระตามใบเสร็จ ${d.docNo} (แก้ไขเลขที่เดิม) ฿${money(d.grandSatang)} → ฿${money(x.grand)}`);
+  }
+  const rev = d.revision + 1;
+  await tx.salesDocument.update({ where: { id }, data: { ...x.data, revision: rev, editingAt: null, editReason: null } });
+  await tx.salesDocumentItem.deleteMany({ where: { documentId: id } });
+  await tx.salesDocumentItem.createMany({ data: x.items.map((i) => ({ ...i, documentId: id })) });
+  await event(tx, id, "EDITED", adminId, `ออกใหม่เลขที่เดิม (แก้ไขครั้งที่ ${rev})${d.editReason ? ` · ${d.editReason}` : ""} · ยอด ฿${money(d.grandSatang)} → ฿${money(x.grand)}`);
+  return { no: d.docNo ?? "", before: d.grandSatang, rev };
 }
 
 // ---------------------------------------------------------------------------

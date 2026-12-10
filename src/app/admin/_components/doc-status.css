@@ -1,7 +1,7 @@
 /* สีสถานะเอกสารขาย (ป้าย + สีพื้นแถว) · ดาวปักไว้บนสุด · แถบค้นหา/วันที่แบบแคปซูล — หน้ารายการเอกสาร / หน้าดูเอกสาร / หน้าลูกค้า
    สถานะเอกสาร = พื้นอ่อนมีจุด (แต่ละสถานะสีของตัวเอง) · สถานะงาน = ป้ายสีทึบ ชมพู/คราม (admin.css .wt-*) — คนละชุดสีกัน */
 .ds-draft{--ds:#5B6676;--dsb:#F3F5F8;--dsd:#A3AEBD;--dsr:#F8FAFC;--dsl:#94A3B8}
-.ds-open{--ds:#8C6A1A;--dsb:#FFF6D6;--dsd:#E0B23A;--dsr:#FFFBEA;--dsl:#EAB308}
+.ds-open,.ds-editing{--ds:#8C6A1A;--dsb:#FFF6D6;--dsd:#E0B23A;--dsr:#FFFBEA;--dsl:#EAB308}
 .ds-accepted,.ds-paid,.ds-delivered{--ds:#3B7A5A;--dsb:#E4F6EC;--dsd:#4CBF86;--dsr:#F0FDF6;--dsl:#10B981}
 .ds-rejected{--ds:#A54056;--dsb:#FDEBEE;--dsd:#EE7C92;--dsr:#FFF5F6;--dsl:#F43F5E}
 .ds-expired{--ds:#76695A;--dsb:#F1EEE9;--dsd:#B7ADA1;--dsr:#F8F6F2;--dsl:#A8A29E}
@@ -57,7 +57,7 @@
 
 /* ธีมกลางคืน */
 html[data-adm-theme="dark"] .ds-draft{--ds:#CBD5E1;--dsb:rgba(148,163,184,.18);--dsr:rgba(148,163,184,.05)}
-html[data-adm-theme="dark"] .ds-open{--ds:#FCD34D;--dsb:rgba(234,179,8,.18);--dsr:rgba(234,179,8,.06)}
+html[data-adm-theme="dark"] .ds-open,html[data-adm-theme="dark"] .ds-editing{--ds:#FCD34D;--dsb:rgba(234,179,8,.18);--dsr:rgba(234,179,8,.06)}
 html[data-adm-theme="dark"] :is(.ds-accepted,.ds-paid,.ds-delivered){--ds:#6EE7B7;--dsb:rgba(16,185,129,.18);--dsr:rgba(16,185,129,.06)}
 html[data-adm-theme="dark"] .ds-rejected{--ds:#FDA4AF;--dsb:rgba(244,63,94,.18);--dsr:rgba(244,63,94,.06)}
 html[data-adm-theme="dark"] .ds-expired{--ds:#D6CFC4;--dsb:rgba(168,162,158,.2);--dsr:rgba(168,162,158,.06)}

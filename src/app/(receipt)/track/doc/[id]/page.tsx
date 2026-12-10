@@ -30,7 +30,7 @@ export default async function PublicDocPage({ params, searchParams }: PageProps<
   const isAdmin = !!(await getCurrentAdmin().catch(() => null));
   after(() => recordDocView(d, ua, isAdmin).catch(() => undefined));
   const s = await getSettings();
-  const view = await toView(d, s);
+  const view = { ...(await toView(d, s)), editing: null };
   const expired = d.type === "QUOTATION" && !!d.validUntil && ymdOf(d.validUntil) < todayYmd();
   return (
     <DocOnlineView

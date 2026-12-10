@@ -11,7 +11,8 @@ import { getSettings } from "@/lib/settings";
 import { ConfirmSubmit } from "../../../../_components/AdminClient";
 import { DocSheets } from "../../../../_components/DocSheets";
 import { LabelOptions } from "../../../../_components/LabelOptions";
-import { acceptQuote, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate, setInvoiceBoxes } from "../../actions";
+import { reopenBlock } from "@/lib/doc-reopen";
+import { acceptQuote, cancelReopen, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate, setInvoiceBoxes } from "../../actions";
 import { DepositForm, PaymentForm, QuoteToReceiptForm, VoidForm } from "../../DocForms";
 import { DocOnline } from "../../DocOnline";
 import { WorkPanel } from "../../WorkTag";
@@ -22,7 +23,7 @@ export const instant = false;
 
 const SIGNER = { QUOTATION: "ผู้เสนอราคา", INVOICE: "ผู้วางบิล", RECEIPT: "ผู้รับเงิน", CREDIT_NOTE: "ผู้อนุมัติ", DELIVERY: "ผู้ส่งของ" } as const;
 
-const EV: Record<string, string> = { CREATED: "สร้าง", ISSUED: "ออกเอกสาร", CONVERTED: "แปลงเอกสาร", ACCEPTED: "ตอบรับ", REJECTED: "ไม่ตอบรับ", PAYMENT: "รับชำระ", PRINTED: "พิมพ์", VOIDED: "ยกเลิก", NOTE: "บันทึก", CUSTOMER_ACCEPTED: "ลูกค้ายืนยันออนไลน์", SLIP_UPLOADED: "ลูกค้าแนบสลิป", STOCK_RETURNED: "รับคืนเข้าสต็อก", VIEWED: "ลูกค้าเปิดดู", FOLLOW_UP: "นัดติดตาม", WORK: "สถานะงาน", EDITED: "แก้ไข (เลขที่เดิม)" };
+const EV: Record<string, string> = { CREATED: "สร้าง", ISSUED: "ออกเอกสาร", CONVERTED: "แปลงเอกสาร", ACCEPTED: "ตอบรับ", REJECTED: "ไม่ตอบรับ", PAYMENT: "รับชำระ", PRINTED: "พิมพ์", VOIDED: "ยกเลิก", NOTE: "บันทึก", CUSTOMER_ACCEPTED: "ลูกค้ายืนยันออนไลน์", SLIP_UPLOADED: "ลูกค้าแนบสลิป", STOCK_RETURNED: "รับคืนเข้าสต็อก", VIEWED: "ลูกค้าเปิดดู", FOLLOW_UP: "นัดติดตาม", WORK: "สถานะงาน", EDITED: "แก้ไข (เลขที่เดิม)", REOPENED: "ยกเลิกเพื่อแก้ไข" };
 /** จำนวนวันจาก a ถึง b (YYYY-MM-DD) */
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
 
@@ -58,8 +59,10 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
   const cnDraft = d.derived.find((x) => x.type === "CREDIT_NOTE" && x.status === "DRAFT");
   const stockLines = d.type === "CREDIT_NOTE" ? d.items.filter((i) => i.productId && i.qtyMilli % 1000 === 0).length : 0;
   const label = meta.th.split(" /")[0];
+  // ใบเสร็จ: ยกเลิกเพื่อแก้ไข (เลขที่เดิม) ได้ไหม — server ตรวจซ้ำใน transaction
+  const reopenWhy = d.type === "RECEIPT" ? reopenBlock({ ...d, creditNotes: d.derived.filter((x) => x.type === "CREDIT_NOTE" && x.status !== "VOID").length }) : null;
   const flash =
-    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด` : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
+    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? (d.type === "RECEIPT" ? `ออกใบเสร็จ ${d.docNo} อีกครั้งแล้ว (ฉบับแก้ไขครั้งที่ ${d.revision}) — ใช้เลขที่เดิม ฉบับก่อนแก้ดูได้ในประวัติเอกสาร` : `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด`) : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
   const err = typeof sp.err === "string" ? sp.err.slice(0, 200) : "";
   const idInput = <input type="hidden" name="id" value={d.id} />;
   const act = (fn: (f: FormData) => Promise<void>, text: string, cls = "btn btn-outline") => (
@@ -92,6 +95,18 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
         </div>
       )}
       {err && <div className="login-err" role="alert" style={{ marginBottom: 12 }}>{err}</div>}
+      {d.type === "RECEIPT" && d.status === "ISSUED" && d.editingAt && (
+        <div className="rc-editing" role="status" data-rc-editing>
+          <div>
+            <b>ใบเสร็จนี้ยกเลิกเพื่อแก้ไข — ยังไม่ได้ออกใหม่</b>
+            <span>เหตุผล: {d.editReason || "—"} · เมื่อ {docDateTime(d.editingAt, era)} · ระหว่างนี้ยอดรับชำระและรายงานยังนับตามฉบับเดิม</span>
+          </div>
+          <div className="rc-editing-acts">
+            <Link className="btn btn-primary btn-sm" href={`${docPath(d)}/edit`} data-rc-edit>ไปหน้าแก้ไข</Link>
+            <form action={cancelReopen}>{idInput}<ConfirmSubmit className="btn btn-outline btn-sm" title="ยกเลิกการแก้ไข?" body="ใบเสร็จจะกลับเป็นฉบับเดิม (เลขที่เดิม ข้อมูลเดิม) ไม่มีอะไรเปลี่ยน" confirmLabel="คงฉบับเดิม">ยกเลิกการแก้ไข (คงฉบับเดิม)</ConfirmSubmit></form>
+          </div>
+        </div>
+      )}
 
       <div className="de-cols dv">
         <aside className="dv-side">
@@ -353,7 +368,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
 
           {d.status !== "DRAFT" && d.status !== "VOID" && (
             <section className="dv-sec">
-              <VoidForm id={d.id} label={label} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
+              <VoidForm id={d.id} label={label} reopen={d.type === "RECEIPT" ? (d.editingAt ? undefined : { ok: !reopenWhy, why: reopenWhy }) : undefined} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
             </section>
           )}
 
@@ -363,6 +378,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
               {d.events.map((e) => (
                 <li key={e.id} className={`t-${e.type === "VOIDED" ? "REJECTED" : e.type === "PAYMENT" || e.type === "ISSUED" || e.type === "CUSTOMER_ACCEPTED" ? "APPROVED" : e.type === "WORK" ? (e.note?.startsWith("เสร็จสิ้น") ? "APPROVED" : "WORK") : e.type}`}>
                   <b>{EV[e.type] ?? e.type}</b>{e.note ? ` — ${e.note}` : ""}
+                  {e.type === "REOPENED" && e.snapshot ? <> · <a className="link" href={`/admin/print/doc/${d.id}?ev=${e.id}`} target="_blank" rel="noopener" data-old-copy>ดูฉบับก่อนแก้ไข</a></> : null}
                   <small>{docDateTime(e.createdAt, era)} · {e.admin?.displayName ?? "ระบบ"}</small>
                 </li>
               ))}

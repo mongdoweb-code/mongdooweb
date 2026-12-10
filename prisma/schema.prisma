@@ -702,6 +702,11 @@ model SalesDocument {
   note            String?   @db.Text // แสดงบนเอกสาร
   internalNote    String?   @db.Text // ภายในร้านเท่านั้น
   voidReason      String?
+  /// ใบเสร็จที่ "ยกเลิกเพื่อกลับไปแก้ไข" (เลขที่เดิม): เวลาที่เปิดแก้ + เหตุผล — null = ไม่ได้อยู่ระหว่างแก้
+  editingAt       DateTime?
+  editReason      String?
+  /// จำนวนครั้งที่แก้ไขแล้วออกใหม่ด้วยเลขที่เดิม (พิมพ์ "ฉบับแก้ไขครั้งที่ n")
+  revision        Int       @default(0)
   creditReason    String? // CN: เหตุผลการลดหนี้ (คืนสินค้า / ลดราคา / สินค้าชำรุด …)
   stockReturnedAt DateTime? // CN: รับสินค้าคืนเข้าสต็อกแล้ว (กันทำซ้ำ)
   publicToken     String?   @unique // ลิงก์ให้ลูกค้าดู/พิมพ์เอกสาร (/track/receipt/:id?t=) — สุ่ม 32 ไบต์
@@ -816,6 +821,7 @@ enum DocEventType {
   FOLLOW_UP // ตั้ง/เปลี่ยนวันนัดติดตาม
   WORK // เปลี่ยนสถานะงานภายในร้าน (ต้องดำเนินการ / เสร็จสิ้น / ล้าง)
   EDITED // แก้ไขใบเสนอราคาที่ออกแล้วโดยใช้เลขที่เดิม
+  REOPENED // ใบเสร็จ: ยกเลิกเพื่อกลับไปแก้ไข (ใช้เลขที่เดิม) — snapshot = ฉบับก่อนแก้
 }
 
 /// สถานะงานภายในร้านของเอกสารขาย (แบบป้ายในแชต LINE OA)
@@ -830,6 +836,8 @@ model SalesDocumentEvent {
   document   SalesDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
   type       DocEventType
   note       String?
+  /// REOPENED: สำเนาฉบับก่อนแก้ไข (ข้อมูลหัวเอกสาร + รายการ) ไว้เปิดดู/พิมพ์ย้อนหลัง
+  snapshot   Json?
   adminId    String?
   admin      Admin?        @relation(fields: [adminId], references: [id], onDelete: SetNull)
   createdAt  DateTime      @default(now())
