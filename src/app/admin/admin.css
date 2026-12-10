@@ -2495,22 +2495,20 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .vf-chip:hover,.vf-chip.on{border-color:#e08a00;color:#8a4b00;background:#fff8ec}
 
 /* ===== โน้ตภายในร้าน: กระดาษโน้ตเหลืองติดหมุด (หน้าเอกสาร) + ป้าย 📝 ในรายการ ===== */
-.stnote { position: relative; margin: 0 0 14px; padding: 18px 16px 12px; background: #FFF4B8; border: 1px solid #F0D560; border-radius: 4px 4px 14px 4px; box-shadow: 0 6px 14px -6px rgba(120, 90, 0, .35), inset 0 -10px 18px -14px rgba(160, 120, 0, .35); transform: rotate(-.6deg); color: #4A3B00; }
-.stnote.is-edit { transform: none; }
+.stnote { position: relative; margin: 0 0 14px; padding: 18px 16px 12px; background: #FFF4B8; border: 1px solid #F0D560; border-radius: 4px 4px 14px 4px; box-shadow: 0 6px 14px -6px rgba(120, 90, 0, .35), inset 0 -10px 18px -14px rgba(160, 120, 0, .35); color: #4A3B00; }
 .stnote-pin { position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FF8A7A, #E0301E 60%, #A01808); box-shadow: 0 2px 3px rgba(0, 0, 0, .35); }
 .stnote-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.stnote-head b { font-size: 14px; color: #7A5A00; letter-spacing: .01em; }
+.stnote-head b { font-size: 14px; color: #5E4500; letter-spacing: .01em; }
 .stnote-edit { border: 1px solid #D9B93A; background: #FFFBE0; color: #6B4E00; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .stnote-edit:hover, .stnote-edit:focus-visible { background: #FFE98A; }
 .stnote-text { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.6; color: #3D3000; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
-.stnote-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 10px; padding-top: 7px; border-top: 1px dashed #DCC25A; font-size: 12px; color: #8A7020; }
+.stnote-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 10px; padding-top: 7px; border-top: 1px dashed #DCC25A; font-size: 12px; color: #6E5810; }
 .stnote-ta { display: block; width: 100%; min-height: 84px; resize: vertical; border: 1.5px solid #D9B93A; border-radius: 6px; background: #FFFDF0; color: #3D3000; padding: 8px 10px; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.55; }
 .stnote-ta:focus { outline: 2px solid #E0A800; outline-offset: 1px; }
 .stnote-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.stnote-acts small { flex: 1 1 100%; font-size: 12px; color: #8A7020; }
+.stnote-acts small { flex: 1 1 100%; font-size: 12px; color: #6E5810; }
 .stnote-err { margin: 6px 0 0; color: #B42318; font-size: 13px; font-weight: 600; }
 .stnote-add { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin: 0 0 14px; padding: 10px 14px; border: 1.5px dashed #E2C65A; border-radius: 8px; background: #FFFBE6; color: #7A5A00; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
 .stnote-add small { font-size: 12px; font-weight: 400; color: #9A8030; }
 .stnote-add:hover, .stnote-add:focus-visible { background: #FFF4B8; border-color: #D9B93A; }
 .dl-note { display: block; max-width: 100%; margin-top: 2px; padding: 0 8px; line-height: 16px; width: fit-content; border-radius: 999px; background: #FFF4B8; border: 1px solid #F0D560; color: #6B4E00; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { .stnote { transform: none; } }
