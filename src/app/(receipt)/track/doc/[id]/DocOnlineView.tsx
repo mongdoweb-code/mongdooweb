@@ -58,7 +58,7 @@ function QuotePanel(p: Props) {
       </div>
     );
   if (p.status !== "ISSUED" || p.expired)
-    return <div className="do-warn" role="status">{p.expired ? "ใบเสนอราคานี้หมดอายุแล้ว — กรุณาติดต่อร้านเพื่อขอใบเสนอราคาใหม่" : "ใบเสนอราคานี้ไม่อยู่ในสถานะที่ยืนยันได้ กรุณาติดต่อร้าน"}</div>;
+    return <div className="do-warn" role="status">{p.status === "EDITING" ? "ร้านกำลังปรับปรุงใบเสนอราคานี้ — กรุณารอสักครู่แล้วเปิดลิงก์ใหม่ หรือติดต่อร้าน" : p.expired ? "ใบเสนอราคานี้หมดอายุแล้ว — กรุณาติดต่อร้านเพื่อขอใบเสนอราคาใหม่" : "ใบเสนอราคานี้ไม่อยู่ในสถานะที่ยืนยันได้ กรุณาติดต่อร้าน"}</div>;
   const bad = (k: string) => (state.fields?.includes(k) ? "err" : "");
   return (
     <form action={action} className="do-form" id="qtAccept">

@@ -18,6 +18,15 @@ ok(reopenBlock({ ...base, creditNotes: 1 })?.includes("ใบลดหนี้"
 eq(reopenAmountError(5000, { before: 5000, deposit: true }), null, "ยอดเท่าเดิม = ผ่านเสมอ");
 ok(reopenAmountError(0, { before: 5000 }), "ยอด 0 ไม่ได้");
 eq(reopenAmountError(7000, { before: 5000 }), null, "ใบเสร็จตรงเปลี่ยนยอดได้");
+// ใบเสนอราคา: รอตอบรับ/ตอบรับ/ไม่ตอบรับ ที่ไม่มีเอกสารต่อเนื่อง · VAT ได้
+const qt = { type: "QUOTATION", status: "ISSUED", vatMode: "EXCLUSIVE", editingAt: null, creditNotes: 0, linked: 0 };
+eq(reopenBlock(qt), null, "QT รอตอบรับ (มี VAT) เปิดแก้ได้");
+eq(reopenBlock({ ...qt, status: "ACCEPTED" }), null, "QT ตอบรับแล้วเปิดแก้ได้");
+eq(reopenBlock({ ...qt, status: "REJECTED" }), null, "QT ไม่ตอบรับเปิดแก้ได้");
+ok(reopenBlock({ ...qt, linked: 1 })?.includes("เอกสารที่สร้างต่อ"), "QT มีเอกสารต่อเนื่อง");
+ok(reopenBlock({ ...qt, status: "VOID" })?.includes("ใบเสนอราคานี้ยกเลิกแล้ว"), "QT ยกเลิกแล้ว");
+ok(reopenBlock({ ...qt, editingAt: new Date() })?.includes("ระหว่างแก้ไข"), "QT แก้อยู่แล้ว");
+
 ok(reopenAmountError(4000, { before: 5000, deposit: true })?.includes("มัดจำ"), "มัดจำยอดคงที่");
 ok(reopenAmountError(4000, { before: 5000, fromOrder: true })?.includes("คำสั่งซื้อ"), "ใบเสร็จคำสั่งซื้อยอดคงที่");
 const pay = { whtSatang: 0, invoiceGrand: 10000, invoicePaid: 8000 };
@@ -50,7 +59,7 @@ eq(reopenBlock(iv), null, "IV ยังไม่รับชำระ + VAT = �
 eq(reopenBlock({ ...iv, status: "PARTIAL", paidSatang: 400 }), null, "IV บางส่วน = แก้ได้");
 ok(reopenBlock({ ...iv, status: "PAID", paidSatang: 1000 })?.includes("ชำระครบ"), "IV ชำระครบ");
 ok(reopenBlock({ ...iv, editingAt: new Date() })?.includes("ระหว่างแก้ไข"), "IV แก้อยู่");
-ok(reopenBlock({ ...iv, type: "QUOTATION" }), "QT ไม่ได้");
+ok(reopenBlock({ ...iv, type: "CREDIT_NOTE" }), "ใบลดหนี้ไม่ได้");
 eq(invoiceAmountError(500, 400), null, "ยอดใหม่ ≥ ที่รับแล้ว");
 eq(invoiceAmountError(400, 400), null, "เท่ากับที่รับแล้ว");
 ok(invoiceAmountError(399, 400)?.includes("ไม่น้อยกว่า"), "ต่ำกว่าที่รับแล้ว");

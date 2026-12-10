@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/settings";
 import { ConfirmSubmit } from "../../../../_components/AdminClient";
 import { DocSheets } from "../../../../_components/DocSheets";
 import { LabelOptions } from "../../../../_components/LabelOptions";
-import { REOPEN_REASONS_IV, reopenBlock } from "@/lib/doc-reopen";
+import { REOPEN_REASONS_IV, REOPEN_REASONS_QT, canReopenType, reopenBlock } from "@/lib/doc-reopen";
 import { InternalNote } from "../../InternalNote";
 import { acceptQuote, cancelReopen, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate, setInvoiceBoxes } from "../../actions";
 import { DepositForm, PaymentForm, QuoteToReceiptForm, VoidForm } from "../../DocForms";
@@ -64,12 +64,14 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
   const noteEv = d.internalNote ? d.events.find((e) => e.type === "NOTE" && e.note?.startsWith("โน้ตภายในร้าน")) : undefined;
   const noteMeta = noteEv ? `${noteEv.admin?.displayName ?? "—"} · ${docDateTime(noteEv.createdAt, era)}` : null;
   // ใบเสร็จ: ยกเลิกเพื่อแก้ไข (เลขที่เดิม) ได้ไหม — server ตรวจซ้ำใน transaction
-  const reopenWhy = d.type === "RECEIPT" || d.type === "INVOICE" ? reopenBlock({ ...d, creditNotes: d.derived.filter((x) => x.type === "CREDIT_NOTE" && x.status !== "VOID").length }) : null;
+  const reopenWhy = canReopenType(d.type) ? reopenBlock({ ...d, creditNotes: d.derived.filter((x) => x.type === "CREDIT_NOTE" && x.status !== "VOID").length, linked: d.derived.filter((x) => x.status !== "VOID" && x.type !== "QUOTATION").length }) : null;
   // ใบแจ้งหนี้ที่ชำระครบแล้ว: ยังโชว์ตัวเลือก "ยกเลิกเพื่อแก้ไข" แบบปิดพร้อมเหตุผล ให้รู้ว่าต้องทำอะไรก่อน
-  const canReopenUi = (d.type === "RECEIPT" || d.type === "INVOICE") && !d.editingAt;
-  const editing = (d.type === "RECEIPT" || d.type === "INVOICE") && (d.status === "ISSUED" || d.status === "PARTIAL") && !!d.editingAt;
+  const canReopenUi = canReopenType(d.type) && !d.editingAt;
+  const editing = canReopenType(d.type) && ["ISSUED", "PARTIAL", "ACCEPTED", "REJECTED"].includes(d.status) && !!d.editingAt;
+  // ใบเสนอราคาระหว่างแก้: ซ่อนปุ่มตอบรับ/แปลง/มัดจำ/ฉบับแก้ไข/ใบส่งของ (server ตรวจซ้ำ)
+  const qtLock = d.type === "QUOTATION" && editing;
   const flash =
-    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? (d.type === "RECEIPT" || (d.type === "INVOICE" && d.revision > 0) ? `ออก${label} ${d.docNo} อีกครั้งแล้ว (ฉบับแก้ไขครั้งที่ ${d.revision}) — ใช้เลขที่เดิม ฉบับก่อนแก้ดูได้ในประวัติเอกสาร` : `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด`) : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
+    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? (d.type === "RECEIPT" || d.revision > 0 ? `ออก${label} ${d.docNo} อีกครั้งแล้ว (ฉบับแก้ไขครั้งที่ ${d.revision}) — ใช้เลขที่เดิม ฉบับก่อนแก้ดูได้ในประวัติเอกสาร` : `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด`) : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
   const err = typeof sp.err === "string" ? sp.err.slice(0, 200) : "";
   const idInput = <input type="hidden" name="id" value={d.id} />;
   const act = (fn: (f: FormData) => Promise<void>, text: string, cls = "btn btn-outline") => (
@@ -106,7 +108,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
         <div className="rc-editing" role="status" data-rc-editing>
           <div>
             <b>{label}นี้ยกเลิกเพื่อแก้ไข — ยังไม่ได้ออกใหม่</b>
-            <span>เหตุผล: {d.editReason || "—"} · เมื่อ {docDateTime(d.editingAt, era)} · {d.type === "INVOICE" ? "ระหว่างนี้ลูกค้ายังเห็นฉบับเดิม และยังบันทึกรับชำระไม่ได้จนกว่าจะออกใหม่" : "ระหว่างนี้ยอดรับชำระและรายงานยังนับตามฉบับเดิม"}</span>
+            <span>เหตุผล: {d.editReason || "—"} · เมื่อ {docDateTime(d.editingAt, era)} · {d.type === "INVOICE" ? "ระหว่างนี้ลูกค้ายังเห็นฉบับเดิม และยังบันทึกรับชำระไม่ได้จนกว่าจะออกใหม่" : d.type === "QUOTATION" ? "ระหว่างนี้ลูกค้ายังเห็นฉบับเดิม (ยืนยันออนไลน์ไม่ได้) และยังตอบรับ/แปลงเป็นใบแจ้งหนี้/รับมัดจำไม่ได้จนกว่าจะออกใหม่" : "ระหว่างนี้ยอดรับชำระและรายงานยังนับตามฉบับเดิม"}</span>
           </div>
           <div className="rc-editing-acts">
             <Link className="btn btn-primary btn-sm" href={`${docPath(d)}/edit`} data-rc-edit>ไปหน้าแก้ไข</Link>
@@ -153,7 +155,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
                   <form action={deleteDraft}>{idInput}<ConfirmSubmit className="btn btn-ghost" title="ลบฉบับร่างนี้?" body="ฉบับร่างยังไม่มีเลขที่ ลบได้โดยไม่กระทบเลขเอกสาร" confirmLabel="ลบฉบับร่าง">ลบฉบับร่าง</ConfirmSubmit></form>
                 </>
               )}
-              {d.type === "QUOTATION" && ["ISSUED", "ACCEPTED"].includes(d.status) &&
+              {d.type === "QUOTATION" && !qtLock && ["ISSUED", "ACCEPTED"].includes(d.status) &&
                 (liveRc ? (
                   <Link className="btn btn-primary" href={liveRc.docNo ? docPath(liveRc) : `${docPath(liveRc)}/edit`}>ดูใบเสร็จรับเงิน {liveRc.docNo ?? "(ฉบับร่าง)"}</Link>
                 ) : liveIv ? (
@@ -167,7 +169,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
                     {!deposits.length && <QuoteToReceiptForm id={d.id} total={money(d.grandSatang)} today={today} minDate={ymdOf(d.issueDate)} methods={PAY_METHODS} defaultMethod={d.paymentMethod ?? ""} />}
                   </>
                 ))}
-              {d.type === "QUOTATION" && d.status === "ISSUED" && (
+              {d.type === "QUOTATION" && !qtLock && d.status === "ISSUED" && (
                 <>
                   {act(acceptQuote, st === "expired" ? "ลูกค้าตอบรับ (หมดอายุแล้ว)" : "ลูกค้าตอบรับ")}
                   <details className="qt-lost">
@@ -183,9 +185,9 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
                   </details>
                 </>
               )}
-              {d.type === "QUOTATION" && ["ACCEPTED", "REJECTED"].includes(d.status) && !liveIv && !liveRc && act(reopenQuote, "กลับเป็นรอตอบรับ", "btn btn-ghost")}
-              {canEditSame && <Link className="btn btn-outline" href={`${docPath(d)}/edit`} title="แก้รายการ/ราคา/เงื่อนไข โดยใช้เลขที่เดิม ไม่สร้างเอกสารใหม่">แก้ไขใบเสนอราคา (เลขที่เดิม)</Link>}
-              {d.type === "QUOTATION" && ["ISSUED", "REJECTED"].includes(d.status) && (draftRevision ? <Link className="btn btn-outline" href={`${docPath(draftRevision)}/edit`}>ฉบับแก้ไขที่ร่างไว้</Link> : act(reviseQuote, canEditSame ? "สร้างฉบับแก้ไข (เลขที่ใหม่)" : "สร้างฉบับแก้ไข"))}
+              {d.type === "QUOTATION" && !qtLock && ["ACCEPTED", "REJECTED"].includes(d.status) && !liveIv && !liveRc && act(reopenQuote, "กลับเป็นรอตอบรับ", "btn btn-ghost")}
+              {canEditSame && !qtLock && <Link className="btn btn-outline" href={`${docPath(d)}/edit`} title="แก้รายการ/ราคา/เงื่อนไข โดยใช้เลขที่เดิม ไม่สร้างเอกสารใหม่">แก้ไขใบเสนอราคา (เลขที่เดิม)</Link>}
+              {d.type === "QUOTATION" && !qtLock && ["ISSUED", "REJECTED"].includes(d.status) && (draftRevision ? <Link className="btn btn-outline" href={`${docPath(draftRevision)}/edit`}>ฉบับแก้ไขที่ร่างไว้</Link> : act(reviseQuote, canEditSame ? "สร้างฉบับแก้ไข (เลขที่ใหม่)" : "สร้างฉบับแก้ไข"))}
               {d.type === "RECEIPT" && d.status === "ISSUED" && (cnDraft ? (
                 <Link className="btn btn-outline" href={`${docPath(cnDraft)}/edit`}>ใบลดหนี้ที่ร่างไว้</Link>
               ) : credited < d.grandSatang ? act(createCreditNote, credited ? `ออกใบลดหนี้เพิ่ม (ลดได้อีก ฿${money(d.grandSatang - credited)})` : "ออกใบลดหนี้ / คืนเงิน") : null)}
@@ -209,7 +211,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
               {d.type === "DELIVERY" && d.status === "ACCEPTED" && (
                 <form action={markDelivered}>{idInput}<input type="hidden" name="undo" value="1" /><ConfirmSubmit className="btn btn-ghost" title="ยกเลิกการบันทึกเซ็นรับ?" body="ใบส่งของจะกลับเป็น “รอเซ็นรับ”" confirmLabel="ยกเลิกการบันทึก">ยกเลิกการบันทึกเซ็นรับ</ConfirmSubmit></form>
               )}
-              {((d.type === "QUOTATION" && ["ISSUED", "ACCEPTED"].includes(d.status)) || (d.type === "INVOICE" && ["ISSUED", "PARTIAL", "PAID"].includes(d.status)) || (d.type === "RECEIPT" && d.status === "ISSUED")) &&
+              {!editing && ((d.type === "QUOTATION" && ["ISSUED", "ACCEPTED"].includes(d.status)) || (d.type === "INVOICE" && ["ISSUED", "PARTIAL", "PAID"].includes(d.status)) || (d.type === "RECEIPT" && d.status === "ISSUED")) &&
                 act(createDelivery, d.derived.some((x) => x.type === "DELIVERY" && x.status === "DRAFT") ? "ใบส่งของที่ร่างไว้" : "สร้างใบส่งของ", "btn btn-outline")}
               {!copyBlock(d) && act(duplicateDoc, "ทำสำเนาเป็นฉบับใหม่ (ลูกค้าสั่งซ้ำ)", "btn btn-ghost")}
             </div>
@@ -320,7 +322,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
                   ))}
                 </ul>
               )}
-              {["ISSUED", "ACCEPTED"].includes(d.status) && !liveIv && depositSum < d.grandSatang && (
+              {["ISSUED", "ACCEPTED"].includes(d.status) && !qtLock && !liveIv && depositSum < d.grandSatang && (
                 <details className="dv-more">
                   <summary className="btn btn-outline">{deposits.length ? "รับมัดจำเพิ่ม" : "รับเงินมัดจำ (ออกใบเสร็จมัดจำ)"}</summary>
                   <DepositForm id={d.id} grand={d.grandSatang} received={depositSum} today={today} methods={PAY_METHODS} minDate={ymdOf(d.issueDate)} />
@@ -381,7 +383,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
 
           {d.status !== "DRAFT" && d.status !== "VOID" && (
             <section className="dv-sec">
-              <VoidForm id={d.id} label={label} reopen={canReopenUi ? { ok: !reopenWhy, why: reopenWhy, ...(d.type === "INVOICE" ? { reasons: REOPEN_REASONS_IV, note: "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ใบเสร็จที่ออกไปแล้วไม่เปลี่ยน ระหว่างแก้ลูกค้ายังเห็นฉบับเดิมและยังรับชำระไม่ได้" } : {}) } : undefined} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
+              <VoidForm id={d.id} label={label} reopen={canReopenUi ? { ok: !reopenWhy, why: reopenWhy, ...(d.type === "QUOTATION" ? { reasons: REOPEN_REASONS_QT, note: "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ฉบับเดิมเก็บไว้ในประวัติ ระหว่างแก้ลูกค้ายังเห็นฉบับเดิม · ออกใหม่แล้วกลับเป็น “รอตอบรับ”" } : d.type === "INVOICE" ? { reasons: REOPEN_REASONS_IV, note: "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ใบเสร็จที่ออกไปแล้วไม่เปลี่ยน ระหว่างแก้ลูกค้ายังเห็นฉบับเดิมและยังรับชำระไม่ได้" } : {}) } : undefined} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
             </section>
           )}
 

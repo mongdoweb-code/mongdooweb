@@ -484,7 +484,7 @@ export const DOC_ST = {
 } as const;
 export type DocSt = keyof typeof DOC_ST;
 export const DOC_TABS: Record<DocTypeT, [DocSt | "all", string][]> = {
-  QUOTATION: [["all", "ทั้งหมด"], ["follow", "ต้องติดตาม"], ["expiring", "ใกล้หมดอายุ"], ["draft", "ฉบับร่าง"], ["open", "รอตอบรับ"], ["accepted", "ตอบรับแล้ว"], ["rejected", "ไม่ตอบรับ"], ["expired", "หมดอายุ"], ["void", "ยกเลิก"]],
+  QUOTATION: [["all", "ทั้งหมด"], ["follow", "ต้องติดตาม"], ["expiring", "ใกล้หมดอายุ"], ["draft", "ฉบับร่าง"], ["open", "รอตอบรับ"], ["accepted", "ตอบรับแล้ว"], ["rejected", "ไม่ตอบรับ"], ["expired", "หมดอายุ"], ["editing", "กำลังแก้ไข"], ["void", "ยกเลิก"]],
   INVOICE: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["unpaid", "ค้างชำระ"], ["partial", "ชำระบางส่วน"], ["overdue", "เกินกำหนด"], ["paid", "ชำระแล้ว"], ["editing", "กำลังแก้ไข"], ["void", "ยกเลิก"]],
   RECEIPT: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["issued", "ออกแล้ว"], ["editing", "กำลังแก้ไข"], ["void", "ยกเลิก"]],
   CREDIT_NOTE: [["all", "ทั้งหมด"], ["draft", "ฉบับร่าง"], ["issued", "ออกแล้ว"], ["void", "ยกเลิก"]],
