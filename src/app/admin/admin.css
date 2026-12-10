@@ -860,7 +860,7 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-head{display:flex;justify-content:space-between;gap:6mm;padding-bottom:3.5mm;border-bottom:.6mm solid #F26B38;margin-bottom:4mm}
 .sh-shop{display:flex;gap:3.5mm;min-width:0;flex:1;align-items:flex-start}
 .sh-logo{width:22mm;height:17.5mm;object-fit:contain;flex-shrink:0}
-.sh-shoptx{min-width:0;font-size:8.5pt;color:#333;line-height:1.5}
+.sh-shoptx{min-width:0;font-size:8.5pt;color:#161616;line-height:1.5}
 .sh-shoptx b{display:block;font-size:13pt;color:#161616;line-height:1.3;margin-bottom:.5mm}
 /* ข้อมูลติดต่อร้าน: ไอคอนนำหน้า โทร · LINE · อีเมล */
 .sh-addr{margin-bottom:.8mm;white-space:nowrap}
@@ -868,15 +868,15 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-addr.wrap{white-space:normal}
 .sh-cts{display:flex;flex-wrap:wrap;gap:.6mm 4mm;line-height:1.55}
 .sh-ct{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}
-.sh-ct svg{width:3.4mm;height:3.4mm;flex-shrink:0;color:#6b6b6b}
+.sh-ct svg{width:3.4mm;height:3.4mm;flex-shrink:0;color:#161616}
 .sh-tbox{text-align:right;flex-shrink:0;width:auto;min-width:52mm;display:flex;flex-direction:column;align-items:flex-end}
 /* line-height ต้องพอสำหรับวรรณยุกต์ซ้อนสระบน (เช่น "หนี้") — .sh-body ตัดส่วนที่ล้นด้านบนทิ้ง */
 .sh-title{font-size:18pt;font-weight:800;line-height:1.5;letter-spacing:-.2pt}
 .sh-title.long{font-size:15pt;white-space:nowrap}
 .nw{white-space:nowrap}
-.sh-title small{display:block;font-size:7.5pt;font-weight:700;color:#777;letter-spacing:2pt;margin-top:.8mm}
+.sh-title small{display:block;font-size:7.5pt;font-weight:700;color:#161616;letter-spacing:2pt;margin-top:.8mm}
 .sh-meta{display:grid;grid-template-columns:auto auto;gap:.4mm 3mm;margin-top:2.2mm;font-size:8.8pt;justify-content:end}
-.sh-meta dt{color:#555;text-align:right}
+.sh-meta dt{color:#161616;text-align:right}
 .sh-meta dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .sh-no{font-size:10.5pt;letter-spacing:.2pt}
 .sh-no.draft{color:#999;font-style:italic}
@@ -886,17 +886,17 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-headn b{font-size:10.5pt}
 .sh-parties{display:grid;grid-template-columns:58mm minmax(0,1fr);gap:3.5mm;margin-bottom:4mm}
 .sh-box{border:.3mm solid #a3a3a3;border-radius:2.5mm;padding:2.5mm 3.5mm;font-size:8.8pt;min-width:0}
-.sh-box h4{font-size:7pt;font-weight:700;color:#777;letter-spacing:.8pt;margin-bottom:1mm}
+.sh-box h4{font-size:7pt;font-weight:700;color:#161616;letter-spacing:.8pt;margin-bottom:1mm}
 .kvs{display:grid;grid-template-columns:auto 1fr;gap:.8mm 3mm}
-.kvs dt{color:#555;font-weight:600}
+.kvs dt{color:#161616;font-weight:600}
 .kvs dd{font-weight:600;overflow-wrap:anywhere}
 .cust-top{display:flex;gap:4mm;align-items:baseline;justify-content:space-between;margin-bottom:.8mm}
 .cust-id{display:flex;gap:3mm;align-items:baseline;flex-wrap:wrap;min-width:0}
 /* สำนักงานใหญ่/สาขา ต่อท้ายชื่อลูกค้า/ผู้ขาย ในวงเล็บ (ไม่ตัดกลางคำ) */
-.cust-br,.sh-br{white-space:nowrap;font-size:.86em;font-weight:600;color:#333}
-.cust-code{font-size:8pt;color:#555}
+.cust-br,.sh-br{white-space:nowrap;font-size:.86em;font-weight:600;color:#161616}
+.cust-code{font-size:8pt;color:#161616}
 .cust-name{font-size:10.5pt}
-.sh-cust .k{color:#555}
+.sh-cust .k{color:#161616}
 .sh-cust > div{overflow-wrap:anywhere}
 .ship-to{margin-top:1mm;padding-top:1mm;border-top:.2mm dashed #bbb}
 .cust-empty{color:#999;font-style:italic}
@@ -907,8 +907,8 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-tbl td{padding:1.5mm 1.6mm;border-bottom:.2mm solid #d4d4d4;vertical-align:top;overflow-wrap:anywhere}
 .sh-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sh-tbl .c{text-align:center}
-.sh-tbl .sku{font-size:7.8pt;color:#333;overflow-wrap:normal;word-break:normal}
-.sh-tbl td small{display:block;color:#666;font-size:7.8pt}
+.sh-tbl .sku{font-size:7.8pt;color:#161616;overflow-wrap:normal;word-break:normal}
+.sh-tbl td small{display:block;color:#161616;font-size:7.8pt}
 /* รูปสินค้าหน้ารายการ */
 .sh-tbl .nm-row{display:flex;align-items:flex-start;gap:2mm}
 .sh-tbl .nm-row > div{min-width:0;flex:1}
@@ -921,34 +921,34 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-tbl .chk-box{display:inline-block;width:4mm;height:4mm;border:.3mm solid #777;border-radius:.6mm;vertical-align:middle}
 .sh-dobox{border:.3mm solid #a3a3a3;border-radius:2mm;padding:2mm 3mm;font-size:8.5pt;margin-bottom:2mm}
 .sh-dobox h5{font-size:8pt;font-weight:700;margin-bottom:.6mm}
-.sh-dobox .k{color:#555}
+.sh-dobox .k{color:#161616}
 .sh-doack{font-size:8.5pt;font-weight:600;margin-top:2mm}
 .sh-tbl .empty-row td{text-align:center;color:#999;font-style:italic;padding:5mm}
 .ph-txt{color:#999;font-style:italic}
-.sh-cont{text-align:right;font-size:8pt;color:#777;margin-top:2mm;font-style:italic}
+.sh-cont{text-align:right;font-size:8pt;color:#161616;margin-top:2mm;font-style:italic}
 .sh-end{margin-top:4mm}
 .sh-tail{display:grid;grid-template-columns:minmax(0,1fr) 76mm;gap:5mm;align-items:start}
 .sh-tl{display:grid;gap:2.5mm;min-width:0}
 .sh-words{background:#F2F2F2;border-radius:2mm;padding:2mm 3mm;text-align:center}
-.sh-words span{display:block;font-size:7pt;color:#666;letter-spacing:.5pt}
+.sh-words span{display:block;font-size:7pt;color:#161616;letter-spacing:.5pt}
 .sh-words b{font-size:9.5pt}
 .sh-note h5,.sh-pay h5{font-size:8pt;font-weight:700;margin-bottom:.5mm}
-.sh-note p{font-size:8.3pt;color:#333;line-height:1.5}
+.sh-note p{font-size:8.3pt;color:#161616;line-height:1.5}
 .sh-pay{display:flex;gap:3mm;border:.3mm solid #a3a3a3;border-radius:2mm;padding:2.5mm 3mm;font-size:8.3pt;align-items:center}
-.sh-pay .mut{color:#666;font-size:7.8pt}
+.sh-pay .mut{color:#161616;font-size:7.8pt}
 .sh-qr{width:25mm;height:25mm;flex-shrink:0;image-rendering:pixelated}
 .sh-paid{border:.3mm solid #a3a3a3;border-radius:2mm;padding:2mm 3mm;font-size:8.5pt}
 .sh-wht{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.4mm 6mm;margin-top:1.6mm;padding-top:1.4mm;border-top:.2mm dashed #bbb}
 .sh-wht dd{text-align:right;font-variant-numeric:tabular-nums}
-.sh-wht small{font-size:7.5pt;color:#555}
+.sh-wht small{font-size:7.5pt;color:#161616}
 .sh-cn{border:.3mm solid #a3a3a3;border-radius:2mm;padding:2mm 3mm;font-size:8.5pt}
 .sh-cn h5{font-size:8.5pt;margin:0 0 .8mm}
 .sh-cn p{margin:0 0 1.5mm}
 .sh-cn dl{display:grid;grid-template-columns:1fr auto;gap:.6mm 4mm;margin:0;border-top:.2mm dashed #bbb;padding-top:1.2mm}
-.sh-cn dt{color:#555}.sh-cn dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.sh-cn dt{color:#161616}.sh-cn dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .sh-cn dt:last-of-type,.sh-cn dd:last-of-type{font-weight:700;color:#111}
 .sh-tot{display:grid;grid-template-columns:1fr 30mm;gap:1.3mm 2mm;align-items:center;font-size:8.8pt}
-.sh-tot dt{text-align:right;color:#333;font-weight:600}
+.sh-tot dt{text-align:right;color:#161616;font-weight:600}
 .sh-tot dd{border:.3mm solid #a3a3a3;border-radius:1.5mm;padding:.5mm 2mm;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .sh-tot .g{margin-top:1mm}
 .sh-tot dt.g{font-size:11pt;font-weight:800;color:#161616}
@@ -958,11 +958,11 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-sign{display:grid;grid-template-columns:repeat(2,58mm);justify-content:space-evenly;margin-top:9mm;text-align:center;font-size:8.8pt}
 .sh-sign .sg-line{border-bottom:.3mm dotted #161616;height:11mm;margin-bottom:1.5mm}
 .sh-sign b{display:block}
-.sh-sign span{display:block;font-size:8pt;color:#555;margin-top:1mm}
-.sh-thanks{border:.3mm solid #a3a3a3;border-radius:0;text-align:center;padding:1.8mm 2mm;margin-top:6mm;font-size:7.8pt;font-weight:600;line-height:1.45;letter-spacing:-.05pt;background:#FAFAFA;color:#161616;box-sizing:border-box}
+.sh-sign span{display:block;font-size:8pt;color:#161616;margin-top:1mm}
+.sh-thanks{border:.2mm solid #ddd;border-radius:0;text-align:center;padding:1.8mm 2mm;margin-top:6mm;font-size:7.8pt;font-weight:400;line-height:1.45;letter-spacing:-.05pt;background:#FAFAFA;color:#777;box-sizing:border-box}
 /* รูปแบบแถบ (ตั้งค่าร้าน → ข้อความท้ายเอกสาร): A กรอบเหลี่ยม (ค่าข้างบน) · B แถบสีแบรนด์ · C ข้อความเรียบ ไม่มีกรอบ/เส้น + จุดคั่นสีส้ม */
 .sh-thanks.tl-b{background:#C2410C;color:#FFFFFF;border-color:#C2410C}
-.sh-thanks.tl-c{background:none;border:0;color:#2B2B2B;font-weight:500;padding:1.6mm 2mm}
+.sh-thanks.tl-c{background:none;border:0;color:#777;font-weight:400;padding:1.6mm 2mm}
 .sh-thanks .tl-sep{font-style:normal;color:#C2410C;padding:0 .9mm}
 /* แถบท้าย (DOC_TAGLINE) ชิดล่างสุดของแผ่นสุดท้าย เหนือบรรทัด "พิมพ์เมื่อ · หน้า x/y" — ทุกเอกสาร/ทุกหน้าที่ใช้ DocSheets
    ตอนวัดแบ่งหน้า (#docMeasure) ยังอยู่ในเนื้อเอกสารตามปกติ → ความสูงถูกนับเผื่อไว้แล้ว ย้ายลงล่างจึงไม่ทับเนื้อหา */
@@ -2091,15 +2091,15 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .sh-sign .sg-slot{position:relative}
 .sh-sign .sg-line{position:relative}
 .sh-sign.has-sig .sg-line{height:16mm}
-.sh-sign .sg-blank{color:#555}
+.sh-sign .sg-blank{color:#161616}
 .sh-sign .sg-blank i{display:inline-block;width:40mm;border-bottom:.2mm dotted #999;margin:0 1mm;vertical-align:baseline}
 .sg-sig{position:absolute;left:50%;bottom:-1mm;transform:translateX(-50%);max-width:44mm;max-height:15mm;object-fit:contain;mix-blend-mode:multiply}
 .sg-stamp{position:absolute;right:-4mm;bottom:-6mm;width:24mm;height:24mm;object-fit:contain;opacity:.88;mix-blend-mode:multiply}
 .sh-sign em{display:block;font-style:normal}
 .sh-sign .sg-name{font-size:8.6pt;color:#161616;margin-bottom:.3mm}
-.sh-sign .sg-title{font-size:7.8pt;color:#555;margin-bottom:.6mm}
+.sh-sign .sg-title{font-size:7.8pt;color:#161616;margin-bottom:.6mm}
 .sh-oqr{margin:0;display:grid;justify-items:center;gap:.8mm;flex-shrink:0}
-.sh-oqr figcaption{font-size:7pt;line-height:1.25;color:#444;text-align:center}
+.sh-oqr figcaption{font-size:7pt;line-height:1.25;color:#161616;text-align:center}
 .sh-qpay{align-items:flex-start}
 .sh-qpay h5{margin-bottom:1mm}
 .sh-oqr-iv{justify-self:end}
@@ -2163,7 +2163,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .sh-ivpay{align-items:center;gap:3mm;padding:2mm 2.6mm}
 .sh-ppqr{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm;flex-shrink:0;padding-right:3mm;border-right:.2mm solid #e8e8e8}
 .sh-ppqr .sh-qr{width:19mm;height:19mm}
-.sh-ppqr figcaption{font-size:6.6pt;line-height:1.3;color:#555;text-align:center;max-width:26mm}
+.sh-ppqr figcaption{font-size:6.6pt;line-height:1.3;color:#161616;text-align:center;max-width:26mm}
 .sh-ppqr figcaption b{display:block;color:#161616;font-size:7pt;font-weight:600}
 .sh-ppqr figcaption span{display:block}
 .pay-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.8mm}
@@ -2172,7 +2172,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .sh-pay .pay-hd h5{margin:0;font-size:8.8pt;font-weight:800;line-height:1.45}
 .pay-amt{flex-shrink:0;background:#E8F6EE;border:.25mm solid #86CBA2;color:#155D34;border-radius:1.6mm;padding:.1mm 1.8mm;font-size:7.4pt;white-space:nowrap;line-height:1.5}
 .pay-amt b{font-size:8.6pt;font-variant-numeric:tabular-nums}
-.bk-holder{font-size:7.6pt;color:#555;line-height:1.4}
+.bk-holder{font-size:7.6pt;color:#161616;line-height:1.4}
 .bk-holder b{color:#161616;font-weight:700}
 .bk-list{list-style:none;margin:0;padding:0}
 .bk-list li{display:grid;grid-template-columns:4.4mm minmax(0,1fr) auto;align-items:center;column-gap:1.8mm;padding:.5mm 0;line-height:1.4}
@@ -2180,7 +2180,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .bk-ic svg{width:72%;height:72%;display:block}
 .bk-name{font-weight:600;font-size:8.2pt}
 .bk-acc{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:9.2pt;font-weight:800;letter-spacing:.2pt}
-.bk-h{grid-column:2 / -1;font-size:7pt;color:#555;margin-top:-.4mm}
+.bk-h{grid-column:2 / -1;font-size:7pt;color:#161616;margin-top:-.4mm}
 /* B: บัญชีเป็นการ์ดเล็กวางคู่กัน (3–4 บัญชีขึ้นแถวใหม่) · QR 17 มม. ไม่มีคำบรรยายใต้ QR */
 .pb-B{gap:2.6mm;padding:2mm 2.4mm}
 .pb-B .sh-ppqr{padding-right:0;border-right:0}
@@ -2192,7 +2192,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .pb-B .bk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4mm}
 .pb-B .bk-list li{grid-template-columns:4.6mm minmax(0,1fr);grid-template-rows:auto auto;column-gap:1.4mm;row-gap:0;border:.2mm solid #e4e4e4;border-radius:1.4mm;padding:.8mm 1.4mm;line-height:1.2}
 .pb-B .bk-ic{width:4.6mm;height:4.6mm;grid-row:1 / span 2}
-.pb-B .bk-name{font-size:6.8pt;color:#555;grid-column:2}
+.pb-B .bk-name{font-size:6.8pt;color:#161616;grid-column:2}
 .pb-B .bk-acc{font-size:8.8pt;text-align:left;grid-column:2}
 .pb-B .bk-h{grid-column:1 / -1;margin-top:.3mm;font-size:6.6pt}
 /* C: มินิมอล — ไม่มีกรอบ เส้นดำด้านบน · QR ขวา 16 มม. · ยอดชำระเป็นตัวอักษรสีเขียว */
@@ -2200,7 +2200,7 @@ tr:hover .rq-links,tr:focus-within .rq-links{opacity:1;transform:none}
 .pb-C .sh-ppqr,.pb-C .sh-oqr{order:2;padding-right:0;border-right:0;gap:.3mm}
 .pb-C .sh-ppqr .sh-qr{width:16mm;height:16mm}
 .pb-C .sh-oqr .sh-qr{width:18mm;height:18mm}
-.pb-C .sh-ppqr figcaption b{font-weight:400;color:#555;font-size:6.4pt}
+.pb-C .sh-ppqr figcaption b{font-weight:400;color:#161616;font-size:6.4pt}
 .pb-C .pay-main{gap:.4mm}
 .pb-C .pay-hd{border-bottom:0;padding-bottom:0}
 .pb-C .pay-hd h5{font-size:8.6pt}
