@@ -35,7 +35,7 @@ const bahtNum = (v: string) => Number(String(v).replace(/[,\s]/g, ""));
 const fmt = (n: number) => n.toLocaleString("th-TH", { maximumFractionDigits: 2 });
 
 export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<string, string> }) {
-  const [state, onSubmit, pending] = useFormAction<FormState>(saveSettings, {});
+  const [state, onSubmit] = useFormAction<FormState>(saveSettings, {});
   const [accounts, setAccounts] = useState(v.bankAccounts.length ? v.bankAccounts : [{ bank: "KBANK", account: "", holder: "" }]);
   const [bStyle, setBStyle] = useState(["A", "B", "C"].includes(v.cardBadgeStyle) ? v.cardBadgeStyle : "A");
   const [bLayout, setBLayout] = useState<string>(v.cardBadgeLayout || "1");
@@ -55,14 +55,14 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
   const sortedTiers = [...tiers].sort((a, b) => bahtNum(a.min) - bahtNum(b.min));
 
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} id="settingsMain">
       <input type="hidden" name="bankAccounts" value={JSON.stringify(accounts)} />
       <input type="hidden" name="shippingTiers" value={JSON.stringify(tiers)} />
       {state.error && <div className="login-err" role="alert">{state.error}</div>}
       {state.ok && <div className="login-info" role="status">{state.ok}</div>}
 
       <div className="set-grid">
-        <div className="box">
+        <div className="box" id="shopInfo" data-set-tab="shop">
           <h3>ข้อมูลร้าน (แสดงท้ายเว็บ ใบปะหน้า และหัวเอกสาร)</h3>
           <div className="field"><label htmlFor="legalName">ชื่อร้าน / ชื่อบริษัท</label><input id="legalName" name="legalName" defaultValue={v.legalName} required maxLength={120} {...bad("legalName")} /></div>
           <div className="two">
@@ -74,7 +74,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <div className="field"><label htmlFor="website">เว็บไซต์</label><input id="website" name="website" defaultValue={v.website} placeholder="https://..." {...bad("website")} /></div>
         </div>
 
-        <div className="box">
+        <div className="box" id="social" data-set-tab="shop">
           <h3>LINE และโซเชียล</h3>
           <div className="two">
             <div className="field"><label htmlFor="lineId">LINE ID</label><input id="lineId" name="lineId" defaultValue={v.lineId} placeholder="@mongdoweb" maxLength={60} /></div>
@@ -85,7 +85,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <div className="field"><label htmlFor="tiktokUrl">TikTok</label><input id="tiktokUrl" name="tiktokUrl" defaultValue={v.tiktokUrl} placeholder="เว้นว่าง = ไม่แสดง" {...bad("tiktokUrl")} /></div>
         </div>
 
-        <div className="box">
+        <div className="box" id="bankBox" data-set-tab="pay">
           <h3>บัญชีรับโอน</h3>
           {accounts.map((a, i) => (
             <div key={i} className="bank-edit" {...bad("bankAccounts")}>
@@ -111,7 +111,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <div><button type="button" className="btn btn-outline btn-sm" onClick={() => setAccounts([...accounts, { bank: "SCB", account: "", holder: "" }])}>+ เพิ่มบัญชี</button></div>
         </div>
 
-        <div className="box">
+        <div className="box" id="promptpay" data-set-tab="pay">
           <h3>PromptPay</h3>
           <div className="field">
             <label htmlFor="promptpayId">เบอร์มือถือ / เลขผู้เสียภาษีที่ผูก PromptPay</label>
@@ -122,7 +122,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <PromptPayPreview id={pp} />
         </div>
 
-        <div className="box">
+        <div className="box" id="shipTiers" data-set-tab="ship">
           <h3>ค่าจัดส่งตามยอดสั่งซื้อ</h3>
           <table className="tier-tbl" {...bad("shippingTiers")}>
             <thead><tr><th>ยอดสินค้าตั้งแต่ (บาท)</th><th>ค่าส่ง (บาท, 0 = ส่งฟรี)</th><th /></tr></thead>
@@ -150,13 +150,13 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           {!express && <input type="hidden" name="expressExtra" value={v.expressExtra} />}
         </div>
 
-        <div className="box">
+        <div className="box" id="slipCheck" data-set-tab="pay">
           <h3>การตรวจสลิปและแจ้งเตือน</h3>
           <div className="field"><label htmlFor="slipCheckWithin">ระยะเวลาตรวจสลิป (แสดงหลังลูกค้าสั่งซื้อ)</label><input id="slipCheckWithin" name="slipCheckWithin" defaultValue={v.slipCheckWithin} required {...bad("slipCheckWithin")} /></div>
           <label className="chk-row"><input type="checkbox" name="newOrderSound" defaultChecked={v.newOrderSound} /> เล่นเสียงเตือนเมื่อมีสลิปใหม่ (ต้องเปิดหน้าคำสั่งซื้อค้างไว้)</label>
         </div>
 
-        <div className="box" id="datasheet">
+        <div className="box" id="datasheet" data-set-tab="front">
           <h3>Data Sheet หน้าสินค้า</h3>
           <div className="field">
             <label htmlFor="datasheetStyle">รูปแบบเริ่มต้น (สินค้าแต่ละตัวเลือกเองได้ในหน้าแก้ไขสินค้า)</label>
@@ -168,7 +168,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <label className="chk-row"><input type="checkbox" name="datasheetCompare" defaultChecked={v.datasheetCompare} /> แสดงตารางเทียบทุกรุ่น (แบบ C) ในสินค้าที่มีหลายรุ่น และมี Data Sheet ตั้งแต่ 2 รุ่น</label>
         </div>
 
-        <div className="box" id="cardBadge">
+        <div className="box" id="cardBadge" data-set-tab="front">
           <h3>ป้ายบนการ์ดสินค้า</h3>
           <p className="sub" style={{ marginTop: -4 }}>ป้ายมุมรูปสินค้า (ใส่ได้หลายป้ายต่อสินค้า ที่ช่อง “ป้ายบนการ์ด” ในหน้าแก้ไขสินค้า) · ป้าย “ลด xx%” สีแดงอยู่ลำดับแรกเสมอ</p>
           <div className="cb-live">
@@ -207,7 +207,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           </div>
         </div>
 
-        <div className="box" id="announcement">
+        <div className="box" id="announcement" data-set-tab="front">
           <h3>แถบประกาศบนหน้าร้าน</h3>
           <label className="chk-row"><input type="checkbox" name="announcementEnabled" checked={annOn} onChange={(e) => setAnnOn(e.target.checked)} /> แสดงแถบประกาศด้านบนทุกหน้า</label>
           <div className="field">
@@ -222,7 +222,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           {annOn && annText && <div className="ann-preview" aria-label="ตัวอย่างแถบประกาศ">{annText}</div>}
         </div>
 
-        <div className="box" id="analytics">
+        <div className="box" id="analytics" data-set-tab="notify">
           <h3>วิเคราะห์การใช้งาน (โหลดเมื่อลูกค้ายินยอมคุกกี้เท่านั้น)</h3>
           <div className="field">
             <label htmlFor="ga4Id">Google Analytics 4 — Measurement ID</label>
@@ -236,7 +236,7 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           </div>
         </div>
 
-        <div className="box set-auto" id="automation">
+        <div className="box set-auto" id="automation" data-set-tab="notify">
           <h3>งานอัตโนมัติ</h3>
           <div className="two">
             <div className="field">
@@ -255,8 +255,8 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <small className="sub">งานเหล่านี้ทำงานวันละครั้งผ่าน /api/cron/daily · ข้อความ LINE ส่งถึงผู้รับที่เปิดใช้ในหน้า &quot;แจ้งเตือน LINE&quot;</small>
         </div>
 
-        <div className="box set-docs">
-          <h3>เอกสารขาย (ใบเสนอราคา · ใบแจ้งหนี้ · ใบเสร็จรับเงิน)</h3>
+        <div className="box" id="docTax" data-set-tab="docs">
+          <h3>ภาษีและโลโก้บนเอกสาร</h3>
           <div className="two">
             <div className="field"><label htmlFor="taxId">เลขประจำตัวผู้เสียภาษีของร้าน (13 หลัก)</label><input id="taxId" name="taxId" defaultValue={v.taxId} inputMode="numeric" maxLength={17} placeholder="เว้นว่างได้ถ้ายังไม่มี" {...bad("taxId")} /></div>
             <div className="field"><label htmlFor="branch">สาขา</label><input id="branch" name="branch" defaultValue={v.branch} maxLength={40} placeholder="สำนักงานใหญ่" /></div>
@@ -282,6 +282,10 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
               </select>
             </div>
           )}
+        </div>
+
+        <div className="box set-docs-num" id="docNumbers" data-set-tab="docs">
+          <h3>เลขที่และวันที่เอกสาร</h3>
           <div className="three">
             <div className="field"><label htmlFor="prefixQuote">คำนำหน้า ใบเสนอราคา</label><input id="prefixQuote" name="prefixQuote" defaultValue={v.prefixQuote} maxLength={6} {...bad("prefixQuote")} /></div>
             <div className="field"><label htmlFor="prefixInvoice">คำนำหน้า ใบแจ้งหนี้</label><input id="prefixInvoice" name="prefixInvoice" defaultValue={v.prefixInvoice} maxLength={6} {...bad("prefixInvoice")} /></div>
@@ -295,14 +299,20 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
             <div className="field"><label htmlFor="quoteValidDays">ยืนราคา (วัน)</label><input id="quoteValidDays" name="quoteValidDays" defaultValue={v.quoteValidDays} inputMode="numeric" {...bad("quoteValidDays")} /></div>
             <div className="field"><label htmlFor="invoiceDueDays">ครบกำหนดชำระ (วัน)</label><input id="invoiceDueDays" name="invoiceDueDays" defaultValue={v.invoiceDueDays} inputMode="numeric" {...bad("invoiceDueDays")} /></div>
           </div>
+        </div>
+
+        <div className="box full set-docs-terms" id="docTerms" data-set-tab="docs">
+          <h3>เงื่อนไขและข้อความท้ายเอกสาร</h3>
           <div className="three">
             <div className="field"><label htmlFor="termsQuote">เงื่อนไข ใบเสนอราคา</label><textarea id="termsQuote" name="termsQuote" defaultValue={v.termsQuote} maxLength={600} rows={4} /></div>
             <div className="field"><label htmlFor="termsInvoice">เงื่อนไข ใบแจ้งหนี้</label><textarea id="termsInvoice" name="termsInvoice" defaultValue={v.termsInvoice} maxLength={600} rows={4} /></div>
             <div className="field"><label htmlFor="termsReceipt">ข้อความ ใบเสร็จ</label><textarea id="termsReceipt" name="termsReceipt" defaultValue={v.termsReceipt} maxLength={600} rows={4} placeholder="ไม่บังคับ" /></div>
           </div>
-          <label className="chk-row"><input type="checkbox" name="showSignature" defaultChecked={v.showSignature} /> แสดงช่องลงชื่อท้ายเอกสาร</label>
-          <fieldset className="set-sign">
+        </div>
+
+        <fieldset className="set-sign" id="docSign" data-set-tab="docs">
             <legend>ลายเซ็นและตราประทับ (พิมพ์ในช่องลงนามฝั่งร้าน)</legend>
+            <label className="chk-row"><input type="checkbox" name="showSignature" defaultChecked={v.showSignature} /> แสดงช่องลงชื่อท้ายเอกสาร</label>
             <div className="two">
               <div className="field"><label htmlFor="signerName">ชื่อผู้ลงนาม</label><input id="signerName" name="signerName" defaultValue={v.signerName} maxLength={80} placeholder="เช่น นายสมชาย ใจดี" /><small>พิมพ์ใต้เส้นลงชื่อ และเป็น &quot;ผู้ติดต่อ&quot; บนใบเสนอราคา/ใบแจ้งหนี้</small></div>
               <div className="field"><label htmlFor="signerTitle">ตำแหน่ง</label><input id="signerTitle" name="signerTitle" defaultValue={v.signerTitle} maxLength={60} placeholder="เช่น ผู้จัดการฝ่ายขาย" /></div>
@@ -334,8 +344,8 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
               </div>
             </div>
             <small>เลือกใส่/ไม่ใส่ลายเซ็นได้ในแต่ละเอกสาร (ช่อง &quot;ใส่ลายเซ็นอิเล็กทรอนิกส์&quot; ในหน้าสร้างเอกสาร) · ใช้ไฟล์ PNG พื้นใส (สแกน/ถ่ายลายเซ็นบนกระดาษขาว แล้วลบพื้นหลัง) · พิมพ์เฉพาะเอกสารที่<b>ออกแล้ว</b> — ฉบับร่างไม่แสดง กันนำร่างไปใช้แทนเอกสารจริง</small>
-          </fieldset>
-          <fieldset className="set-sign" id="shipImgBox">
+        </fieldset>
+        <fieldset className="set-sign" id="shipImgBox" data-set-tab="docs">
             <legend>รูปหน้ารายการค่าส่ง</legend>
             <div className="ship-img-set">
               <div className="ship-img-prev">
@@ -355,12 +365,12 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
               </div>
             </div>
             <small>ใช้กับแถว &quot;ค่าส่งสินค้า&quot; ในใบเสนอราคา และแถวค่าจัดส่งของคำสั่งซื้อเว็บ (ใบแจ้งหนี้ ใบเสร็จ ใบลดหนี้ ใบส่งของ ไม่พิมพ์รูปสินค้าตามมาตรฐานเอกสารบัญชี) · ลบรูปเฉพาะบางใบได้ในหน้าสร้างเอกสาร (กดที่รูป → &quot;ไม่แสดงรูป&quot;) · แนะนำ PNG พื้นใส สี่เหลี่ยมจัตุรัส</small>
-          </fieldset>
-          <fieldset className="set-sign">
+        </fieldset>
+        <fieldset className="set-sign" id="quoteOpts" data-set-tab="docs">
             <legend>ใบเสนอราคา</legend>
             <label className="chk-row"><input type="checkbox" name="quotePayInfo" defaultChecked={v.quotePayInfo} /> แสดงบัญชีธนาคารบนใบเสนอราคา (ค่าเริ่มต้นของใบใหม่ — ติ๊กเปิด/ปิดได้ในแต่ละใบ)</label>
             <label className="chk-row"><input type="checkbox" name="quoteOnlineQr" defaultChecked={v.quoteOnlineQr} /> พิมพ์ QR ให้ลูกค้าสแกนเปิดดู/ยืนยันสั่งซื้อออนไลน์ (ใบเสนอราคา) และแนบสลิป (ใบแจ้งหนี้)</label>
-          </fieldset>
+        </fieldset>
           <PayBoxStyleField
             style={v.payBoxStyle}
             ppId={pp}
@@ -370,12 +380,8 @@ export function SettingsForm({ v, banks }: { v: SettingsValues; banks: Record<st
           <DocTaglineField init={v.docTagline} on={v.docTaglineOn} style={v.docTaglineStyle} />
           <DocFootWebField init={v.docFootWeb} on={v.docFootWebOn} hide={v.docFootWebHide} />
           <WatermarkField init={v.watermark} url={v.watermarkUrl} />
-        </div>
       </div>
-      <div className="set-foot">
-        <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "กำลังบันทึก…" : "บันทึกการตั้งค่า"}</button>
-        <a className="btn btn-outline" href="/checkout" target="_blank" rel="noopener">เปิดหน้าชำระเงินเพื่อตรวจ</a>
-      </div>
+      {/* ปุ่มบันทึกอยู่ที่แถบล่างจอ (SettingsShell: button form="settingsMain") */}
     </form>
   );
 }

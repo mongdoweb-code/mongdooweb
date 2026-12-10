@@ -26,11 +26,11 @@ export function CheckoutSettings({ v }: { v: CheckoutSettingsValues }) {
     <>
       <form onSubmit={onSubmit} id="checkoutSettings">
         <input type="hidden" name="weightTiers" value={JSON.stringify(tiers)} />
-        <h2 style={{ fontSize: 18, margin: "28px 0 10px" }}>การชำระเงินและการจัดส่ง (รอบ 3)</h2>
+        
         {state.error && <div className="login-err" role="alert">{state.error}</div>}
         {state.ok && <div className="login-info" role="status">{state.ok}</div>}
         <div className="set-grid">
-          <div className="box" id="codBox">
+          <div className="box" id="codBox" data-set-tab="pay">
             <h3>เก็บเงินปลายทาง (COD)</h3>
             <small className="sub">ค่าเริ่มต้นเป็นค่าตัวอย่าง — แก้ไขค่าธรรมเนียม/ยอดสูงสุดได้ตามสัญญากับขนส่ง</small>
             <label className="chk-row"><input type="checkbox" name="codEnabled" checked={cod} onChange={(e) => setCod(e.target.checked)} /> เปิดให้ลูกค้าเลือกเก็บเงินปลายทาง</label>
@@ -41,7 +41,7 @@ export function CheckoutSettings({ v }: { v: CheckoutSettingsValues }) {
             <small className="sub">ออเดอร์ COD ไม่ต้องแนบสลิป — เข้าคิว &quot;รอยืนยัน COD&quot; ในหน้าคำสั่งซื้อ ร้านโทรยืนยันก่อนส่ง</small>
           </div>
 
-          <div className="box" id="remoteBox">
+          <div className="box" id="remoteBox" data-set-tab="ship">
             <h3>ค่าส่งพื้นที่ห่างไกล</h3>
             <div className="field"><label htmlFor="remoteFee">ค่าส่งเพิ่ม (บาท)</label><input id="remoteFee" name="remoteFee" defaultValue={v.remoteFee} inputMode="decimal" {...bad("remoteFee")} /></div>
             <div className="field">
@@ -50,7 +50,7 @@ export function CheckoutSettings({ v }: { v: CheckoutSettingsValues }) {
             </div>
           </div>
 
-          <div className="box" id="weightBox">
+          <div className="box" id="weightBox" data-set-tab="ship">
             <h3>ค่าส่งเพิ่มตามน้ำหนักรวม</h3>
             <table className="tier-tbl" {...bad("weightTiers")}>
               <thead><tr><th>น้ำหนักรวมไม่เกิน (กก.)</th><th>ค่าส่งเพิ่ม (บาท)</th><th /></tr></thead>
@@ -68,13 +68,13 @@ export function CheckoutSettings({ v }: { v: CheckoutSettingsValues }) {
             <small className="sub">ใช้น้ำหนักสินค้า (กรัม) จากหน้าสินค้า × จำนวน · สินค้าที่ไม่ได้ใส่น้ำหนักนับเป็น 0 · หนักเกินขั้นสุดท้ายใช้ขั้นสุดท้าย · ไม่มีขั้น = ไม่คิด</small>
           </div>
 
-          <div className="box" id="pickupBox">
+          <div className="box" id="pickupBox" data-set-tab="ship">
             <h3>รับสินค้าที่ร้าน</h3>
             <label className="chk-row"><input type="checkbox" name="pickupEnabled" checked={pickup} onChange={(e) => setPickup(e.target.checked)} /> ให้ลูกค้าเลือก &quot;รับสินค้าที่ร้าน&quot; (ไม่มีค่าส่ง ไม่ต้องกรอกที่อยู่)</label>
             <div className="field"><label htmlFor="pickupNote">จุดรับ / เวลาเปิดร้าน (ลูกค้าเห็นตอนเลือก)</label><input id="pickupNote" name="pickupNote" defaultValue={v.pickupNote} maxLength={300} placeholder="เช่น จ.–ส. 09:00–17:00 โทรนัดก่อนเข้ารับ" /></div>
           </div>
 
-          <div className="box" id="emailBox" style={{ gridColumn: "1 / -1" }}>
+          <div className="box full" id="emailBox" data-set-tab="email">
             <h3>อีเมลแจ้งลูกค้า</h3>
             <p className={v.smtp.configured ? "sub" : "warn-box"} id="smtpStatus">
               {v.smtp.configured
@@ -94,12 +94,13 @@ export function CheckoutSettings({ v }: { v: CheckoutSettingsValues }) {
             ))}
           </div>
         </div>
-        <div className="set-foot">
-          <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "กำลังบันทึก…" : "บันทึกการชำระเงิน/จัดส่ง/อีเมล"}</button>
+        <div className="set-subfoot" data-set-tab="pay ship email">
+          <small>ส่วนนี้ (COD · ค่าส่งพื้นที่ห่างไกล/น้ำหนัก · รับที่ร้าน · อีเมล) บันทึกพร้อมปุ่ม &quot;บันทึกการตั้งค่า&quot; ด้านล่าง หรือกดปุ่มนี้</small>
+          <button className="btn btn-outline btn-sm" type="submit" disabled={pending}>{pending ? "กำลังบันทึก…" : "บันทึกการชำระเงิน/จัดส่ง/อีเมล"}</button>
         </div>
       </form>
 
-      <form onSubmit={onTest} className="box" id="emailTest" style={{ marginTop: 16, maxWidth: 640 }}>
+      <form onSubmit={onTest} className="box" id="emailTest" data-set-tab="email">
         <h3>ส่งอีเมลทดสอบ</h3>
         {test.error && <div className="login-err" role="alert">{test.error}</div>}
         {test.ok && <div className="login-info" role="status">{test.ok}</div>}

@@ -55,7 +55,7 @@ export function NavStyleBox({ value }: { value: NavStyle }) {
   const [state, onSubmit, pending] = useFormAction<NavResult>(saveAdminNavStyle, {});
   const [pick, setPick] = useState<NavStyle>(value);
   return (
-    <form className="box" id="navStyle" onSubmit={onSubmit} style={{ marginBottom: 16 }}>
+    <form className="box" id="navStyle" onSubmit={onSubmit} data-set-tab="admin">
       <h3>รูปแบบเมนูด้านซ้าย (หลังบ้าน)</h3>
       <small className="sub">ใช้กับผู้ใช้หลังบ้านทุกคน · แบบ C แต่ละคนปักเมนู ☆ &quot;ใช้บ่อย&quot; ของตัวเองได้ · บนมือถือเมนูยังเปิดจากปุ่ม ☰ เหมือนเดิม</small>
       {state.error && <div className="login-err" role="alert">{state.error}</div>}

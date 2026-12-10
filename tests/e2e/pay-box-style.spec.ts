@@ -44,7 +44,7 @@ async function printedBox(page: Page) {
 test("ตั้งค่าร้าน: เลือกแบบ B แล้วใบแจ้งหนี้พิมพ์แบบ B พร้อมโลโก้ธนาคารจริง", async ({ page }) => {
   const banks = (await q<{ b: { bank: string }[] }>(`SELECT "bankAccounts" b FROM "ShopSetting" WHERE id='shop'`))[0].b ?? [];
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   const field = page.locator("#payBoxStyle" + V);
   await field.scrollIntoViewIfNeeded();
   await expect(field.locator("[data-pay-style-opt]")).toHaveCount(3);

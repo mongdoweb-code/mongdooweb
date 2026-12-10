@@ -26,7 +26,7 @@ test.afterAll(async () => {
 });
 
 async function pickStyle(page: Page, style: string) {
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.locator(`[data-nav-opt=${style}]`).click();
   await page.locator("[data-nav-save]").click();
   await expect(page.locator(".shell")).toHaveAttribute("data-nav", style);

@@ -6480,6 +6480,90 @@ html[data-adm-theme="dark"] .dfw-site.off span {
 html[data-adm-theme="dark"] .dfw-site em {
     color: var(--c-muted)
 }
+html[data-adm-theme="dark"] .set-nav {
+    background: var(--c-cream);
+    border-bottom: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .set-tab {
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .set-tab svg {
+    fill: none;
+    stroke: currentColor
+}
+html[data-adm-theme="dark"] .set-tab:hover {
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .set-tab[aria-selected="true"] {
+    color: var(--c-ink);
+    border-bottom-color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-tab[aria-selected="true"] svg {
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-tab:focus-visible {
+    outline: 2px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-dot {
+    background: var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-search {
+    background: #1E2127;
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .set-search:focus-within {
+    border-color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-search svg {
+    fill: none;
+    stroke: #ACA9A4
+}
+html[data-adm-theme="dark"] .set-search input {
+    border: 0;
+    background: transparent;
+    outline: none
+}
+html[data-adm-theme="dark"] .set-cap {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .set-cap b {
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .set-page .set-grid>fieldset.set-sign {
+    background: #1E2127;
+    border: 0
+}
+html[data-adm-theme="dark"] .set-subfoot {
+    background: #1B1D23;
+    border: 1px dashed var(--c-line)
+}
+html[data-adm-theme="dark"] .set-subfoot small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .set-links .set-link {
+    color: inherit;
+    border-left: 3px solid var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-links .set-link small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .set-link-go {
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .set-page .set-bar {
+    background: #1E2127;
+    border: 1px solid var(--c-line);
+    border-top: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .set-state {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .set-state.on {
+    color: #F1BB55
+}
 /*  src/app/admin/(app)/products/badges.css  */
 html[data-adm-theme="dark"] .bge-box {
     border: 1.5px solid #2B2F37;

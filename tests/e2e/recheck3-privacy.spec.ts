@@ -181,7 +181,7 @@ test("A29 แก้หลายรายการ / ลดราคาทั้�
   // ตั้งค่าชำระเงิน: เปิด "รับที่ร้าน" ปิด COD → diff ของ ShopSetting · หน้าแรกแสดงเฉพาะชิปที่เปิด
   settingsBefore = await one(`SELECT "pickupEnabled", "codEnabled" FROM "ShopSetting" WHERE id='shop'`);
   const setPay = async (pickup: boolean, cod: boolean) => {
-    await ad.goto("/admin/settings");
+    await ad.goto("/admin/settings?tab=all");
     const f = ad.locator("#checkoutSettings");
     await f.locator("input[name=pickupEnabled]").setChecked(pickup);
     await f.locator("input[name=codEnabled]").setChecked(cod);

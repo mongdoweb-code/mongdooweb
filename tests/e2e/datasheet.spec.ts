@@ -130,7 +130,7 @@ test("รูปแบบ A ต่อสินค้า · ปิดตารา�
   await expect(sec.locator(".ds-hl")).toHaveCount(0);
 
   // ตั้งค่าร้าน: ปิดแบบ C
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.locator('input[name="datasheetCompare"]' + V).uncheck();
   await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();
   await expect.poll(async () => (await q<{ c: boolean }>(`SELECT "datasheetCompare" c FROM "ShopSetting" WHERE id='shop'`))[0].c).toBe(false);

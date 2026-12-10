@@ -6,6 +6,8 @@ import { requireOwner } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";
 import { BANKS, getSettings, parseBankAccounts, parseShippingTiers } from "@/lib/settings";
 import { SettingsForm } from "./SettingsForm";
+import { SettingsShell } from "./SettingsShell";
+import { parseSetTab } from "./settings-tabs";
 import { CheckoutSettings } from "./CheckoutSettings";
 import { NavStyleBox } from "./NavStyleBox";
 import { parseNavStyle } from "@/lib/admin-nav";
@@ -16,8 +18,20 @@ import { shipImgMode } from "@/lib/doc-ship-img";
 
 const baht = (satang: number) => String(satang / 100);
 
-export default async function SettingsPage() {
+/** หน้าตั้งค่าย่อย → การ์ดลิงก์ในแท็บที่เกี่ยวข้อง */
+const LINKS = [
+  { tab: "ship", href: "/admin/settings/carriers", label: "ขนส่ง & ลิงก์ติดตาม", desc: "บริษัทขนส่ง ลิงก์ติดตามพัสดุ และตรวจลิงก์อัตโนมัติ" },
+  { tab: "front", href: "/admin/settings/fonts", label: "ตัวอักษร (ฟอนต์)", desc: "ฟอนต์ ขนาด และสีตัวอักษรของหน้าร้านและหลังบ้าน" },
+  { tab: "front", href: "/admin/settings/gradient", label: "สีไล่ระดับ (Gradient)", desc: "สีไล่ระดับของหัวข้อและปุ่มบนหน้าร้าน" },
+  { tab: "notify", href: "/admin/line", label: "แจ้งเตือน LINE", desc: "ผู้รับแจ้งเตือน โควตา และส่งข้อความทดสอบ" },
+  { tab: "admin", href: "/admin/settings/login", label: "หน้าเข้าสู่ระบบ", desc: "ภาพ ข้อความ และธีมของหน้าเข้าสู่ระบบหลังบ้าน" },
+  { tab: "admin", href: "/admin/users", label: "ผู้ใช้หลังบ้าน", desc: "เพิ่มผู้ใช้ กำหนดสิทธิ์ เจ้าของร้าน / พนักงาน" },
+  { tab: "admin", href: "/admin/system", label: "สถานะระบบ / สำรองข้อมูล", desc: "ตรวจระบบ สำรองข้อมูล และส่งออกข้อมูลร้าน" },
+] as const;
+
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireOwner();
+  const tab = parseSetTab((await searchParams).tab);
   const s = await getSettings();
   return (
     <main className="main">
@@ -26,15 +40,8 @@ export default async function SettingsPage() {
           <h1>ตั้งค่าร้าน</h1>
           <p>ค่าที่บันทึกใช้กับหน้าร้าน หน้าชำระเงิน ใบปะหน้า และเอกสารขายทันที</p>
         </div>
-        <div className="head-actions">
-          <Link className="btn btn-outline" href="/admin/settings/login">หน้าเข้าสู่ระบบ</Link>
-          <Link className="btn btn-outline" href="/admin/settings/fonts">ตัวอักษร (ฟอนต์)</Link>
-          <Link className="btn btn-outline" href="/admin/settings/gradient">สีไล่ระดับ (Gradient)</Link>
-          <Link className="btn btn-outline" href="/admin/settings/carriers">ขนส่ง &amp; ลิงก์ติดตาม</Link>
-          <Link className="btn btn-outline" href="/admin/users">ผู้ใช้หลังบ้าน</Link>
-          <Link className="btn btn-outline" href="/admin/system">สถานะระบบ / สำรองข้อมูล</Link>
-        </div>
       </div>
+      <SettingsShell initialTab={tab}>
       <NavStyleBox value={parseNavStyle(s.adminNavStyle)} />
       <SettingsForm
           banks={BANKS}
@@ -72,6 +79,21 @@ export default async function SettingsPage() {
         }}
       />
       <EmailLogBox />
+      <div className="set-grid set-links">
+        {LINKS.map((l) => (
+          <Link key={l.href} className="box set-link" href={l.href} data-set-tab={l.tab}>
+            <b>{l.label}</b>
+            <small>{l.desc}</small>
+            <span className="set-link-go" aria-hidden="true">เปิด →</span>
+          </Link>
+        ))}
+        <a className="box set-link" href="/checkout" target="_blank" rel="noopener" data-set-tab="pay">
+          <b>เปิดหน้าชำระเงินเพื่อตรวจ</b>
+          <small>ดูบัญชีรับโอน พร้อมเพย์ และ COD แบบที่ลูกค้าเห็น (แท็บใหม่)</small>
+          <span className="set-link-go" aria-hidden="true">เปิด ↗</span>
+        </a>
+      </div>
+      </SettingsShell>
     </main>
   );
 }
@@ -82,7 +104,7 @@ async function EmailLogBox() {
   if (!rows.length) return null;
   const ST: Record<string, string> = { SENT: "ส่งแล้ว", FAILED: "ไม่สำเร็จ", SKIPPED: "ข้าม (ยังไม่ตั้ง SMTP/ปิดอยู่)" };
   return (
-    <section className="box" id="emailLog" style={{ marginTop: 16 }}>
+    <section className="box" id="emailLog" data-set-tab="email">
       <h3>อีเมลล่าสุด</h3>
       <table className="tbl">
         <thead><tr><th>เวลา</th><th>ถึง</th><th>แม่แบบ</th><th>สถานะ</th></tr></thead>

@@ -529,7 +529,7 @@ test("U26/A20 ชำระใบแจ้งหนี้ผ่านลิงก
 test("A18/A19 ตั้งค่า COD/พื้นที่ห่างไกล/น้ำหนัก/รับที่ร้าน/อีเมล + ส่งอีเมลทดสอบ (ไม่มี SMTP = ข้าม ไม่ล่ม)", async ({ page }) => {
   const errors = trackErrors(page);
   await admin(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await expect(page.locator("#codBox" + V)).toBeVisible();
   await page.fill("#remoteFee" + V, "70");
   await page.fill("#remoteZips" + V, "95 96 63170");

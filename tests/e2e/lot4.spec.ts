@@ -162,7 +162,7 @@ test("A18 ผู้ใช้ใหม่: รหัสชั่วคราว �
 test("A17 สิทธิ์ STAFF: เปิดหน้าของเจ้าของร้านไม่ได้ และเรียก action ตรงก็ถูกปฏิเสธ", async ({ page, browser }) => {
   // เจ้าของร้านบันทึกตั้งค่า แล้วเก็บคำขอ server action ไว้
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   const mark = `OWNER-${rid()}`;
   const origHours = (await one<{ b: string | null }>(`SELECT "businessHours" b FROM "ShopSetting" WHERE id='shop'`)).b;
   await page.fill("#businessHours" + V, mark);
@@ -356,7 +356,7 @@ test("A23 + A24 Page CMS (ตัวอย่างสด, เผยแพร่,
 
 test("A25–A28 ตั้งค่า: ตรวจรหัส GA4/Pixel, งานอัตโนมัติ, ตัวอย่าง QR พร้อมเพย์ และหน้าสถานะระบบ", async ({ page }) => {
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   const orig = await one<{ ga4Id: string | null; autoCancelDays: number }>(`SELECT "ga4Id", "autoCancelDays" FROM "ShopSetting" WHERE id='shop'`);
   await page.fill("#ga4Id" + V, "UA-12345-1");
   await page.fill("#metaPixelId" + V, "12ab");
@@ -374,7 +374,7 @@ test("A25–A28 ตั้งค่า: ตรวจรหัส GA4/Pixel, ง�
   await db.query(`UPDATE "ShopSetting" SET "ga4Id"=$1, "autoCancelDays"=$2 WHERE id='shop'`, [orig.ga4Id, orig.autoCancelDays]);
 
   // ตัวอย่าง QR พร้อมเพย์ (ไม่บันทึก)
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.fill("#promptpayId" + V, "081-234-5678");
   await page.fill("#ppAmount" + V, "150.50");
   const img = page.locator("#ppQr" + V);

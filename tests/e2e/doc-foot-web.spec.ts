@@ -80,7 +80,7 @@ test("ใบแจ้งหนี้หลายหน้า: ทุกแผ่
 
 test("ตั้งค่าร้าน: เว็บที่ซ่อนยังอยู่ในรายชื่อ · ติ๊กแสดงกลับได้ · แก้ชื่อเว็บ (ตัด https:// ให้) · ซ่อนทั้งบรรทัดได้", async ({ page }) => {
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   const box = page.locator("#docFootWeb");
   const pv = box.locator("[data-foot-preview] [data-foot-web]");
   await expect(pv).toHaveText("www.mongdooweb.com");
@@ -88,12 +88,12 @@ test("ตั้งค่าร้าน: เว็บที่ซ่อนยั
   await expect(box.locator('[data-foot-site="www.mongdoweb.com"] input')).not.toBeChecked();
   await box.locator('[data-foot-site="www.mongdoweb.com"] input').check();
   await expect(pv).toHaveText("www.mongdooweb.com|www.mongdoweb.com");
-  const save = page.locator('form button[type=submit]:has-text("บันทึกการตั้งค่า")').first();
+  const save = page.locator('[data-set-bar] button[type=submit]:has-text("บันทึกการตั้งค่า")').first();
   await save.click();
   await expect.poll(async () => (await q<{ v: string }>(`SELECT "docFootWebHide" v FROM "ShopSetting" WHERE id='shop'`))[0].v).toBe("www.มองดูเว็บ.com");
   await page.goto(`/admin/print/doc/${IV}`);
   expect((await feet(page))[0].web).toBe("www.mongdooweb.com|www.mongdoweb.com");
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await box.locator("#docFootWebText").fill("https://shop.example.com/");
   await expect(pv).toContainText("shop.example.com");
   await save.click();
