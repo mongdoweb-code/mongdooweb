@@ -350,14 +350,14 @@ test("A29 บันทึกก่อน/หลัง: สินค้า ตั
 
   // ตั้งค่าร้าน: เกณฑ์สินค้าใกล้หมด
   const s0 = await one<{ lowStockThreshold: number }>(`SELECT "lowStockThreshold" FROM "ShopSetting" WHERE id='shop'`);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.fill("#lowStockThreshold" + V, String(s0.lowStockThreshold + 3));
   await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();
   await expect(page.locator(".login-info[role=status]" + V).first()).toBeVisible();
   const log = await one<{ diff: Record<string, [unknown, unknown]> }>(`SELECT diff FROM "AdminLog" WHERE entity='ShopSetting' AND type='SETTINGS' ORDER BY "createdAt" DESC LIMIT 1`);
   expect(log.diff.lowStockThreshold).toEqual([s0.lowStockThreshold, s0.lowStockThreshold + 3]);
   expect(JSON.stringify(log.diff)).not.toMatch(/password|secret|token|totp/i);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.fill("#lowStockThreshold" + V, String(s0.lowStockThreshold));
   await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();
   await expect(page.locator(".login-info[role=status]" + V).first()).toBeVisible();
@@ -525,7 +525,7 @@ test("U28 คุกกี้แยกประเภท: GA4 เฉพาะ '�
   const s0 = await one<{ ga4Id: string | null; metaPixelId: string | null }>(`SELECT "ga4Id", "metaPixelId" FROM "ShopSetting" WHERE id='shop'`);
   await login(page);
   const setIds = async (ga: string, px: string) => {
-    await page.goto("/admin/settings");
+    await page.goto("/admin/settings?tab=all");
     await page.fill("#ga4Id" + V, ga);
     await page.fill("#metaPixelId" + V, px);
     await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();

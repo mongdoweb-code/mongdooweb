@@ -16,7 +16,7 @@ async function drop(page: Page, sel: string, files: { name: string; type: string
 
 test("หลังบ้าน: กล่องเลือกไฟล์ตามธีม — เลือก/ลากวาง/กรองชนิด/ล้าง · ธีมกลางคืน", async ({ page }) => {
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   const box = page.locator("#watermark [data-file-drop]" + V);
   await expect(box).toBeVisible();
   // ช่องเดิมของเบราว์เซอร์ถูกซ่อน (เหลือ 1px) แต่ยังเป็นช่องจริงในฟอร์ม

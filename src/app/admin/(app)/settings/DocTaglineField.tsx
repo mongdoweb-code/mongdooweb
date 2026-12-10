@@ -23,7 +23,7 @@ export function DocTaglineField({ init, on: on0, style: style0 }: { init: string
     setLines(Math.max(1, Math.round(inner / lh)));
   }, [shown, on, style]);
   return (
-    <fieldset className="set-sign dtl" id="docTagline">
+    <fieldset className="set-sign dtl full" id="docTagline" data-set-tab="docs">
       <legend>ข้อความท้ายเอกสาร (ทุกเอกสาร)</legend>
       <label className="chk-row"><input type="checkbox" name="docTaglineOn" checked={on} onChange={(e) => setOn(e.target.checked)} /> แสดงแถบข้อความท้ายเอกสาร <span className="dtl-docs">(ใบเสนอราคา · ใบแจ้งหนี้ · ใบเสร็จ · ใบลดหนี้ · ใบส่งของ)</span></label>
       <div className="field dtl-text">

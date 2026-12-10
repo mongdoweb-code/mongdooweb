@@ -13,7 +13,7 @@ export function WatermarkField({ init, url }: { init: Watermark; url: string | n
   const set = <K extends keyof Watermark>(k: K, v: Watermark[K]) => setW((x) => ({ ...x, [k]: v }));
   const shown = remove ? null : img;
   return (
-    <fieldset className="set-sign wmf" id="watermark">
+    <fieldset className="set-sign wmf" id="watermark" data-set-tab="front">
       <legend>ลายน้ำรูปภาพ</legend>
       <input type="hidden" name="watermark" value={JSON.stringify({ pos: w.pos, size: w.size, opacity: w.opacity, margin: w.margin, main: w.main, cards: w.cards })} />
       <p className="wmf-hint">ใส่ลายน้ำ (เช่น โลโก้ร้าน) บนรูปประกอบใต้ Data Sheet ของสินค้า (เปิด/ปิดได้ต่อสินค้า) และเลือกใช้กับรูปสินค้าหลักในหน้ารายละเอียดได้ · ใช้ไฟล์ PNG พื้นใส · ลายน้ำใส่ลงในไฟล์ที่ลูกค้าเห็น รูปต้นฉบับไม่เปลี่ยน</p>

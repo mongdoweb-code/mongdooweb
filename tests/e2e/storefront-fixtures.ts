@@ -30,7 +30,7 @@ export async function refreshStorefront(browser: Browser) {
   const page = await browser.newPage();
   try {
     await login(page);
-    await page.goto("/admin/settings");
+    await page.goto("/admin/settings?tab=all");
     await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();
     await expect(page.locator(".login-info[role=status]" + V).first()).toBeVisible();
   } finally {

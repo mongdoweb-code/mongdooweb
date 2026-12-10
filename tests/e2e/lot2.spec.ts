@@ -29,7 +29,7 @@ let saved: Saved | null = null;
 /** บันทึกตั้งค่าร้าน 1 ครั้งจากหลังบ้าน → ล้างแคชหน้าร้าน (updateTag storefront) ให้ค่าที่แก้ใน DB มีผล */
 async function refreshStorefront(page: Page) {
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.locator("button[type=submit]:has-text('บันทึกการตั้งค่า')" + V).first().click();
   await expect(page.locator(".login-info[role=status]" + V).first()).toBeVisible();
   await page.context().clearCookies();

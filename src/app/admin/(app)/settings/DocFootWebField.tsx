@@ -14,7 +14,7 @@ export function DocFootWebField({ init, on: on0, hide }: { init: string | null; 
   const shown = sites.filter((x) => !isHidden(x));
   const toggle = (x: string) => setHidden((h) => (isHidden(x) ? h.filter((y) => y !== x.toLowerCase()) : [...h, x.toLowerCase()]));
   return (
-    <fieldset className="set-sign dtl dfw" id="docFootWeb">
+    <fieldset className="set-sign dtl dfw full" id="docFootWeb" data-set-tab="docs">
       <legend>เว็บไซต์ท้ายเอกสาร (บรรทัดล่างสุดทุกหน้า)</legend>
       <label className="chk-row"><input type="checkbox" name="docFootWebOn" checked={on} onChange={(e) => setOn(e.target.checked)} /> แสดงชื่อเว็บไซต์ต่อท้ายข้อมูลการพิมพ์ <span className="dtl-docs">(สีเทา ขนาดเดียวกับ &quot;พิมพ์เมื่อ&quot;)</span></label>
       <div className="field dtl-text">

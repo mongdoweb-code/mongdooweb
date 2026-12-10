@@ -24,7 +24,7 @@ export function PayBoxStyleField({ style: style0, ppId, promptpayName, banks }: 
     };
   }, [digits, valid]);
   return (
-    <fieldset className="set-sign pbs" id="payBoxStyle">
+    <fieldset className="set-sign pbs full" id="payBoxStyle" data-set-tab="docs">
       <legend>กล่องช่องทางชำระเงิน (ใบแจ้งหนี้ · ใบเสนอราคา)</legend>
       <input type="hidden" name="payBoxStyle" value={style} />
       <p className="pbs-h">รูปแบบกล่อง <small>คลิกเพื่อเลือก · ตัวอย่างขนาดจริงบน A4 จากบัญชีธนาคารและพร้อมเพย์ที่กรอกไว้ด้านบน (ยอดตัวอย่าง) · โลโก้ธนาคารแสดงตามธนาคารที่เลือก</small></p>

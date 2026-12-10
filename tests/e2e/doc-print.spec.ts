@@ -34,7 +34,7 @@ test("ตั้งค่า: อัปโหลดลายเซ็น + ตร
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1280, height: 1000 });
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.fill("#signerName" + V, `นายทดสอบ ลงนาม ${TAG}`);
   await page.fill("#signerTitle" + V, "ผู้จัดการฝ่ายขาย");
   await page.setInputFiles("#signature", { name: "sig.png", mimeType: "image/png", buffer: PNG });
@@ -159,7 +159,7 @@ test("ตัวเลือกต่อเอกสาร: ติ๊ก/ไม�
 
 test("ปิดบัญชีธนาคาร/QR และลบลายเซ็น/ตรา ในตั้งค่า → หน้าพิมพ์ไม่แสดง", async ({ page }) => {
   await login(page);
-  await page.goto("/admin/settings");
+  await page.goto("/admin/settings?tab=all");
   await page.locator('input[name="quotePayInfo"]' + V).uncheck();
   await page.locator('input[name="quoteOnlineQr"]' + V).uncheck();
   await page.locator('input[name="removeSignature"]' + V).check();

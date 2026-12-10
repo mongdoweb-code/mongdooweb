@@ -316,7 +316,7 @@ test("A7/A21 ปรับสต็อกถูกบันทึกเป็น�
     await page.fill("#thr" + V, "9");
     await page.click('button:has-text("บันทึกเกณฑ์")' + V);
     await page.waitForURL(/saved=1/);
-    await page.goto("/admin/settings");
+    await page.goto("/admin/settings?tab=all");
     await expect(page.locator("#lowStockThreshold" + V)).toHaveValue("9");
     await page.fill("#lowStockThreshold" + V, "4");
     await page.click(`.set-foot button[type=submit]${V}`);
