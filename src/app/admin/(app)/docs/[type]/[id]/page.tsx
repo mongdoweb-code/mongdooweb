@@ -11,7 +11,8 @@ import { getSettings } from "@/lib/settings";
 import { ConfirmSubmit } from "../../../../_components/AdminClient";
 import { DocSheets } from "../../../../_components/DocSheets";
 import { LabelOptions } from "../../../../_components/LabelOptions";
-import { reopenBlock } from "@/lib/doc-reopen";
+import { REOPEN_REASONS_IV, reopenBlock } from "@/lib/doc-reopen";
+import { InternalNote } from "../../InternalNote";
 import { acceptQuote, cancelReopen, convertQuote, createCreditNote, createDelivery, markDelivered, deleteDraft, duplicateDoc, issueDoc, rejectQuote, reopenQuote, returnCreditStock, reviseQuote, setFollowUp, setSignDate, setInvoiceBoxes } from "../../actions";
 import { DepositForm, PaymentForm, QuoteToReceiptForm, VoidForm } from "../../DocForms";
 import { DocOnline } from "../../DocOnline";
@@ -59,10 +60,16 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
   const cnDraft = d.derived.find((x) => x.type === "CREDIT_NOTE" && x.status === "DRAFT");
   const stockLines = d.type === "CREDIT_NOTE" ? d.items.filter((i) => i.productId && i.qtyMilli % 1000 === 0).length : 0;
   const label = meta.th.split(" /")[0];
+  // โน้ตภายในร้าน: ใคร/เมื่อไรแก้ล่าสุด (จากประวัติเอกสาร)
+  const noteEv = d.internalNote ? d.events.find((e) => e.type === "NOTE" && e.note?.startsWith("โน้ตภายในร้าน")) : undefined;
+  const noteMeta = noteEv ? `${noteEv.admin?.displayName ?? "—"} · ${docDateTime(noteEv.createdAt, era)}` : null;
   // ใบเสร็จ: ยกเลิกเพื่อแก้ไข (เลขที่เดิม) ได้ไหม — server ตรวจซ้ำใน transaction
-  const reopenWhy = d.type === "RECEIPT" ? reopenBlock({ ...d, creditNotes: d.derived.filter((x) => x.type === "CREDIT_NOTE" && x.status !== "VOID").length }) : null;
+  const reopenWhy = d.type === "RECEIPT" || d.type === "INVOICE" ? reopenBlock({ ...d, creditNotes: d.derived.filter((x) => x.type === "CREDIT_NOTE" && x.status !== "VOID").length }) : null;
+  // ใบแจ้งหนี้ที่ชำระครบแล้ว: ยังโชว์ตัวเลือก "ยกเลิกเพื่อแก้ไข" แบบปิดพร้อมเหตุผล ให้รู้ว่าต้องทำอะไรก่อน
+  const canReopenUi = (d.type === "RECEIPT" || d.type === "INVOICE") && !d.editingAt;
+  const editing = (d.type === "RECEIPT" || d.type === "INVOICE") && (d.status === "ISSUED" || d.status === "PARTIAL") && !!d.editingAt;
   const flash =
-    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? (d.type === "RECEIPT" ? `ออกใบเสร็จ ${d.docNo} อีกครั้งแล้ว (ฉบับแก้ไขครั้งที่ ${d.revision}) — ใช้เลขที่เดิม ฉบับก่อนแก้ดูได้ในประวัติเอกสาร` : `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด`) : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
+    sp.issued === "1" ? `ออก${label}เลขที่ ${d.docNo} แล้ว` : sp.edited === "1" ? (d.type === "RECEIPT" || (d.type === "INVOICE" && d.revision > 0) ? `ออก${label} ${d.docNo} อีกครั้งแล้ว (ฉบับแก้ไขครั้งที่ ${d.revision}) — ใช้เลขที่เดิม ฉบับก่อนแก้ดูได้ในประวัติเอกสาร` : `บันทึกการแก้ไข${label} ${d.docNo} แล้ว — ใช้เลขที่เดิม ลูกค้าที่เปิดลิงก์จะเห็นฉบับล่าสุด`) : sp.saved === "1" ? "บันทึกฉบับร่างแล้ว" : sp.exists === "1" ? "มีเอกสารนี้อยู่แล้ว — เปิดฉบับที่มีอยู่ให้" : sp.voided === "1" ? `ยกเลิก${label}แล้ว — เลขที่เดิมยังเก็บไว้ (ห้ามนำมาใช้ซ้ำ)` : sp.stock === "1" ? "รับสินค้าคืนเข้าสต็อกแล้ว — ดูได้ในประวัติสต็อก" : sp.delivered === "1" ? "บันทึกว่าลูกค้าเซ็นรับของแล้ว" : "";
   const err = typeof sp.err === "string" ? sp.err.slice(0, 200) : "";
   const idInput = <input type="hidden" name="id" value={d.id} />;
   const act = (fn: (f: FormData) => Promise<void>, text: string, cls = "btn btn-outline") => (
@@ -95,21 +102,23 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
         </div>
       )}
       {err && <div className="login-err" role="alert" style={{ marginBottom: 12 }}>{err}</div>}
-      {d.type === "RECEIPT" && d.status === "ISSUED" && d.editingAt && (
+      {editing && d.editingAt && (
         <div className="rc-editing" role="status" data-rc-editing>
           <div>
-            <b>ใบเสร็จนี้ยกเลิกเพื่อแก้ไข — ยังไม่ได้ออกใหม่</b>
-            <span>เหตุผล: {d.editReason || "—"} · เมื่อ {docDateTime(d.editingAt, era)} · ระหว่างนี้ยอดรับชำระและรายงานยังนับตามฉบับเดิม</span>
+            <b>{label}นี้ยกเลิกเพื่อแก้ไข — ยังไม่ได้ออกใหม่</b>
+            <span>เหตุผล: {d.editReason || "—"} · เมื่อ {docDateTime(d.editingAt, era)} · {d.type === "INVOICE" ? "ระหว่างนี้ลูกค้ายังเห็นฉบับเดิม และยังบันทึกรับชำระไม่ได้จนกว่าจะออกใหม่" : "ระหว่างนี้ยอดรับชำระและรายงานยังนับตามฉบับเดิม"}</span>
           </div>
           <div className="rc-editing-acts">
             <Link className="btn btn-primary btn-sm" href={`${docPath(d)}/edit`} data-rc-edit>ไปหน้าแก้ไข</Link>
-            <form action={cancelReopen}>{idInput}<ConfirmSubmit className="btn btn-outline btn-sm" title="ยกเลิกการแก้ไข?" body="ใบเสร็จจะกลับเป็นฉบับเดิม (เลขที่เดิม ข้อมูลเดิม) ไม่มีอะไรเปลี่ยน" confirmLabel="คงฉบับเดิม">ยกเลิกการแก้ไข (คงฉบับเดิม)</ConfirmSubmit></form>
+            <form action={cancelReopen}>{idInput}<ConfirmSubmit className="btn btn-outline btn-sm" title="ยกเลิกการแก้ไข?" body={`${label}จะกลับเป็นฉบับเดิม (เลขที่เดิม ข้อมูลเดิม) ไม่มีอะไรเปลี่ยน`} confirmLabel="คงฉบับเดิม">ยกเลิกการแก้ไข (คงฉบับเดิม)</ConfirmSubmit></form>
           </div>
         </div>
       )}
 
       <div className="de-cols dv">
         <aside className="dv-side">
+          {/* โน้ตภายในร้าน: กระดาษโน้ตเหลืองบนสุด แก้ได้ทันทีในหน้านี้ (ไม่พิมพ์บนเอกสาร) */}
+          <InternalNote id={d.id} note={d.internalNote} meta={noteMeta} />
           <div className="dv-card">
             <div className="dv-top">
               <div className="dv-amt">
@@ -321,7 +330,13 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
             </section>
           )}
 
-          {d.type === "INVOICE" && ["ISSUED", "PARTIAL"].includes(d.status) && (
+          {d.type === "INVOICE" && ["ISSUED", "PARTIAL"].includes(d.status) && editing && (
+            <section className="dv-sec">
+              <h3>บันทึกรับชำระ</h3>
+              <p className="sub" data-pay-locked>ใบแจ้งหนี้นี้กำลังแก้ไข — ออกใบแจ้งหนี้อีกครั้งก่อน แล้วจึงบันทึกรับชำระ</p>
+            </section>
+          )}
+          {d.type === "INVOICE" && ["ISSUED", "PARTIAL"].includes(d.status) && !editing && (
             <section className="dv-sec">
               <h3>บันทึกรับชำระ</h3>
               <PaymentForm id={d.id} outstanding={outstanding} today={today} methods={PAY_METHODS} minDate={ymdOf(d.issueDate)}
@@ -364,11 +379,9 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
             </details>
           )}
 
-          {d.internalNote && <section className="dv-sec"><h3>โน้ตภายในร้าน</h3><p className="dv-note">{d.internalNote}</p></section>}
-
           {d.status !== "DRAFT" && d.status !== "VOID" && (
             <section className="dv-sec">
-              <VoidForm id={d.id} label={label} reopen={d.type === "RECEIPT" ? (d.editingAt ? undefined : { ok: !reopenWhy, why: reopenWhy }) : undefined} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
+              <VoidForm id={d.id} label={label} reopen={canReopenUi ? { ok: !reopenWhy, why: reopenWhy, ...(d.type === "INVOICE" ? { reasons: REOPEN_REASONS_IV, note: "เปิดแก้ไขใบนี้แล้วออกใหม่ด้วยเลขที่เดิม — ใบเสร็จที่ออกไปแล้วไม่เปลี่ยน ระหว่างแก้ลูกค้ายังเห็นฉบับเดิมและยังรับชำระไม่ได้" } : {}) } : undefined} hint={d.type === "CREDIT_NOTE" && d.stockReturnedAt ? "สต็อกที่รับคืนไปแล้วไม่ถูกตัดกลับอัตโนมัติ — ปรับที่หน้าสต็อกถ้าจำเป็น" : d.type === "RECEIPT" && credited ? "ต้องยกเลิกใบลดหนี้ของใบเสร็จนี้ก่อน" : d.type === "RECEIPT" && d.receiptFor ? "ยอดรับชำระของงวดนี้จะถูกหักออกจากใบแจ้งหนี้ให้อัตโนมัติ" : d.type === "INVOICE" && livePays.some((p) => !p.receipt?.isDeposit) ? "ต้องยกเลิกใบเสร็จของทุกงวดก่อน" : d.type === "INVOICE" && livePays.length ? "เงินมัดจำที่หักไว้จะกลับไปอยู่ที่ใบเสนอราคา (ใบเสร็จมัดจำยังใช้ได้)" : undefined} />
             </section>
           )}
 

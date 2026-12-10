@@ -3182,6 +3182,65 @@ html[data-adm-theme="dark"] .vf-chip.on {
     color: #F1AA55;
     background: #271F13
 }
+html[data-adm-theme="dark"] .stnote {
+    background: #19170C;
+    border: 1px solid #49411F;
+    color: #F1D255
+}
+html[data-adm-theme="dark"] .stnote-pin {
+    background: radial-gradient(circle at 35% 35%, #170D0B, #E0301E 60%, #A01808)
+}
+html[data-adm-theme="dark"] .stnote-head b {
+    color: #F1C855
+}
+html[data-adm-theme="dark"] .stnote-edit {
+    border: 1px solid #D9B93A;
+    background: #222010;
+    color: #F1C755
+}
+html[data-adm-theme="dark"] .stnote-edit:hover,
+html[data-adm-theme="dark"] .stnote-edit:focus-visible {
+    background: #18150B
+}
+html[data-adm-theme="dark"] .stnote-text {
+    color: #F1D055
+}
+html[data-adm-theme="dark"] .stnote-foot {
+    border-top: 1px dashed #DCC25A;
+    color: #DCC06A
+}
+html[data-adm-theme="dark"] .stnote-ta {
+    border: 1.5px solid #D9B93A;
+    background: #282613;
+    color: #F1D055
+}
+html[data-adm-theme="dark"] .stnote-ta:focus {
+    outline: 2px solid #E0A800
+}
+html[data-adm-theme="dark"] .stnote-acts small {
+    color: #DCC06A
+}
+html[data-adm-theme="dark"] .stnote-err {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .stnote-add {
+    border: 1.5px dashed #E2C65A;
+    background: #242112;
+    color: #F1C855
+}
+html[data-adm-theme="dark"] .stnote-add small {
+    color: #D3BC73
+}
+html[data-adm-theme="dark"] .stnote-add:hover,
+html[data-adm-theme="dark"] .stnote-add:focus-visible {
+    background: #19170C;
+    border-color: #D9B93A
+}
+html[data-adm-theme="dark"] .dl-note {
+    background: #19170C;
+    border: 1px solid #49411F;
+    color: #F1C755
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

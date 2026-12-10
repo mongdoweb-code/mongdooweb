@@ -1,25 +1,46 @@
-// ใบเสร็จรับเงิน: "ยกเลิกเพื่อกลับไปแก้ไข" โดยใช้เลขที่เดิม (เจ้าของร้านเลือกแบบ A 2026-12-10)
+// ใบเสร็จรับเงิน + ใบแจ้งหนี้: "ยกเลิกเพื่อกลับไปแก้ไข" โดยใช้เลขที่เดิม (เจ้าของร้านเลือกแบบ A 2026-12-10 · ใบแจ้งหนี้กฎ ก)
 // - เปิดแก้ = ตั้ง editingAt + เหตุผล (สถานะยังเป็น ISSUED → รายงาน/ยอดรับชำระไม่หายระหว่างแก้)
 // - บันทึกในตัวแก้ไข = ออกใหม่เลขที่เดิม revision + 1 · ประวัติเก็บสำเนาฉบับเดิมไว้ (event REOPENED.snapshot)
-// - ใบกำกับภาษี (เปิด VAT) ใช้ไม่ได้: สรรพากรให้ยกเลิกแล้วออกใบใหม่เลขใหม่
+// - ใบเสร็จ/ใบกำกับภาษี (เปิด VAT) ใช้ไม่ได้: สรรพากรให้ยกเลิกแล้วออกใบใหม่เลขใหม่ (ใบแจ้งหนี้ไม่ใช่ใบกำกับภาษี → ได้)
+// - ใบแจ้งหนี้: แก้ได้แม้รับชำระ/มีมัดจำแล้ว แต่ยอดใหม่ต้อง ≥ ยอดที่รับแล้ว · ชำระครบแล้วแก้ไม่ได้ · ระหว่างแก้รับชำระไม่ได้
 // ไฟล์นี้ไม่แตะฐานข้อมูล (ใช้ได้ทั้ง server และเทสต์)
 
 export const REOPEN_REASONS = ["ชื่อ/ที่อยู่ลูกค้าผิด", "รายการ/ราคาผิด", "วันที่ผิด", "เลขผู้เสียภาษี/สาขาผิด", "ช่องทางชำระเงินผิด"] as const;
+export const REOPEN_REASONS_IV = ["ชื่อ/ที่อยู่ลูกค้าผิด", "รายการ/ราคาผิด", "วันครบกำหนดผิด", "เงื่อนไขชำระผิด", "เลขผู้เสียภาษี/สาขาผิด"] as const;
+export const reopenReasons = (type: string) => (type === "INVOICE" ? REOPEN_REASONS_IV : REOPEN_REASONS);
+/** ชนิดเอกสารที่ยกเลิกเพื่อแก้ไข (เลขเดิม) ได้ */
+export const canReopenType = (type: string) => type === "RECEIPT" || type === "INVOICE";
 
 export type ReopenCheck = {
   type: string; status: string; vatMode: string; editingAt?: Date | string | null;
   /** ใบลดหนี้ที่อ้างใบเสร็จนี้ (ออกแล้ว/ฉบับร่าง) */
   creditNotes: number;
+  /** ใบแจ้งหนี้: ยอดรวม / รับชำระแล้ว (สตางค์) */
+  grandSatang?: number; paidSatang?: number;
 };
 
 /** เหตุผลที่เปิดแก้ไม่ได้ (null = เปิดแก้ได้) */
 export function reopenBlock(d: ReopenCheck): string | null {
-  if (d.type !== "RECEIPT") return "ยกเลิกเพื่อแก้ไขได้เฉพาะใบเสร็จรับเงิน";
-  if (d.status === "VOID") return "ใบเสร็จนี้ยกเลิกแล้ว";
+  if (!canReopenType(d.type)) return "ยกเลิกเพื่อแก้ไขได้เฉพาะใบเสร็จรับเงินและใบแจ้งหนี้";
+  const what = d.type === "INVOICE" ? "ใบแจ้งหนี้" : "ใบเสร็จ";
+  if (d.status === "VOID") return `${what}นี้ยกเลิกแล้ว`;
+  if (d.status === "DRAFT") return `${what}นี้ยังไม่ได้ออก — แก้ฉบับร่างได้เลย`;
+  if (d.editingAt) return `${what}นี้อยู่ระหว่างแก้ไขแล้ว`;
+  if (d.type === "INVOICE") {
+    if (d.status === "PAID" || ((d.grandSatang ?? 0) > 0 && (d.paidSatang ?? 0) >= (d.grandSatang ?? 0))) return "ใบแจ้งหนี้นี้ชำระครบแล้ว — แก้ไม่ได้ (ยกเลิกใบเสร็จของงวดที่ต้องการแก้ก่อน)";
+    if (d.status !== "ISSUED" && d.status !== "PARTIAL") return "สถานะนี้แก้ไขไม่ได้";
+    return null;
+  }
   if (d.status !== "ISSUED") return "ใบเสร็จนี้ยังไม่ได้ออก — แก้ฉบับร่างได้เลย";
-  if (d.editingAt) return "ใบเสร็จนี้อยู่ระหว่างแก้ไขแล้ว";
   if (d.vatMode !== "NONE") return "ใบเสร็จนี้เป็นใบกำกับภาษี (มี VAT) — ตามกฎสรรพากรต้องยกเลิกแล้วออกใบใหม่เลขที่ใหม่ ใช้เลขเดิมไม่ได้";
   if (d.creditNotes > 0) return "ใบเสร็จนี้มีใบลดหนี้อ้างอิงอยู่ — ยกเลิก/ลบใบลดหนี้ก่อน";
+  return null;
+}
+
+/** ใบแจ้งหนี้: ยอดใหม่ต้องไม่น้อยกว่ายอดที่รับชำระแล้ว (รวมมัดจำ) — null = ใช้ได้ */
+export function invoiceAmountError(after: number, paid: number): string | null {
+  if (after <= 0) return "ยอดรวมต้องมากกว่า 0 บาท";
+  if (after < paid) return `ยอดใหม่ต้องไม่น้อยกว่ายอดที่รับชำระแล้ว ฿${(paid / 100).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} — ถ้าต้องลดยอด ให้ยกเลิกใบเสร็จของงวดนั้นก่อน`;
   return null;
 }
 
@@ -59,10 +80,10 @@ export function invoiceStatusAfter(status: string, paid: number, grand: number) 
 // สำเนาฉบับเดิม (เก็บใน event REOPENED.snapshot)
 // ---------------------------------------------------------------------------
 export const SNAP_FIELDS = [
-  "customerSnapshot", "issueDate", "signDate", "subtotalSatang", "discountSatang", "vatMode", "vatRateBp", "vatSatang", "grandSatang",
+  "customerSnapshot", "issueDate", "signDate", "dueDate", "showTerms", "showPayBox", "subtotalSatang", "discountSatang", "vatMode", "vatRateBp", "vatSatang", "grandSatang",
   "paymentMethod", "paymentTerms", "carrier", "note", "issuer", "signImage", "showBank", "revision",
 ] as const;
-const DATE_FIELDS = new Set(["issueDate", "signDate"]);
+const DATE_FIELDS = new Set(["issueDate", "signDate", "dueDate"]);
 export const SNAP_ITEM_FIELDS = ["sortOrder", "productId", "sku", "name", "detail", "unit", "qtyMilli", "priceSatang", "discountSatang", "image"] as const;
 
 export type DocSnapshot = { v: 1; doc: Record<string, unknown>; items: Record<string, unknown>[] };

@@ -89,6 +89,7 @@ test("วงจร QT → IV → รับชำระบางส่วน/ค�
   await page.goto(ivUrl);
   await expect(page.locator(".dv-title .dst" + V)).toHaveText(/ชำระบางส่วน|เกินกำหนด/);
   await page.click(`button:has-text("ยกเลิกใบแจ้งหนี้")${V}`);
+  await page.locator("[data-void-mode=void]" + V).click();
   await page.fill("#vReason" + V, "ลองยกเลิก");
   await page.click(`button:has-text("ยืนยันยกเลิก")${V}`);
   await expect(page.locator(".void-form .login-err" + V)).toContainText("ยกเลิกใบเสร็จ");

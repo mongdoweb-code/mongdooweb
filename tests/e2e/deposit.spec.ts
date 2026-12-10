@@ -99,6 +99,7 @@ test("ยกเลิกใบแจ้งหนี้ที่มีแต่�
   expect((await doc(iv2)).p).toBe(300000);
 
   await page.getByRole("button", { name: "ยกเลิกใบแจ้งหนี้", exact: true }).click();
+  await page.locator("[data-void-mode=void]").click();
   await page.fill("#vReason" + V, "ทดสอบปลดมัดจำ");
   await page.getByRole("button", { name: /ยืนยันยกเลิก/ }).click();
   await page.waitForURL(/voided=1/);

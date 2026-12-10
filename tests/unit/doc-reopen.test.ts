@@ -1,6 +1,6 @@
 // ใบเสร็จ: ยกเลิกเพื่อแก้ไข (เลขที่เดิม) — src/lib/doc-reopen.ts
 import assert from "node:assert/strict";
-import { invoiceStatusAfter, makeSnapshot, readSnapshot, reopenAmountError, reopenBlock } from "../../src/lib/doc-reopen";
+import { invoiceAmountError, invoiceStatusAfter, makeSnapshot, readSnapshot, reopenAmountError, reopenBlock } from "../../src/lib/doc-reopen";
 
 let n = 0;
 const eq = (a: unknown, b: unknown, m: string) => { assert.deepEqual(a, b, m); n++; };
@@ -8,7 +8,7 @@ const ok = (v: unknown, m: string) => { assert.ok(v, m); n++; };
 
 const base = { type: "RECEIPT", status: "ISSUED", vatMode: "NONE", editingAt: null, creditNotes: 0 };
 eq(reopenBlock(base), null, "ใบเสร็จปกติเปิดแก้ได้");
-ok(reopenBlock({ ...base, type: "INVOICE" }), "เฉพาะใบเสร็จ");
+ok(reopenBlock({ ...base, type: "DELIVERY" }), "เฉพาะใบเสร็จ/ใบแจ้งหนี้");
 ok(reopenBlock({ ...base, status: "VOID" })?.includes("ยกเลิกแล้ว"), "ยกเลิกแล้ว");
 ok(reopenBlock({ ...base, status: "DRAFT" }), "ฉบับร่าง");
 ok(reopenBlock({ ...base, editingAt: new Date() })?.includes("ระหว่างแก้ไข"), "แก้อยู่แล้ว");
@@ -43,5 +43,17 @@ eq(back?.items[0].product, null, "product = null");
 eq(readSnapshot(null), null, "null");
 eq(readSnapshot({ v: 2, doc: {}, items: [] }), null, "เวอร์ชันไม่รู้จัก");
 eq(readSnapshot({ v: 1, doc: {}, items: [{ name: 1 }] })?.items.length, 0, "รายการผิดรูปแบบถูกตัด");
+
+// ใบแจ้งหนี้ (กฎ ก)
+const iv = { type: "INVOICE", status: "ISSUED", vatMode: "EXCLUSIVE", editingAt: null, creditNotes: 0, grandSatang: 1000, paidSatang: 0 };
+eq(reopenBlock(iv), null, "IV ยังไม่รับชำระ + VAT = แก้ได้");
+eq(reopenBlock({ ...iv, status: "PARTIAL", paidSatang: 400 }), null, "IV บางส่วน = แก้ได้");
+ok(reopenBlock({ ...iv, status: "PAID", paidSatang: 1000 })?.includes("ชำระครบ"), "IV ชำระครบ");
+ok(reopenBlock({ ...iv, editingAt: new Date() })?.includes("ระหว่างแก้ไข"), "IV แก้อยู่");
+ok(reopenBlock({ ...iv, type: "QUOTATION" }), "QT ไม่ได้");
+eq(invoiceAmountError(500, 400), null, "ยอดใหม่ ≥ ที่รับแล้ว");
+eq(invoiceAmountError(400, 400), null, "เท่ากับที่รับแล้ว");
+ok(invoiceAmountError(399, 400)?.includes("ไม่น้อยกว่า"), "ต่ำกว่าที่รับแล้ว");
+ok(invoiceAmountError(0, 0), "ยอด 0");
 
 console.log(`doc-reopen: ${n} passed`);

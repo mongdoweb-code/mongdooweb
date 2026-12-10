@@ -166,15 +166,15 @@ export function statusWhere(st: DocSt | "all", today = todayYmd()): Prisma.Sales
     case "rejected": return { status: "REJECTED" };
     case "paid": return { status: "PAID" };
     case "issued": return { status: "ISSUED", editingAt: null };
-    case "editing": return { status: "ISSUED", editingAt: { not: null } };
+    case "editing": return { status: { in: ["ISSUED", "PARTIAL"] }, editingAt: { not: null } };
     // ใบส่งของ: รอเซ็นรับ = ออกแล้ว · ส่งมอบแล้ว = ลูกค้าเซ็นรับ (ACCEPTED)
     case "shipping": return { status: "ISSUED" };
     case "delivered": return { status: "ACCEPTED" };
     case "open": return { status: "ISSUED", ...notPast("validUntil") };
     case "expired": return { status: "ISSUED", validUntil: { lt: t0 } };
-    case "unpaid": return { status: "ISSUED", ...notPast("dueDate") };
-    case "partial": return { status: "PARTIAL", ...notPast("dueDate") };
-    case "overdue": return { status: { in: ["ISSUED", "PARTIAL"] }, dueDate: { lt: t0 } };
+    case "unpaid": return { status: "ISSUED", editingAt: null, ...notPast("dueDate") };
+    case "partial": return { status: "PARTIAL", editingAt: null, ...notPast("dueDate") };
+    case "overdue": return { status: { in: ["ISSUED", "PARTIAL"] }, editingAt: null, dueDate: { lt: t0 } };
     // ติดตาม: รอตอบรับที่ถึง/เลยวันนัดแล้ว
     case "follow": return { type: "QUOTATION", status: "ISSUED", followUpAt: { lt: new Date(t0.getTime() + 864e5) } };
     // ใกล้หมดอายุ: รอตอบรับที่ยืนราคาเหลือ 0–7 วัน
