@@ -3142,6 +3142,46 @@ html[data-adm-theme="dark"] .trk-link {
 html[data-adm-theme="dark"] .trk-link:hover {
     color: #EC7F5B
 }
+html[data-adm-theme="dark"] .rc-editing {
+    border: 1px solid #4B3A20;
+    border-left: 4px solid #e08a00;
+    background: #271F13
+}
+html[data-adm-theme="dark"] .rc-editing b {
+    color: #F1AA55
+}
+html[data-adm-theme="dark"] .rc-editing span {
+    color: #B8A68F
+}
+html[data-adm-theme="dark"] .vf-mode {
+    border: 1.5px solid var(--c-line,#2D3039);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .vf-mode small {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .vf-mode.on {
+    border-color: #e08a00;
+    background: #271F13
+}
+html[data-adm-theme="dark"] .vf-mode.danger.on {
+    border-color: #d64545;
+    background: #2A1414
+}
+html[data-adm-theme="dark"] .vf-mode.off small {
+    color: #F19955
+}
+html[data-adm-theme="dark"] .vf-chip {
+    border: 1px solid var(--c-line,#2D3039);
+    background: #1E2127;
+    color: inherit
+}
+html[data-adm-theme="dark"] .vf-chip:hover,
+html[data-adm-theme="dark"] .vf-chip.on {
+    border-color: #e08a00;
+    color: #F1AA55;
+    background: #271F13
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

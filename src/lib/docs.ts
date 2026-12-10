@@ -101,8 +101,8 @@ export const DOC_INCLUDE = {
 } satisfies Prisma.SalesDocumentInclude;
 export type FullDoc = Prisma.SalesDocumentGetPayload<{ include: typeof DOC_INCLUDE }>;
 
-export const statusOf = (d: Pick<SalesDocument, "type" | "status" | "validUntil" | "dueDate" | "paidSatang" | "grandSatang">, today = todayYmd()): DocSt =>
-  displayStatus({ type: d.type, status: d.status, validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate), paidSatang: d.paidSatang, grandSatang: d.grandSatang }, today);
+export const statusOf = (d: Pick<SalesDocument, "type" | "status" | "validUntil" | "dueDate" | "paidSatang" | "grandSatang"> & { editingAt?: Date | null }, today = todayYmd()): DocSt =>
+  displayStatus({ type: d.type, status: d.status, validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate), paidSatang: d.paidSatang, grandSatang: d.grandSatang, editing: !!d.editingAt }, today);
 
 export function refLine(d: FullDoc) {
   const out: string[] = [];
@@ -134,6 +134,7 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
     printedAt: docDateTime(new Date(), s.dateEra), shop: applyIssuer(shopHead(s), parseIssuer(d.issuer)), signDate: ymdOf(d.signDate),
     credit: d.type === "CREDIT_NOTE" ? { reason: d.creditReason ?? "", original: d.source?.grandSatang ?? 0 } : null,
     signImage: d.signImage, showBank: d.showBank, signBlank: d.signBlank, showTerms: d.showTerms, showPayBox: d.showPayBox,
+    revision: d.revision, editing: d.editingAt ? { reason: d.editReason ?? "" } : null,
   };
 }
 
@@ -164,7 +165,8 @@ export function statusWhere(st: DocSt | "all", today = todayYmd()): Prisma.Sales
     case "accepted": return { status: "ACCEPTED" };
     case "rejected": return { status: "REJECTED" };
     case "paid": return { status: "PAID" };
-    case "issued": return { status: "ISSUED" };
+    case "issued": return { status: "ISSUED", editingAt: null };
+    case "editing": return { status: "ISSUED", editingAt: { not: null } };
     // ใบส่งของ: รอเซ็นรับ = ออกแล้ว · ส่งมอบแล้ว = ลูกค้าเซ็นรับ (ACCEPTED)
     case "shipping": return { status: "ISSUED" };
     case "delivered": return { status: "ACCEPTED" };

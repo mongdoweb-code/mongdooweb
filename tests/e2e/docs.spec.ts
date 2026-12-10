@@ -81,6 +81,7 @@ test("วงจร QT → IV → รับชำระบางส่วน/ค�
   const rc1 = await page.locator(".dv-pays a" + V).first().getAttribute("href");
   await page.goto(rc1!);
   await page.click(`button:has-text("ยกเลิกใบเสร็จรับเงิน")${V}`);
+  await page.locator("[data-void-mode=void]" + V).click();
   await page.fill("#vReason" + V, "ทดสอบยกเลิก");
   await page.click(`button:has-text("ยืนยันยกเลิก")${V}`);
   await page.waitForURL(/voided=1/);
