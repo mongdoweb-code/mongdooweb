@@ -5419,14 +5419,6 @@ html[data-adm-theme="dark"] .l10-order li {
 html[data-adm-theme="dark"] .l10-order .n {
     color: var(--c-muted)
 }
-html[data-adm-theme="dark"] .l10-logos figure {
-    border: 1px solid var(--c-line);
-    background: #1E2127
-}
-html[data-adm-theme="dark"] .l10-logos input {
-    border: 1.5px solid var(--c-line)
-}
-html[data-adm-theme="dark"] .l10-stats-ed input,
 html[data-adm-theme="dark"] .l10-hours-ed input {
     border: 1.5px solid var(--c-line)
 }
@@ -5667,6 +5659,153 @@ html[data-adm-theme="dark"] .wy-cap legend {
 }
 html[data-adm-theme="dark"] .wy-sec input.bad {
     border-color: #B42318
+}
+/*  src/app/admin/(app)/home/trust.css  */
+html[data-adm-theme="dark"] .tr-head {
+    border-bottom: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .tr-head p {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-rate {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .tr-rate:hover {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .tr-sw {
+    background: #131211
+}
+html[data-adm-theme="dark"] .tr-sw i {
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .tr-sw-in:checked+.tr-sw {
+    background: #16A37B
+}
+html[data-adm-theme="dark"] .tr-sw-in:focus-visible+.tr-sw {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .tr-rate-t b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .tr-rate-t small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-sec {
+    border: 0;
+    border-top: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .tr-sec legend {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .tr-count {
+    background: #16171B;
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-note {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-stat {
+    border: 1px solid #2B2F37;
+    background: #1B1D22
+}
+html[data-adm-theme="dark"] .tr-stat.is-on {
+    background: #1E2127;
+    border-color: #292D35
+}
+html[data-adm-theme="dark"] .tr-stat.is-half {
+    border-color: #E0A800;
+    background: #262212
+}
+html[data-adm-theme="dark"] .tr-stat:focus-within {
+    border-color: #1C1C1C;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .tr-no {
+    color: #ACA9A4;
+    background: #16171B
+}
+html[data-adm-theme="dark"] .tr-stat.is-on .tr-no {
+    background: #F26B38;
+    color: #FFFFFF
+}
+html[data-adm-theme="dark"] .tr-stat input {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    outline: none
+}
+html[data-adm-theme="dark"] .tr-stat input:focus {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .tr-stat .tr-val {
+    color: #E38363
+}
+html[data-adm-theme="dark"] .tr-stat input::placeholder,
+html[data-adm-theme="dark"] .tr-logo input::placeholder {
+    color: #A39C8F
+}
+html[data-adm-theme="dark"] .tr-warn {
+    color: #F1BB55
+}
+html[data-adm-theme="dark"] .tr-pv {
+    border: 1px dashed #292D35;
+    background: #1B1D22
+}
+html[data-adm-theme="dark"] .tr-pv-cap {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-pv-row b {
+    color: #F18055
+}
+html[data-adm-theme="dark"] .tr-pv-row span {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .tr-logo {
+    border: 1px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .tr-logo:hover {
+    border-color: #292D35
+}
+html[data-adm-theme="dark"] .tr-logo-img {
+    background: #1B1D22;
+    border: 1px solid #2D3039
+}
+html[data-adm-theme="dark"] .tr-logo input:not([type]) {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    outline: none
+}
+html[data-adm-theme="dark"] .tr-logo input:not([type]):focus {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .tr-del {
+    border: 1px solid #2B2F37;
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-del:hover {
+    border-color: #C0392B;
+    color: #DD7469
+}
+html[data-adm-theme="dark"] .tr-logo:has(.tr-del input:checked) {
+    border-color: #492B27;
+    background: #281714
+}
+html[data-adm-theme="dark"] .tr-logo:has(.tr-del input:checked) .tr-del {
+    border-color: #C0392B;
+    background: #C0392B;
+    color: #FFFFFF
+}
+html[data-adm-theme="dark"] .tr-logo:has(.tr-del input:checked) input:not([type]) {
+    color: #A09B92
+}
+html[data-adm-theme="dark"] .tr-foot {
+    border-top: 1px solid #2B2F37;
+    background: #1B1D22
+}
+html[data-adm-theme="dark"] .tr-foot small {
+    color: #ACA9A4
 }
 /*  src/app/admin/(app)/customers/customer-form.css  */
 html[data-adm-theme="dark"] .cuf-sec {

@@ -6,13 +6,18 @@
 //  - ข้อความบนรูปสไลด์: เงา text-shadow จะทะลุตัวอักษรโปร่งใส → ใช้ filter:drop-shadow แทน
 //  - ตัวอักษรบนปุ่ม: เลือกขาว/ดำอัตโนมัติจากความต่างสีที่แย่ที่สุดตลอดแถบสี
 //  - โหมดสีบังคับ (Windows High Contrast) / เบราว์เซอร์ที่ไม่รองรับ background-clip:text → กลับเป็นสีปกติ
-//  - ลดการเคลื่อนไหว (prefers-reduced-motion) → ปุ่มไม่เลื่อนสีตอนชี้
+//  - ลดการเคลื่อนไหว (prefers-reduced-motion) → ปุ่มไม่เลื่อนสีตอนชี้ · ตัวอักษรไม่ไหล
+// ตัวอักษรไหล (Animated Gradient Text): แถบไป–กลับ ขนาด 200% เลื่อนช้าๆ แบบสลับทิศ (ไม่มีจุดกระตุก) ใช้ได้ทุกมุม · ความเร็ว ช้า/ปกติ/เร็ว
+// ส่วนเพิ่ม: ชื่อร้าน (.logo-name หัวเว็บ/เมนูมือถือ/ท้ายเว็บ/หน้าชำระเงิน) · หัวข้อแถบปรึกษา (.cta h2)
 
 export type GradStops = string[];
+export type GradSpeed = "slow" | "normal" | "fast";
+/** วินาทีต่อหนึ่งเที่ยว (ไป หรือ กลับ) */
+export const GRAD_SPEEDS: Record<GradSpeed, { sec: number; label: string }> = { slow: { sec: 8, label: "ช้า" }, normal: { sec: 5, label: "ปกติ" }, fast: { sec: 3, label: "เร็ว" } };
 export type Grad = { stops: GradStops; angle: number };
 export type GradientSet = {
   /** หัวข้อ (ข้อความ) */
-  text: Grad & { on: boolean; hero: boolean; heading: boolean; eyebrow: boolean };
+  text: Grad & { on: boolean; hero: boolean; heading: boolean; eyebrow: boolean; brand: boolean; cta: boolean; anim: boolean; speed: GradSpeed };
   /** ปุ่มหลัก */
   button: Grad & { on: boolean; ink: "auto" | "light" | "dark"; anim: boolean; cart: boolean; primary: boolean };
 };
@@ -31,7 +36,7 @@ export const GRAD_PRESETS: { key: string; label: string; stops: GradStops; angle
 
 export const GRAD_MAX_STOPS = 4;
 export const GRADIENT_DEFAULT: GradientSet = {
-  text: { on: false, stops: GRAD_PRESETS[0].stops, angle: 90, hero: true, heading: true, eyebrow: false },
+  text: { on: false, stops: GRAD_PRESETS[0].stops, angle: 90, hero: true, heading: true, eyebrow: false, brand: true, cta: true, anim: true, speed: "normal" },
   button: { on: false, stops: GRAD_PRESETS[1].stops, angle: 90, ink: "auto", anim: true, cart: true, primary: true },
 };
 
@@ -54,6 +59,8 @@ export function parseGradient(raw: unknown): GradientSet {
     text: {
       on: bool(t.on, D.text.on), stops: stops(t.stops, D.text.stops), angle: angle(t.angle, D.text.angle),
       hero: bool(t.hero, D.text.hero), heading: bool(t.heading, D.text.heading), eyebrow: bool(t.eyebrow, D.text.eyebrow),
+      brand: bool(t.brand, D.text.brand), cta: bool(t.cta, D.text.cta), anim: bool(t.anim, D.text.anim),
+      speed: t.speed === "slow" || t.speed === "fast" ? t.speed : "normal",
     },
     button: {
       on: bool(b.on, D.button.on), stops: stops(b.stops, D.button.stops), angle: angle(b.angle, D.button.angle),
@@ -94,13 +101,15 @@ export function buttonInk(b: GradientSet["button"]) {
 
 export const gradCss = (g: Grad, s: GradStops = g.stops) => `linear-gradient(${g.angle}deg,${s.join(",")})`;
 /** แถบยาวสองเท่า (ไป–กลับ) สำหรับเลื่อนสีตอนชี้ปุ่ม */
-const loopCss = (g: Grad) => `linear-gradient(${g.angle}deg,${[...g.stops, ...g.stops.slice(0, -1).reverse()].join(",")})`;
+const loopCss = (g: Grad, s: GradStops = g.stops) => `linear-gradient(${g.angle}deg,${[...s, ...s.slice(0, -1).reverse()].join(",")})`;
 
 // ---- selector ของหน้าร้าน ----
 export const SEL = {
   hero: [".s-title"],
   heading: [".sec-title", ".pc-title", ".ccar-h", ".vg-h"],
   eyebrow: [".eyebrow"],
+  brand: [".logo-name"],
+  cta: [".cta h2"],
   cart: [".add-btn:not(.add-more)"],
   primary: [".btn-primary"],
 };
@@ -121,23 +130,35 @@ export function gradientCss(g: GradientSet, scope = "html:root", opts: { light?:
   const within = (root: string, sels: string[]) => sels.map((s) => `${root} ${s}`).join(",");
   const t = g.text;
   if (t.on) {
-    const real = gradCss(t);
-    const soft = gradCss(t, readableOn(t.stops));
+    // ไหล = แถบไป–กลับ ขยาย 200% ทั้งสองแกน แล้วเลื่อนมุมซ้ายบน → ขวาล่าง สลับทิศ (ได้ทุกมุมของแถบสี ไม่กระตุกตอนวนรอบ)
+    const paint = (s: GradStops) => (t.anim ? loopCss(t, s) : gradCss(t, s));
+    const real = paint(t.stops);
+    const soft = paint(readableOn(t.stops));
+    const flow = t.anim ? `;background-size:200% 200%;background-position:0% 0%;animation:mdwGradFlow ${GRAD_SPEEDS[t.speed].sec}s ease-in-out infinite alternate` : "";
     const blocks: string[] = [];
-    // หัวข้อส่วนต่างๆ + eyebrow: กลางวัน = สีที่อ่านได้บนพื้นขาว · กลางคืน = สีจริง
-    const onPage = [...(t.heading ? SEL.heading : []), ...(t.eyebrow ? SEL.eyebrow : [])];
+    // หัวข้อส่วนต่างๆ + eyebrow + ชื่อร้าน + หัวข้อแถบปรึกษา: กลางวัน = สีที่อ่านได้บนพื้นขาว · กลางคืน = สีจริง
+    const onPage = [...(t.heading ? SEL.heading : []), ...(t.eyebrow ? SEL.eyebrow : []), ...(t.brand ? SEL.brand : []), ...(t.cta ? SEL.cta : [])];
     if (onPage.length) {
-      blocks.push(`${within(scope, onPage)}{background-image:${soft};${TEXT_BASE};${THAI_PAD}}`);
+      blocks.push(`${within(scope, onPage)}{background-image:${soft};${TEXT_BASE};${THAI_PAD}${flow}}`);
       blocks.push(`${within(dark, onPage)}{background-image:${real}}`);
       // ส่วนพื้นเข้มในธีมกลางวัน (ตัวช่วยเลือกไฟ / ท้ายเว็บ) ใช้สีจริง
-      blocks.push(`${within(light, onPage.map((s) => `.finder ${s}`))}{background-image:${real}}`);
+      blocks.push(`${within(light, onPage.flatMap((s) => [`.finder ${s}`, `.footer ${s}`]))}{background-image:${real}}`);
+    }
+    if (t.brand) {
+      // ชื่อร้านเป็น inline: ไม่ต้องกว้างเท่าข้อความ/หักขอบ · ตัวเล็กใต้ชื่อ (MONGDOWEB LED) ยังเป็นสีเดิม
+      blocks.push(`${within(scope, SEL.brand)}{display:inline-block;width:auto;margin-block:0;padding-block:.1em;line-height:1.1}`);
     }
     if (t.hero) {
       // หัวข้อบนรูปสไลด์: สีจริง + เงาแบบ drop-shadow (text-shadow ทะลุตัวอักษรโปร่งใส)
-      blocks.push(`${within(scope, SEL.hero)}{background-image:${real};${TEXT_BASE};${THAI_PAD};text-shadow:none;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45))}`);
+      blocks.push(`${within(scope, SEL.hero)}{background-image:${real};${TEXT_BASE};${THAI_PAD};text-shadow:none;filter:drop-shadow(0 2px 14px rgba(0,0,0,.45))${flow}}`);
       blocks.push(`${within(scope, [".slide.align-center .s-title"])}{margin-inline:auto}`);
     }
     out.push(`@supports ((-webkit-background-clip:text) or (background-clip:text)){${blocks.join("")}}`);
+    if (t.anim) {
+      out.push(`@keyframes mdwGradFlow{from{background-position:0% 0%}to{background-position:100% 100%}}`);
+      // ลดการเคลื่อนไหว: หยุดนิ่งที่สีตั้งต้น
+      out.push(`@media (prefers-reduced-motion:reduce){${within(scope, [...SEL.hero, ...onPage])}{animation:none}}`);
+    }
   }
   const b = g.button;
   const btnSel = [...(b.cart ? SEL.cart : []), ...(b.primary ? SEL.primary : [])];
@@ -153,6 +174,6 @@ export function gradientCss(g: GradientSet, scope = "html:root", opts: { light?:
     out.push(`@media (prefers-reduced-motion:reduce){${all}{transition:none}}`);
   }
   // โหมดสีบังคับ: ใช้สีระบบ
-  out.push(`@media (forced-colors:active){${within(scope, [...SEL.hero, ...SEL.heading, ...SEL.eyebrow])}{-webkit-text-fill-color:CanvasText;color:CanvasText;background:none}}`);
+  out.push(`@media (forced-colors:active){${within(scope, [...SEL.hero, ...SEL.heading, ...SEL.eyebrow, ...SEL.brand, ...SEL.cta])}{-webkit-text-fill-color:CanvasText;color:CanvasText;background:none;animation:none}}`);
   return out.join("\n");
 }

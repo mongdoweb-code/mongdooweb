@@ -4,8 +4,8 @@
 // แสดงความต่างสีกับพื้น (อ่านง่าย/ยาก) และสีที่ระบบปรับให้อัตโนมัติบนพื้นขาว
 import { useMemo, useRef, useState } from "react";
 import {
-  GRAD_MAX_STOPS, GRAD_PRESETS, GRADIENT_DEFAULT, buttonInk, contrast, gradCss, gradientCss, readableOn, worstContrast,
-  type Grad, type GradientSet,
+  GRAD_MAX_STOPS, GRAD_PRESETS, GRAD_SPEEDS, GRADIENT_DEFAULT, buttonInk, contrast, gradCss, gradientCss, readableOn, worstContrast,
+  type Grad, type GradSpeed, type GradientSet,
 } from "@/lib/gradient";
 import { useFormAction } from "../../../_components/useFormAction";
 import { saveGradient, type GradState } from "./actions";
@@ -100,6 +100,18 @@ export function GradientEditor({ init }: { init: GradientSet }) {
               <Check checked={t.hero} onChange={(v) => setT({ hero: v })} id="text-hero">หัวข้อสไลด์หน้าแรก</Check>
               <Check checked={t.heading} onChange={(v) => setT({ heading: v })} id="text-heading">หัวข้อส่วนต่างๆ (ทุกหน้า)</Check>
               <Check checked={t.eyebrow} onChange={(v) => setT({ eyebrow: v })} id="text-eyebrow">ข้อความเล็กเหนือหัวข้อ</Check>
+              <Check checked={t.brand} onChange={(v) => setT({ brand: v })} id="text-brand">ชื่อร้าน (หัวเว็บ / ท้ายเว็บ)</Check>
+              <Check checked={t.cta} onChange={(v) => setT({ cta: v })} id="text-cta">หัวข้อแถบปรึกษา (ก่อนท้ายเว็บ)</Check>
+            </div>
+            <div className="gr-row">
+              <span className="gr-lbl">สีไหล</span>
+              <label className="chk-row"><input type="checkbox" checked={t.anim} onChange={(e) => setT({ anim: e.target.checked })} data-grad="text-anim" /> ตัวอักษรไล่สีเคลื่อนไหวช้าๆ</label>
+              <div className="gr-angles" role="group" aria-label="ความเร็วสีไหล">
+                {(Object.keys(GRAD_SPEEDS) as GradSpeed[]).map((k) => (
+                  <button key={k} type="button" disabled={!t.anim} className={t.speed === k ? "on" : undefined} aria-pressed={t.speed === k} onClick={() => setT({ speed: k })} data-grad-speed={k}>{GRAD_SPEEDS[k].label}</button>
+                ))}
+              </div>
+              <small className="gr-good">หยุดนิ่งเองสำหรับผู้ที่ตั้ง “ลดการเคลื่อนไหว” ในเครื่อง</small>
             </div>
             <GradCtl g={t} set={(x) => setT(x)} name="หัวข้อ" />
             <p className={`gr-note${adjusted ? " warn" : ""}`} data-grad-readable>
@@ -158,6 +170,7 @@ export function GradientEditor({ init }: { init: GradientSet }) {
         </div>
         <style>{css}</style>
         <div className="gr-pv" data-pv={pv} data-grad-preview>
+          <div className="pv-head"><span className="logo"><span className="logo-mark" aria-hidden="true"><span /></span><span><span className="logo-name">มองดูเว็บ</span><small>MONGDOWEB LED</small></span></span></div>
           <div className="pv-hero">
             <p className="pv-hero-eb">ไฟสวนและภูมิทัศน์</p>
             <h2 className="s-title">สวนที่สวยที่สุด<br />คือสวนที่สวยทั้งวัน</h2>
@@ -184,6 +197,11 @@ export function GradientEditor({ init }: { init: GradientSet }) {
             <h2 className="sec-title">ไม่แน่ใจว่าควรใช้รุ่นไหน?</h2>
             <p>ส่วนพื้นเข้มในธีมกลางวันใช้สีจริงเสมอ</p>
           </div>
+          <div className="cta pv-cta">
+            <h2>ไม่แน่ใจว่าควรใช้ไฟรุ่นไหน?</h2>
+            <p>ส่งรูปพื้นที่มาให้ทีมงานช่วยแนะนำ ฟรี</p>
+          </div>
+          <div className="footer pv-foot"><span className="logo"><span className="logo-mark" aria-hidden="true"><span /></span><span><span className="logo-name">มองดูเว็บ</span><small>MONGDOWEB LED</small></span></span></div>
         </div>
         <p className="gr-pv-note">เบราว์เซอร์รุ่นเก่าที่ไม่รองรับตัวอักษรไล่สี และโหมดคอนทราสต์สูงของ Windows จะแสดงหัวข้อเป็นสีปกติอัตโนมัติ · ความต่างพื้นขาวกับสีแรก {contrast(t.stops[0], "#FFFFFF").toFixed(1)}:1</p>
       </aside>

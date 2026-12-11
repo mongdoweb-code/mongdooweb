@@ -105,7 +105,7 @@ export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: 
   const lineUrl = s.lineId || s.lineUrl;
   const grid = `<div class="footer-grid">
       <div class="f-col f-brand">
-        <div class="logo"><div class="logo-mark"><span></span></div><div>มองดูเว็บ<small>MONGDOWEB LED</small></div></div>
+        <div class="logo"><div class="logo-mark"><span></span></div><div><span class="logo-name">มองดูเว็บ</span><small>MONGDOWEB LED</small></div></div>
         ${f.about ? `<p class="about">${esc(f.about)}</p>` : ""}
         ${lineQr}
         ${social ? `<div class="social">${social}</div>` : ""}
