@@ -29,4 +29,18 @@ ok(css.includes("prefers-reduced-motion") && css.includes("forced-colors"), "ล
 ok(!/[<"]/.test(css), "CSS ไม่มี < หรือ \" (ปลอดภัยใน <style>)");
 const only = gradientCss(parseGradient({ text: { on: true, hero: false, heading: true, eyebrow: false } }));
 ok(!only.includes(".s-title{") && !only.includes(".add-btn"), "เลือกเฉพาะส่วน");
+// ตัวอักษรไหล + ชื่อร้าน + แถบปรึกษา (2026-12-11)
+const def = parseGradient({ text: { on: true } });
+ok(def.text.anim && def.text.brand && def.text.cta && def.text.speed === "normal", "ค่าเริ่มต้น: ไหล + ชื่อร้าน + แถบปรึกษา (ค่าเก่าที่ไม่มีช่องนี้ได้ไหลทันที)");
+eq(parseGradient({ text: { on: true, speed: "x" } }).text.speed, "normal", "ความเร็วไม่รู้จัก = ปกติ");
+const flow = gradientCss(def);
+ok(flow.includes("@keyframes mdwGradFlow") && flow.includes("animation:mdwGradFlow 5s"), "มี keyframes + ระยะเวลาตามความเร็ว");
+ok(flow.includes("background-size:200% 200%"), "แถบ 200% สองแกน (ทุกมุม)");
+ok(flow.includes("html:root .logo-name") && flow.includes("html:root .cta h2"), "ชื่อร้าน + หัวข้อแถบปรึกษา");
+ok(flow.includes(".footer .logo-name"), "ท้ายเว็บ (พื้นเข้ม) ใช้สีจริง");
+ok(/prefers-reduced-motion:reduce\)\{[^}]*\.logo-name[^}]*\{animation:none/.test(flow), "ลดการเคลื่อนไหว = หยุด");
+const still = gradientCss(parseGradient({ text: { on: true, anim: false, brand: false, cta: false } }));
+ok(!still.includes("mdwGradFlow") && !/\.logo-name[^{]*\{background-image/.test(still) && !/\.cta h2[^{]*\{background-image/.test(still), "ปิดไหล/ชื่อร้าน/แถบปรึกษาได้");
+ok(gradientCss(parseGradient({ text: { on: true, speed: "slow" } })).includes("mdwGradFlow 8s"), "ช้า = 8 วินาที");
+ok(!/[<"]/.test(flow), "CSS ไหลไม่มี < หรือ \"");
 console.log(`gradient: ผ่าน ${n} ข้อ`);

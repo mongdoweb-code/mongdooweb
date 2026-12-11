@@ -15,7 +15,7 @@ export const CHECKOUT_BODY = `<a href="#content" class="skip">ข้ามไป
 
 <header class="header">
   <div class="container">
-    <a href="/" class="logo"><div class="logo-mark"><span></span></div><div>มองดูเว็บ<small>MONGDOWEB LED</small></div><span class="sr-only"> หน้าแรก</span></a>
+    <a href="/" class="logo"><div class="logo-mark"><span></span></div><div><span class="logo-name">มองดูเว็บ</span><small>MONGDOWEB LED</small></div><span class="sr-only"> หน้าแรก</span></a>
     <div class="h-right">
       <div class="secure">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
