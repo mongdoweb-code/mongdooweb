@@ -19,6 +19,7 @@ export const STATIC_PAGES: { path: string; label: string; group: "shop" | "help"
   { path: "/warranty", label: "การรับประกันและเคลม", group: "help", priority: 0.3, freq: "yearly" },
   { path: "/claim", label: "แจ้งเคลมสินค้า", group: "help", priority: 0.3, freq: "yearly" },
   { path: "/about", label: "เกี่ยวกับเรา", group: "about", priority: 0.5, freq: "monthly" },
+  { path: "/clients", label: "ลูกค้าของเรา", group: "about", priority: 0.4, freq: "monthly" },
   { path: "/contact", label: "ติดต่อเรา", group: "about", priority: 0.5, freq: "monthly" },
   { path: "/privacy", label: "นโยบายความเป็นส่วนตัว", group: "about", priority: 0.2, freq: "yearly" },
 ];

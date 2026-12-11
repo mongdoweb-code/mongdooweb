@@ -63,10 +63,13 @@ async function TrustSection() {
   const [{ trust }, rating, extras] = await Promise.all([getHomeConfig(), getShopRating(), getStorefrontExtras()]);
   const showRating = extras.reviewsOn && trust.showRating && rating.count > 0;
   if (!showRating && !trust.stats.length && !trust.logos.length) return null;
+  // โลโก้น้อยกว่า 8 ตัว: ต่อซ้ำให้ยาวพอเต็มแถว (ตัวที่ซ้ำ rep = ซ่อนจากโปรแกรมอ่านหน้าจอ) แล้วค่อยต่อชุดที่ 2 เพื่อวนไม่สะดุด
+  const marquee: ((typeof trust.logos)[number] & { rep?: boolean })[] = [];
+  if (trust.logos.length) while (marquee.length < Math.max(8, trust.logos.length)) for (const l of trust.logos) if (marquee.length < Math.max(8, trust.logos.length)) marquee.push(marquee.length >= trust.logos.length ? { ...l, rep: true } : l);
   return (
     <section className="l10-trust l10-holo" aria-labelledby="l10-trust-h" data-home="trust">
       <div className="container">
-        <Head eyebrow="ความน่าเชื่อถือ" title={trust.title} id="l10-trust-h" />
+        <Head eyebrow="ความน่าเชื่อถือ" title={trust.title} id="l10-trust-h" more={trust.logos.length ? { href: "/clients", label: "ดูทั้งหมด" } : undefined} />
         {(showRating || trust.stats.length > 0) && (
           <div className="l10-trust-grid reveal">
             {showRating && (
@@ -85,29 +88,33 @@ async function TrustSection() {
           </div>
         )}
         {trust.logos.length > 0 && (
-          <ul className="l10-logos reveal" aria-label="ลูกค้าองค์กรบางส่วน">
-            {/* การ์ดกระจกขอบรุ้ง (Prism Glass, owner เลือกแบบ B 2026-12-12) — โลโก้บนแผ่นขาว + ชื่อองค์กรด้านล่าง · CSS ใน trust-holo.css */}
-            {trust.logos.map((l, i) => {
-              const inner = (
-                <span className="hl-in">
-                  <span className="hl-plate">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ WebP จาก /media */}
-                    <img src={l.url} alt={l.name || "โลโก้ลูกค้า"} loading="lazy" decoding="async" />
-                  </span>
-                  {l.name && <span className="hl-nm" aria-hidden="true">{l.name}</span>}
-                </span>
-              );
-              return (
-                <li key={i} className="hl-card" style={{ "--i": i } as React.CSSProperties}>
-                  {l.href ? (
-                    <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener">{inner}</a>
-                  ) : (
-                    inner
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          // แถวเดียวเลื่อนอัตโนมัติ (owner เลือกแบบ A 2026-12-12): การ์ดขาวกรอบรุ้งเส้นเดียว + ชื่อตัวบางใต้การ์ด · CSS ใน trust-holo.css
+          // ชุดที่ 2 (ซ้ำ) มีไว้ให้วนต่อเนื่องเท่านั้น — ซ่อนจากโปรแกรมอ่านหน้าจอและปุ่ม Tab
+          <div className="hl-mq reveal">
+            <ul className="l10-logos hl-track" aria-label="ลูกค้าองค์กรบางส่วน" style={{ "--n": marquee.length } as React.CSSProperties}>
+              {[...marquee, ...marquee].map((l, i) => {
+                const dup = i >= marquee.length || l.rep;
+                const inner = (
+                  <>
+                    <span className="hl-box">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ WebP จาก /media */}
+                      <img src={l.url} alt={dup ? "" : l.name || "โลโก้ลูกค้า"} loading="lazy" decoding="async" />
+                    </span>
+                    {l.name && <span className="hl-nm">{l.name}</span>}
+                  </>
+                );
+                return (
+                  <li key={i} className="hl-item" aria-hidden={dup || undefined}>
+                    {l.href ? (
+                      <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener" tabIndex={dup ? -1 : undefined}>{inner}</a>
+                    ) : (
+                      <span className="hl-link">{inner}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
       </div>
     </section>
