@@ -5807,6 +5807,67 @@ html[data-adm-theme="dark"] .tr-foot {
 html[data-adm-theme="dark"] .tr-foot small {
     color: #ACA9A4
 }
+/*  src/app/admin/(app)/home/brand/brand.css  */
+html[data-adm-theme="dark"] .br-note {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-mark {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .br-mark:hover {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .br-mark.on {
+    border-color: #F26B38;
+    background: #291B14
+}
+html[data-adm-theme="dark"] .br-mark:has(input:focus-visible) {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .br-mark b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-mark small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-mark-ic {
+    background: #1B1D22;
+    border: 1px solid #2D3039
+}
+html[data-adm-theme="dark"] .br-img-ph,
+html[data-adm-theme="dark"] .br-txt-ph {
+    color: #A09B92
+}
+html[data-adm-theme="dark"] .br-slot-h b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-slot-h small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-err {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .br-fs {
+    border: 0;
+    border-top: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .br-row label {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-unsaved {
+    color: #F1BB55;
+    background: #1E1A0E
+}
+html[data-adm-theme="dark"] .br-cap {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-nav i {
+    background: #101215
+}
+html[data-adm-theme="dark"] .br-burger {
+    color: #ACA9A4
+}
 /*  src/app/admin/(app)/customers/customer-form.css  */
 html[data-adm-theme="dark"] .cuf-sec {
     border: 1px solid var(--c-line);

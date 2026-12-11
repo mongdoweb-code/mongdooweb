@@ -82,6 +82,8 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--c-ink)}
 .logo-mark{width:30px;height:30px;background:var(--c-orange);display:grid;place-items:center;flex-shrink:0}
 .logo-mark span{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
 .logo small{display:block;font-size:11px;font-weight:500;color:#8d887f;margin-top:-4px;letter-spacing:.5px}
+.logo-img{display:block;height:min(var(--logo-h,40px),40px);width:auto;max-width:180px;object-fit:contain;flex-shrink:0}
+.logo-txt{min-width:0}
 .shell{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
 .shell > div{min-width:0}
 .side{background:var(--c-black);color:#cfcac0;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}

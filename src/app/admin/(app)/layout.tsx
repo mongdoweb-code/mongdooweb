@@ -1,6 +1,7 @@
 // โครงหลังบ้าน (เมนูด้านข้างตามต้นแบบ) — ทุกหน้าในนี้ต้องล็อกอิน
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { brandHtml, brandUrls, parseBrand } from "@/lib/brand";
 import { logoutAction } from "../actions";
 import { SideToggle } from "../_components/AdminClient";
 import { AdminNav } from "../_components/AdminNav";
@@ -38,7 +39,8 @@ export default async function AdminAppLayout({ children }: LayoutProps<"/admin">
     prisma.admin.findUnique({ where: { id: admin.id }, select: { quickMenu: true, navPins: true } }),
   ]);
   // ตัวอักษรที่ตั้งจากหลังร้าน (ตั้งค่า → ตัวอักษร)
-  const shop = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { typography: true, adminNavStyle: true } });
+  const shop = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { typography: true, adminNavStyle: true, brand: true } });
+  const brand = parseBrand(shop?.brand);
   const typo = parseTypography(shop?.typography).admin;
   // รูปแบบเมนูซ้าย (ตั้งค่าร้าน) — บัญชีที่ต้องเปลี่ยนรหัสผ่านใช้แบบเดิม (เห็นแค่ "บัญชีของฉัน")
   const navStyle = admin.mustChangePassword ? "classic" : parseNavStyle(shop?.adminNavStyle);
@@ -55,14 +57,8 @@ export default async function AdminAppLayout({ children }: LayoutProps<"/admin">
     >
       <TypographyStyle css={typographyCss(typo, "admin")} url={googleFontsUrl([typo])} />
       <aside className="side" id="side" aria-label="เมนูหลังร้าน">
-        <div className="logo">
-          <div className="logo-mark">
-            <span />
-          </div>
-          <div>
-            มองดูเว็บ<small>ระบบหลังร้าน</small>
-          </div>
-        </div>
+        {/* โลโก้และชื่อร้าน (หน้าแรกและความน่าเชื่อถือ → โลโก้และชื่อร้าน) — HTML ที่ escape แล้วจาก brandHtml */}
+        <div className="logo" dangerouslySetInnerHTML={{ __html: brandHtml(brand, brandUrls(brand), "admin", { sub: "ระบบหลังร้าน" }) }} />
         {navStyle === "classic" ? (
           <AdminNav
             locked={admin.mustChangePassword}

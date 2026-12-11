@@ -1,5 +1,6 @@
 // ส่วนหัวหน้าร้าน: แถบประกาศจากตั้งค่าร้าน (ปิดได้จากหลังบ้าน) + ลิงก์ "คำถามที่พบบ่อย" เมื่อมีเนื้อหา — escape ทุกค่า
 import { NAV_DEFAULT, renderDrawerNavHtml, renderNavHtml, type NavMenu } from "@/lib/nav-menu";
+import { BRAND_DEFAULT, brandHtml, brandUrls, type Brand } from "@/lib/brand";
 import { SHELL_TOP } from "./shell";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -19,6 +20,8 @@ export type TopOptions = {
   productCount?: number;
   /** เมนูหลักที่ตั้งค่าจากหลังบ้าน (ไม่ส่ง = เมนูเดิม) */
   nav?: NavMenu;
+  /** โลโก้และชื่อร้าน (ไม่ส่ง = ค่าเดิม) */
+  brand?: Brand;
 };
 
 // ไอคอนด้านขวาของแถบหัว (เปิด/ปิดได้ในตั้งค่าเมนู) — ตะกร้าแสดงเสมอ
@@ -57,7 +60,11 @@ export function renderShellTop(o: TopOptions) {
   ].map(([h, l]) => `<a href="${h}">${esc(l)}</a>`);
   // ซ่อนปุ่มค้นหา = คงปุ่มไว้แบบ hidden (สคริปต์หน้าร้านอ้างถึง) · ซ่อนไอคอนอื่น = ไม่ใส่
   const search = nav.icons.search ? SEARCH_BTN : SEARCH_BTN.replace("<button ", "<button hidden ");
+  const brand = o.brand ?? BRAND_DEFAULT;
+  const urls = brandUrls(brand);
   return SHELL_TOP.replace("{{TOPBAR}}", renderTopbar(o))
+    .replace("{{LOGO}}", brandHtml(brand, urls, "header"))
+    .replace("{{DRAWER_LOGO}}", brandHtml(brand, urls, "drawer"))
     .replace("{{NAV}}", renderNavHtml(nav, ctx))
     .replace("{{DRAWER_NAV}}", [renderDrawerNavHtml(nav, ctx), ...drawerExtra].filter(Boolean).join("\n        "))
     .replace("{{IC_THEME}}", nav.icons.theme ? THEME_TG.replace('class="theme-tg"', 'class="theme-tg hide-sm"') : "")

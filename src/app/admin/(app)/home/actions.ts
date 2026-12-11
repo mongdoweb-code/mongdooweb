@@ -13,6 +13,7 @@ import { WHY_IMAGE_MODES, WHY_IMG_RE, WHY_MAX_ITEMS, parseWhyUs, safeWhyHref } f
 import { NAV_CUSTOM_MAX, NAV_VISIBLE_MAX, navMenuToJson, parseNavMenu, safeNavHref } from "@/lib/nav-menu";
 import { footerError, isFooterDefault, parseFooter } from "@/lib/footer";
 import { isMegaDefault, megaError, parseMegaPromo } from "@/lib/mega-promo";
+import { brandError, parseBrand } from "@/lib/brand";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").normalize("NFC").trim().slice(0, max);
 const done = (flag: string, msg = ""): never => redirect(`/admin/home?done=${flag}${msg ? `&msg=${encodeURIComponent(msg.slice(0, 160))}` : ""}`);
@@ -252,4 +253,31 @@ export async function saveMegaPromo(f: FormData): Promise<{ ok?: string; error?:
   await logAdmin(admin.id, "HOME", `เมนูหมวดสินค้า: ${fin} · ${best}`.slice(0, 900));
   refreshStorefront();
   return { ok: "บันทึกกล่องแนะนำแล้ว — หน้าร้านเปลี่ยนทันที" };
+}
+
+/** โลโก้และชื่อร้าน (/admin/home/brand) — บันทึก หรือคืนค่าเดิม (intent=reset) · รูปอัปโหลดไว้ก่อนแล้วผ่าน /admin/home/brand/upload */
+export async function saveBrand(f: FormData): Promise<{ ok?: string; error?: string; field?: string }> {
+  const admin = await requireAdmin();
+  if (f.get("intent") === "reset") {
+    await prisma.shopSetting.update({ where: { id: "shop" }, data: { brand: json({}) } });
+    await logAdmin(admin.id, "HOME", "โลโก้และชื่อร้าน: คืนค่าเดิม (จุดส้ม + มองดูเว็บ)");
+    refreshStorefront();
+    return { ok: "คืนค่าโลโก้และชื่อร้านเดิมแล้ว" };
+  }
+  let raw: Record<string, unknown> = {};
+  try {
+    raw = JSON.parse(String(f.get("data") ?? "{}"));
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  const bad = brandError(raw);
+  if (bad) return { error: bad, field: /รูป/.test(bad) ? "logo" : /บรรทัดเล็ก/.test(bad) ? "sub" : "name" };
+  const b = parseBrand(raw);
+  const before = parseBrand((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { brand: true } }))?.brand);
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { brand: json(b) } });
+  const NAMES: Record<string, string> = { name: "ชื่อร้าน", sub: "บรรทัดเล็ก", mark: "สัญลักษณ์", logoKey: "รูปโลโก้", darkKey: "โลโก้พื้นเข้ม", logoH: "ความสูงโลโก้", showText: "ชื่อข้างโลโก้" };
+  const changed = (Object.keys(b) as (keyof typeof b)[]).filter((k) => b[k] !== before[k]).map((k) => NAMES[k]);
+  await logAdmin(admin.id, "HOME", `โลโก้และชื่อร้าน: ${changed.length ? [...new Set(changed)].join(", ") : "บันทึก (ไม่มีการเปลี่ยนแปลง)"} · "${b.name}"`);
+  refreshStorefront();
+  return { ok: "บันทึกโลโก้และชื่อร้านแล้ว — หน้าร้านอัปเดตทันที" };
 }

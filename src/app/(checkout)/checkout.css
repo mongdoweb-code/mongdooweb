@@ -22,6 +22,13 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--c-ink)}
 .secure{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--c-muted)}
 .secure svg{width:18px;height:18px;color:var(--c-ok)}
 .logo small{display:block;font-size:11px;font-weight:500;color:var(--c-muted);letter-spacing:.5px;margin-top:-4px}
+/* รูปโลโก้ร้าน (หลังบ้าน → โลโก้และชื่อร้าน): สูงตามที่ตั้ง (--logo-h) กว้างตามสัดส่วน · มีโลโก้พื้นเข้ม = สลับตามธีม */
+.logo-img{display:block;height:var(--logo-h,40px);width:auto;max-width:min(240px,48vw);object-fit:contain;flex-shrink:0}
+.logo-img.is-dark{display:none}
+html[data-theme=dark] .logo-img.is-light.has-dark{display:none}
+html[data-theme=dark] .logo-img.is-dark{display:block}
+.logo-txt{min-width:0}
+@media (max-width:768px){.header .logo-img,.co-head .logo-img{height:min(var(--logo-h,40px),36px)}}
 .h-right{display:flex;align-items:center;gap:20px}
 .back-shop{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;color:var(--c-ink)}
 .back-shop:hover{color:var(--c-orange)}

@@ -2,6 +2,7 @@
 import { formatPhone } from "@/lib/format";
 import { SHELL_BOTTOM } from "./shell";
 import { FOOTER_DEFAULT, linkText, type Footer } from "@/lib/footer";
+import { BRAND_DEFAULT, brandHtml, brandUrls, type Brand } from "@/lib/brand";
 
 type ShopInfo = {
   phone: string; email: string | null; lineId: string | null; lineUrl: string | null; address: string; taxId: string | null;
@@ -57,7 +58,7 @@ const LI: Record<string, string> = {
 const ic = (k: string, cls = "f-ic") => `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${LI[k]}</svg></span>`;
 const head = (k: string, text: string, extra = "") => `<h2 class="f-h${extra}">${ic(k, "f-hi")}<span>${text}</span></h2>`;
 
-export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: string | null; footer?: Footer } = {}) {
+export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: string | null; footer?: Footer; brand?: Brand } = {}) {
   const f = opts.footer ?? FOOTER_DEFAULT;
   const tel = s.phone.replace(/[^\d+]/g, "");
   const row = (k: string, label: string, value: string) => `<li>${ic(k, "c-ic")}<span class="c-tx"><small>${label}</small>${value}</span></li>`;
@@ -105,7 +106,7 @@ export function renderFooter(s: ShopInfo, opts: { hasFaq?: boolean; lineQrSvg?: 
   const lineUrl = s.lineId || s.lineUrl;
   const grid = `<div class="footer-grid">
       <div class="f-col f-brand">
-        <div class="logo"><div class="logo-mark"><span></span></div><div><span class="logo-name">มองดูเว็บ</span><small>MONGDOWEB LED</small></div></div>
+        <div class="logo">${brandHtml(opts.brand ?? BRAND_DEFAULT, brandUrls(opts.brand ?? BRAND_DEFAULT), "footer")}</div>
         ${f.about ? `<p class="about">${esc(f.about)}</p>` : ""}
         ${lineQr}
         ${social ? `<div class="social">${social}</div>` : ""}

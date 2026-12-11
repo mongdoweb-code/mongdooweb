@@ -112,7 +112,7 @@ test("แบบ C: ใช้บ่อย (ปัก/เอาออก บัน
   await side.locator("[data-nav-hub=front]").click();
   await expect(page).toHaveURL(/\/admin\/hub\/front/);
   await expect(page.locator("#page-hub h1")).toHaveText("หน้าร้าน & เนื้อหา");
-  await expect(page.locator("[data-hub-card]")).toHaveCount(13);
+  await expect(page.locator("[data-hub-card]")).toHaveCount(14);
   await expect(side.locator("[data-nav-hub=front]")).toHaveClass(/\bon\b/);
   await page.screenshot({ path: "test-results/nav-c-hub.png" });
   await page.locator('[data-hub-card=home-footer]').click();

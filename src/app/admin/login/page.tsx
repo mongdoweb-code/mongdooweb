@@ -8,6 +8,7 @@ import { mediaUrl } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
 import { getShopData } from "@/lib/storefront";
 import { LoginForm } from "./LoginForm";
+import { brandHtml, brandUrls, parseBrand } from "@/lib/brand";
 import { ThemeToggle } from "../_components/ThemeToggle";
 import { HeroGallery, HeroStats } from "./LoginHero";
 import "./login.css";
@@ -20,8 +21,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   const admin = await getCurrentAdmin();
   if (admin && !preview) redirect("/admin");
   const idle = sp.idle === "1";
-  const [pending, setting] = await Promise.all([pendingTwoFactor(), prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { loginPage: true } }).catch(() => null)]);
+  const [pending, setting] = await Promise.all([pendingTwoFactor(), prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { loginPage: true, brand: true } }).catch(() => null)]);
   const c = parseLoginPage(setting?.loginPage);
+  const brand = parseBrand(setting?.brand);
+  // การ์ดเข้าสู่ระบบพื้นขาว → โลโก้หลัก (ไม่ใช้โลโก้พื้นเข้ม)
+  const brandLogo = brandHtml(brand, { logo: brandUrls(brand).logo, dark: null }, "checkout", { sub: "ระบบหลังร้าน" });
 
   // รูปในกรอบ: รูปที่อัปโหลด → ไม่มีให้ใช้รูปผลงานติดตั้งล่าสุด (ตั้งค่าได้)
   let slides: { src: string; title: string }[] = c.images.map((k) => ({ src: mediaUrl(k)!, title: c.caption }));
@@ -77,7 +81,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
       <main className="lg-side">
         <ThemeToggle className="lg-thm" />
         <div className="lg-side-in">
-          <LoginForm idle={idle} pending2fa={pending?.username} welcome={c.welcome} welcomeSub={c.welcomeSub} notice={c.notice} />
+          <LoginForm idle={idle} pending2fa={pending?.username} welcome={c.welcome} welcomeSub={c.welcomeSub} notice={c.notice} brandLogo={brandLogo} />
           {(cats.length > 0 || prods.length > 0) && (
             <div className="lg-explore">
               {cats.length > 0 && (
