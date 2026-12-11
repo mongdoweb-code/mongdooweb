@@ -247,3 +247,6 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Animated gradient text (2026-12-11)
 - `GradientSet.text` + `brand` (shop name `.logo-name` — the name is now wrapped in `<span class="logo-name">` in the header, drawer, footer and checkout markup), `cta` (`.cta h2`), `anim` (default **true**, so existing `{text:{on:true}}` configs start flowing) and `speed` slow|normal|fast (`GRAD_SPEEDS` 8/5/3 s). Animation = loop gradient (stops + reversed) at `background-size:200% 200%` with `@keyframes mdwGradFlow` 0% 0% → 100% 100% `alternate` (works for any angle, no jump); off under `prefers-reduced-motion` and forced colors. Dark areas in the light theme (`.finder`, `.footer`) use the real stops. Editor checkboxes `data-grad=text-brand|text-cta|text-anim`, speed `[data-grad-speed]`, preview adds header logo, CTA and footer. Unit `gradient.test.ts`.
+
+## Home section rhythm (2026-12-12)
+- Home sections `.cats/.finder/.products/.feature/.steps` use `padding-block: var(--home-sec-y)` (`clamp(48px,5vw,72px)`, was 96px) and `.cta` 0.8× of it (shop.css). Steps tighter (head 28px, number 34px, pay row 32px). Finder: columns `align-items:stretch` with the left text centred vertically and no `min-height` on `.finder-box`, so the box has no empty bottom and both columns line up. Other pages keep the global `section{padding:96px 0}`.
