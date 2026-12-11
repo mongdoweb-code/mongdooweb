@@ -328,6 +328,9 @@ section{padding:96px 0}
 .trust-item span{font-size:13px;color:var(--c-muted)}
 
 /* ---------- CATEGORIES — dimensional (U14, U15) ---------- */
+/* จังหวะระยะหน้าแรก (2026-12-12): ทุกส่วนเว้นบน-ล่างเท่ากัน กระชับกว่าเดิม (96px) · มือถือ 48px */
+:root{--home-sec-y:clamp(48px,5vw,72px)}
+.cats,.finder,.products,.feature,.steps{padding-block:var(--home-sec-y)}
 .cats{background:linear-gradient(180deg,#fff 0%,#FAF9F6 100%)}
 .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 /* การ์ดหมวด: รูปสินค้าจริงของหมวด (จัตุรัส ไม่ตัดภาพ) + ชื่อ + จำนวนสินค้า — ทั้งการ์ดเป็นลิงก์เดียว */
@@ -395,18 +398,19 @@ section{padding:96px 0}
 /* ---------- HOW TO ORDER (โอน + แนบสลิป) ---------- */
 .steps{background:var(--c-cream)}
 .step-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.step{padding:28px 24px 0 0;position:relative;border-top:2px solid var(--c-line)}
+.steps .sec-head{margin-bottom:28px}
+.step{padding:20px 24px 0 0;position:relative;border-top:2px solid var(--c-line)}
 .step::before{content:"";position:absolute;top:-2px;left:0;width:48px;height:2px;background:var(--c-orange)}
-.step .n{font-size:40px;font-weight:800;color:var(--c-cream-dk);line-height:1;-webkit-text-stroke:1px #c9c3b7}
-.step h3{font-size:17px;font-weight:600;margin:14px 0 6px}
+.step .n{font-size:34px;font-weight:800;color:var(--c-cream-dk);line-height:1;-webkit-text-stroke:1px #c9c3b7}
+.step h3{font-size:17px;font-weight:600;margin:10px 0 4px}
 .step p{font-size:14px;color:var(--c-muted)}
-.pay-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:48px;align-items:center}
+.pay-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px;align-items:center}
 .pay-row .lbl{font-size:14px;color:var(--c-muted);margin-right:8px}
-.pay-chip{background:var(--c-white);border:1px solid var(--c-line);padding:8px 14px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.pay-chip{background:var(--c-white);border:1px solid var(--c-line);padding:7px 14px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
 .pay-chip svg{width:18px;height:18px;color:var(--c-orange)}
 
 /* ---------- CTA BAND ---------- */
-.cta{padding:80px 0}
+.cta{padding-block:calc(var(--home-sec-y) * .8)}
 .cta .container{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;border:1px solid var(--c-line);padding:48px}
 .cta h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1.35}
 .cta p{color:var(--c-muted);margin-top:6px}
@@ -522,11 +526,13 @@ section{padding:96px 0}
 
 /* ---------- FINDER (ตัวช่วยเลือกรุ่น) — พื้นดำ ---------- */
 .finder{background:var(--c-black);color:#fff}
-.finder .container{display:grid;grid-template-columns:1fr 1.35fr;gap:64px;align-items:start}
+/* ซ้าย (หัวข้อ) กับกล่องคำถามสูงเท่ากัน: ขอบบน-ล่างตรงแนว · ข้อความซ้ายอยู่กลางแนวตั้ง */
+.finder .container{display:grid;grid-template-columns:1fr 1.35fr;gap:56px;align-items:stretch}
+.finder .container>.reveal:first-child{display:flex;flex-direction:column;justify-content:center}
 .finder .sec-sub{color:#a9a49a}
-.finder-safe{margin-top:28px;border-left:3px solid var(--c-orange);padding:14px 18px;background:#1f1f1f;font-size:14px;color:#cfcac0}
+.finder-safe{margin-top:24px;border-left:3px solid var(--c-orange);padding:14px 18px;background:#1f1f1f;font-size:14px;color:#cfcac0}
 .finder-safe b{color:#fff}
-.finder-box{background:#1f1f1f;padding:32px;min-height:380px}
+.finder-box{background:#1f1f1f;padding:28px}
 .f-progress{display:flex;gap:6px;margin-bottom:24px}
 .f-progress i{flex:1;height:3px;background:#333;transition:background .3s}
 .f-progress i.on{background:var(--c-orange)}
