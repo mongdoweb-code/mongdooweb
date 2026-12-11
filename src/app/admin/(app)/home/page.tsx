@@ -6,6 +6,8 @@ import { mediaUrl } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
 import { getShopRating } from "@/lib/reviews";
 import { SectionOrder } from "./SectionOrder";
+import { TrustStats } from "./TrustStats";
+import "./trust.css";
 import { saveHomeSections, saveHours, saveTrust } from "./actions";
 import "../_lot10/lot10.css";
 import { FileDrop } from "@/components/file-drop/FileDrop";
@@ -18,7 +20,7 @@ export default async function HomeAdminPage({ searchParams }: PageProps<"/admin/
   await requireAdmin();
   const sp = await searchParams;
   const [s, rating, projects] = await Promise.all([
-    prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { homeSections: true, trust: true, openingHours: true, businessHours: true } }),
+    prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { homeSections: true, trust: true, openingHours: true, businessHours: true, reviewsOn: true } }),
     getShopRating(),
     prisma.project.count({ where: { isPublished: true } }),
   ]);
@@ -33,7 +35,6 @@ export default async function HomeAdminPage({ searchParams }: PageProps<"/admin/
     hours: "บันทึกเวลาทำการแล้ว",
   };
   const ERR: Record<string, string> = { hoursErr: "เวลาไม่ถูกต้อง — ใช้รูปแบบ 09:00 และเวลาปิดต้องหลังเวลาเปิด", err: one(sp.msg) || "บันทึกไม่สำเร็จ" };
-  const stats = [...trust.stats, ...Array.from({ length: 6 - trust.stats.length }, () => ({ value: "", label: "" }))];
   const byDay = (d: number) => hours.filter((h) => h.day === d);
 
   return (
@@ -86,56 +87,69 @@ export default async function HomeAdminPage({ searchParams }: PageProps<"/admin/
         </section>
       </div>
 
-      <section className="box" aria-labelledby="trust-h" style={{ marginTop: 16 }}>
-        <h3 id="trust-h">ส่วนความน่าเชื่อถือ (หน้าแรก)</h3>
+      <section className="box tr-box" aria-labelledby="trust-h" id="trust">
+        <header className="tr-head">
+          <div>
+            <h3 id="trust-h">ส่วนความน่าเชื่อถือ (หน้าแรก)</h3>
+            <p>หัวข้อ · คะแนนรีวิว · ตัวเลขผลงาน · โลโก้ลูกค้าองค์กร — ส่วนนี้จะไม่แสดงบนหน้าแรกถ้ายังไม่มีข้อมูลเลย</p>
+          </div>
+          <a className="btn btn-outline btn-sm" href="/" target="_blank" rel="noopener">ดูบนหน้าแรก ↗</a>
+        </header>
         <form action={saveTrust} id="trustForm">
-          <div className="two-col">
-            <div className="field">
-              <label htmlFor="trTitle">หัวข้อ</label>
-              <input id="trTitle" name="title" defaultValue={trust.title} maxLength={80} />
+          <div className="tr-top">
+            <div className="field tr-title">
+              <label htmlFor="trTitle">หัวข้อของส่วน</label>
+              <input id="trTitle" name="title" defaultValue={trust.title} maxLength={80} placeholder="ลูกค้าไว้วางใจมองดูเว็บ" />
             </div>
-            <div className="field">
-              <span className="lbl">คะแนนรีวิวรวม</span>
-              <label className="switch-lbl">
-                <input type="checkbox" name="showRating" defaultChecked={trust.showRating} /> แสดงคะแนนเฉลี่ยจากรีวิวที่อนุมัติแล้ว
-              </label>
-              <small>{rating.count ? `ตอนนี้ ${rating.avg.toFixed(1)} ดาว จาก ${rating.count} รีวิว` : "ยังไม่มีรีวิวที่อนุมัติ — จะแสดงเมื่อมีรีวิว"}</small>
-            </div>
+            <label className="tr-rate" data-trust-rating>
+              <input className="tr-sw-in" type="checkbox" name="showRating" defaultChecked={trust.showRating} />
+              <span className="tr-sw" aria-hidden="true"><i /></span>
+              <span className="tr-rate-t">
+                <b>แสดงคะแนนรีวิวรวม</b>
+                <small>
+                  {!s?.reviewsOn
+                    ? "ระบบรีวิวปิดอยู่ (เมนูรีวิว) — คะแนนจะยังไม่แสดง"
+                    : rating.count
+                      ? `ตอนนี้ ★ ${rating.avg.toFixed(1)} จาก ${rating.count} รีวิว`
+                      : "ยังไม่มีรีวิวที่อนุมัติ — จะแสดงเมื่อมีรีวิว"}
+                </small>
+              </span>
+            </label>
           </div>
-          <h4 style={{ fontSize: 13, margin: "14px 0 6px" }}>ตัวเลข (สูงสุด 6) {projects ? <small className="sub">มีผลงานที่เผยแพร่ {projects} งาน</small> : null}</h4>
-          <div className="l10-stats-ed">
-            {stats.map((x, i) => (
-              <div key={i}>
-                <input aria-label={`ตัวเลขที่ ${i + 1}`} name={`statValue${i}`} defaultValue={x.value} maxLength={20} placeholder={i === 0 ? "500+" : ""} />
-                <input aria-label={`คำอธิบายตัวเลขที่ ${i + 1}`} name={`statLabel${i}`} defaultValue={x.label} maxLength={60} placeholder={i === 0 ? "งานติดตั้งทั่วประเทศ" : ""} />
+
+          <TrustStats initial={trust.stats} projects={projects} />
+
+          <fieldset className="tr-sec">
+            <legend>
+              โลโก้ลูกค้าองค์กร <span className="tr-count">{trust.logos.length}</span>
+            </legend>
+            <p className="tr-note">ใช้โลโก้ลูกค้าเมื่อได้รับอนุญาตแล้วเท่านั้น · ลิงก์ไม่บังคับ · ติ๊ก “ลบ” แล้วกดบันทึกเพื่อเอาออก</p>
+            {trust.logos.length > 0 && (
+              <div className="tr-logos">
+                {trust.logos.map((l, i) => (
+                  <figure key={l.key} className="tr-logo" data-trust-logo={i}>
+                    <div className="tr-logo-img">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- รูปจาก /media */}
+                      <img src={mediaUrl(l.key, "sm")!} alt={l.name || `โลโก้ ${i + 1}`} />
+                    </div>
+                    <input type="hidden" name={`logoKey${i}`} value={l.key} />
+                    <input aria-label={`ชื่อโลโก้ ${i + 1}`} name={`logoName${i}`} defaultValue={l.name} maxLength={80} placeholder="ชื่อองค์กร" />
+                    <input aria-label={`ลิงก์โลโก้ ${i + 1}`} name={`logoHref${i}`} defaultValue={l.href ?? ""} maxLength={300} placeholder="ลิงก์ (ไม่บังคับ)" />
+                    <label className="tr-del">
+                      <input type="checkbox" name={`logoDel${i}`} />
+                      <span>ลบโลโก้นี้</span>
+                    </label>
+                  </figure>
+                ))}
               </div>
-            ))}
-          </div>
-          <h4 style={{ fontSize: 13, margin: "14px 0 6px" }}>โลโก้ลูกค้าองค์กร ({trust.logos.length})</h4>
-          {trust.logos.length > 0 && (
-            <div className="l10-logos">
-              {trust.logos.map((l, i) => (
-                <figure key={l.key}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- รูปจาก /media */}
-                  <img src={mediaUrl(l.key, "sm")!} alt={l.name || `โลโก้ ${i + 1}`} />
-                  <input type="hidden" name={`logoKey${i}`} value={l.key} />
-                  <input aria-label={`ชื่อโลโก้ ${i + 1}`} name={`logoName${i}`} defaultValue={l.name} maxLength={80} placeholder="ชื่อองค์กร" />
-                  <input aria-label={`ลิงก์โลโก้ ${i + 1}`} name={`logoHref${i}`} defaultValue={l.href ?? ""} maxLength={300} placeholder="ลิงก์ (ไม่บังคับ)" />
-                  <label className="switch-lbl">
-                    <input type="checkbox" name={`logoDel${i}`} /> ลบ
-                  </label>
-                </figure>
-              ))}
-            </div>
-          )}
-          <div className="field" style={{ marginTop: 10 }}>
-            <label htmlFor="newLogos">เพิ่มโลโก้ (PNG/JPG/WEBP เลือกได้หลายไฟล์ — ใช้ชื่อไฟล์เป็นชื่อองค์กร แก้ได้ภายหลัง)</label>
-            <FileDrop id="newLogos" name="newLogos" accept="image/jpeg,image/png,image/webp" multiple />
-            <small>ใช้โลโก้ลูกค้าเมื่อได้รับอนุญาตแล้วเท่านั้น</small>
-          </div>
-          <p style={{ marginTop: 12 }}>
+            )}
+            <FileDrop id="newLogos" name="newLogos" accept="image/jpeg,image/png,image/webp" multiple compact hint="PNG, JPG, WEBP · ใช้ชื่อไฟล์เป็นชื่อองค์กร แก้ได้ภายหลัง" />
+          </fieldset>
+
+          <div className="tr-foot">
+            <small>บันทึกแล้วหน้าแรกจะอัปเดตทันที</small>
             <button className="btn btn-primary" type="submit">บันทึกส่วนความน่าเชื่อถือ</button>
-          </p>
+          </div>
         </form>
       </section>
     </main>

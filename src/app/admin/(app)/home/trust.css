@@ -1,0 +1,77 @@
+/* ===== ส่วนความน่าเชื่อถือ (หน้าแรก) — /admin/home #trust =====
+   กระชับ เข้ากับธีมหลังบ้าน: เส้น 1px สี --c-line, ช่องกรอก 1.5px, ไม่มีมุมโค้ง, สีเน้นส้มแบรนด์ */
+.tr-box{margin-top:16px;padding:0}
+.tr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 16px;flex-wrap:wrap;padding:16px 20px 14px;border-bottom:1px solid #E3E0D8}
+.tr-head h3{margin:0 0 2px}
+.tr-head p{margin:0;font-size:12.5px;color:#6B6862;line-height:1.55}
+#trustForm{display:grid;gap:0}
+.tr-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 16px;align-items:end;padding:16px 20px}
+
+/* สวิตช์คะแนนรีวิว: checkbox จริง (name=showRating) ซ่อนไว้ + ตัวสวิตช์ */
+.tr-rate{position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 12px;border:1.5px solid #E3E0D8;background:#FFFFFF;cursor:pointer;transition:border-color .15s}
+.tr-rate:hover{border-color:#1C1C1C}
+.tr-sw-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tr-sw{flex-shrink:0;position:relative;width:34px;height:20px;border-radius:999px;background:#D6D1C6;transition:background .15s}
+.tr-sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.tr-sw-in:checked+.tr-sw{background:#16A37B}
+.tr-sw-in:checked+.tr-sw i{transform:translateX(14px)}
+.tr-sw-in:focus-visible+.tr-sw{outline:2px solid #F26B38;outline-offset:2px}
+.tr-rate-t{display:grid;gap:1px;min-width:0;line-height:1.35}
+.tr-rate-t b{font-size:13.5px;color:#1C1C1C}
+.tr-rate-t small{font-size:12px;color:#6B6862}
+
+/* กลุ่มย่อย (ตัวเลข / โลโก้) */
+.tr-sec{border:0;border-top:1px solid #E3E0D8;margin:0;padding:14px 20px 16px;min-width:0}
+.tr-sec legend{float:left;width:100%;display:flex;align-items:center;gap:8px;padding:0;margin:0 0 2px;font-size:14px;font-weight:700;color:#1C1C1C}
+.tr-sec legend+*{clear:both}
+.tr-count{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:#F2F0EB;color:#6B6862;font-size:11.5px;font-weight:700;line-height:20px;text-align:center}
+.tr-note{margin:0 0 10px;font-size:12px;color:#6B6862;line-height:1.5}
+
+/* ตัวเลขผลงาน: การ์ด 3 คอลัมน์ */
+.tr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tr-stat{position:relative;display:grid;grid-template-columns:22px minmax(0,96px) minmax(0,1fr);gap:6px;align-items:center;padding:6px;border:1px solid #E3E0D8;background:#FAF9F6;transition:border-color .15s,background .15s}
+.tr-stat.is-on{background:#FFFFFF;border-color:#D6D1C6}
+.tr-stat.is-half{border-color:#E0A800;background:#FFFBEA}
+.tr-stat:focus-within{border-color:#1C1C1C;background:#FFFFFF}
+.tr-no{width:22px;height:22px;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#6B6862;background:#F2F0EB;border-radius:50%}
+.tr-stat.is-on .tr-no{background:#F26B38;color:#FFFFFF}
+.tr-stat input{height:34px;min-width:0;width:100%;border:1.5px solid #E3E0D8;background:#FFFFFF;padding:0 9px;font:inherit;font-size:13.5px;outline:none;border-radius:0}
+.tr-stat input:focus{border-color:#1C1C1C}
+.tr-stat .tr-val{font-weight:700;color:#D9562A}
+.tr-stat input::placeholder,.tr-logo input::placeholder{color:#A8A296;font-weight:400;opacity:1}
+.tr-warn{grid-column:2 / -1;font-size:11.5px;font-weight:600;color:#8A5A00}
+
+/* ตัวอย่างสด */
+.tr-pv{margin-top:10px;border:1px dashed #D6D1C6;background:#FAF9F6;padding:8px 12px 10px}
+.tr-pv-cap{display:block;font-size:11px;font-weight:600;color:#6B6862;letter-spacing:.02em;margin-bottom:4px}
+.tr-pv-row{display:flex;flex-wrap:wrap;gap:6px 24px}
+.tr-pv-row div{display:grid;line-height:1.3}
+.tr-pv-row b{font-size:20px;font-weight:800;color:#F26B38}
+.tr-pv-row span{font-size:12px;color:#1C1C1C}
+
+/* โลโก้ */
+.tr-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-bottom:10px}
+.tr-logo{display:grid;gap:6px;margin:0;padding:8px;border:1px solid #E3E0D8;background:#FFFFFF;transition:border-color .15s,opacity .15s}
+.tr-logo:hover{border-color:#D6D1C6}
+.tr-logo-img{height:64px;display:grid;place-items:center;background:#FAF9F6;border:1px solid #EFECE5}
+.tr-logo-img img{max-width:88%;max-height:52px;object-fit:contain}
+.tr-logo input:not([type]){height:32px;width:100%;min-width:0;border:1.5px solid #E3E0D8;background:#FFFFFF;padding:0 8px;font:inherit;font-size:13px;outline:none;border-radius:0}
+.tr-logo input:not([type]):focus{border-color:#1C1C1C}
+.tr-del{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:3px 9px 3px 6px;border:1px solid #E3E0D8;font-size:12px;font-weight:600;color:#6B6862;cursor:pointer;user-select:none}
+.tr-del input{width:14px;height:14px;margin:0;accent-color:#C0392B}
+.tr-del:hover{border-color:#C0392B;color:#C0392B}
+.tr-logo:has(.tr-del input:checked){border-color:#E8A9A1;background:#FDF3F1}
+.tr-logo:has(.tr-del input:checked) .tr-logo-img{opacity:.4}
+.tr-logo:has(.tr-del input:checked) .tr-del{border-color:#C0392B;background:#C0392B;color:#FFFFFF}
+.tr-logo:has(.tr-del input:checked) input:not([type]){text-decoration:line-through;color:#9A948A}
+
+.tr-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid #E3E0D8;background:#FAF9F6}
+.tr-foot small{font-size:12px;color:#6B6862}
+
+@media (max-width:1100px){.tr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .tr-top{grid-template-columns:minmax(0,1fr)}
+  .tr-stats{grid-template-columns:minmax(0,1fr)}
+  .tr-head,.tr-top,.tr-sec,.tr-foot{padding-left:14px;padding-right:14px}
+  .tr-foot .btn{width:100%}
+}

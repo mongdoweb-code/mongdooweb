@@ -33,13 +33,7 @@
 .l10-order li.off{opacity:.6}
 .l10-order .n{font-weight:700;color:var(--c-muted);text-align:center}
 .l10-order button{min-width:34px}
-.l10-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.l10-logos figure{border:1px solid var(--c-line);padding:8px;display:grid;gap:6px;background:#fff}
-.l10-logos img{height:56px;width:100%;object-fit:contain}
-.l10-logos input{height:34px;border:1.5px solid var(--c-line);padding:0 8px;font-size:13px;width:100%}
-.l10-stats-ed{display:grid;gap:6px}
-.l10-stats-ed div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px}
-.l10-stats-ed input,.l10-hours-ed input{height:38px;border:1.5px solid var(--c-line);padding:0 10px;font:inherit;font-size:14px;width:100%;min-width:0}
+.l10-hours-ed input{height:38px;border:1.5px solid var(--c-line);padding:0 10px;font:inherit;font-size:14px;width:100%;min-width:0}
 .l10-hours-ed{display:grid;gap:6px}
 .l10-hours-ed>div{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center;font-size:14px}
 .l10-hours-ed label{display:flex;gap:6px;align-items:center}

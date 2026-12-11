@@ -241,3 +241,6 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Doc sheet text colours (2026-12-10)
 - All text on sales-doc sheets is #161616 (same as the shop name): labels (`.kvs dt`, `.sh-meta dt`, `.sh-cust .k`), box headings, sub-title, SKU, line notes, amount-in-words caption, pay box, signer titles, contact icons. Only the footer line (`.sh-foot` #777), the tagline box A/C (#777 text, #ddd border, weight 400) and placeholders (`.sh-no.draft`, `.cust-empty`, empty rows) stay grey. Admin sticky note `.stnote` is not rotated (rotation blurred the text).
+
+## Home trust editor look (2026-12-11)
+- `/admin/home` `#trust` box (`home/trust.css`, in gen-admin-dark SOURCES; classes `.tr-*`): header + "ดูบนหน้าแรก", title input + rating switch card `[data-trust-rating]` (real checkbox `showRating` visually hidden; text says when the reviews system is off), client `home/TrustStats.tsx` (6 stat cards `[data-trust-stat=i]` 3/2/1 columns, `.is-half` warning when only one of value/label is filled, live preview `.tr-pv`), logo cards `.tr-logo[data-trust-logo]` with a "ลบโลโก้นี้" chip (`logoDel{i}`, card turns red via `:has`), compact `FileDrop`, footer bar with the save button. Field names unchanged (`saveTrust`). e2e `trust-editor.spec.ts`.
