@@ -11,6 +11,7 @@ import { getHomeConfig, getPopularCards } from "@/lib/home-data";
 import { PopularRail } from "./PopularRail";
 import { getShopRating } from "@/lib/reviews";
 import { getStorefrontExtras } from "@/lib/shop-public";
+import "./trust-holo.css";
 import { getPublicShopInfo } from "@/lib/settings";
 import { HOME_MAIN } from "../_markup/home";
 import { Stars } from "../product/_reviews/ProductReviews";
@@ -63,7 +64,7 @@ async function TrustSection() {
   const showRating = extras.reviewsOn && trust.showRating && rating.count > 0;
   if (!showRating && !trust.stats.length && !trust.logos.length) return null;
   return (
-    <section className="l10-trust" aria-labelledby="l10-trust-h" data-home="trust">
+    <section className="l10-trust l10-holo" aria-labelledby="l10-trust-h" data-home="trust">
       <div className="container">
         <Head eyebrow="ความน่าเชื่อถือ" title={trust.title} id="l10-trust-h" />
         {(showRating || trust.stats.length > 0) && (
@@ -85,19 +86,27 @@ async function TrustSection() {
         )}
         {trust.logos.length > 0 && (
           <ul className="l10-logos reveal" aria-label="ลูกค้าองค์กรบางส่วน">
-            {trust.logos.map((l, i) => (
-              <li key={i}>
-                {l.href ? (
-                  <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ย่อ WebP จาก /media */}
+            {/* การ์ดกระจกขอบรุ้ง (Prism Glass, owner เลือกแบบ B 2026-12-12) — โลโก้บนแผ่นขาว + ชื่อองค์กรด้านล่าง · CSS ใน trust-holo.css */}
+            {trust.logos.map((l, i) => {
+              const inner = (
+                <span className="hl-in">
+                  <span className="hl-plate">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ WebP จาก /media */}
                     <img src={l.url} alt={l.name || "โลโก้ลูกค้า"} loading="lazy" decoding="async" />
-                  </a>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element -- โลโก้ย่อ WebP จาก /media
-                  <img src={l.url} alt={l.name || "โลโก้ลูกค้า"} loading="lazy" decoding="async" />
-                )}
-              </li>
-            ))}
+                  </span>
+                  {l.name && <span className="hl-nm" aria-hidden="true">{l.name}</span>}
+                </span>
+              );
+              return (
+                <li key={i} className="hl-card" style={{ "--i": i } as React.CSSProperties}>
+                  {l.href ? (
+                    <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener">{inner}</a>
+                  ) : (
+                    inner
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

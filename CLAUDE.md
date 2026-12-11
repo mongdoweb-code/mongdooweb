@@ -256,3 +256,6 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Home best sellers = 12 (2026-12-12)
 - `public/js/home.js` renders `HOME_BEST = PRODUCTS.slice(0, 12)` (3 rows × 4) in `#prodGrid` and the ItemList JSON-LD; the section's "ดูทั้งหมด" goes to `/products?sort=best`. e2e `home-best.spec.ts`.
+
+## Trust logos = Prism Glass cards (2026-12-12, owner chose mockup B)
+- Home trust section `section.l10-trust.l10-holo` is a dark band in both themes (`(shop)/_lot10/trust-holo.css`, NOT in gen:shop-dark; selectors start with `html:root` to beat the generated dark rules). Logos = `ul.l10-logos` grid 5/4/3/2 columns (≥1025/≥769/≥481/phones) of `li.hl-card` (conic rainbow border spinning via `@property --hl-ang`, staggered by `--i`) > optional `a` > `.hl-in` (glass + sweep shine) > `.hl-plate` (white, 116px, logo `img` alt = name, full-size `/media` url from `getHomeConfig`) + `.hl-nm` (name, 2 lines, aria-hidden). Hover lifts + rainbow glow; reduced motion/forced colors = static. Stats/rating cards restyled dark inside the band. e2e `trust-holo.spec.ts`.

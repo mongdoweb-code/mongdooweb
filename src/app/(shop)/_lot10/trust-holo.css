@@ -1,0 +1,34 @@
+/* ===== ส่วนความน่าเชื่อถือหน้าแรก — แบบ B "Prism Glass" (owner เลือก 2026-12-12) =====
+   แถบพื้นเข้มเสมอ (ทั้งธีมกลางวัน/กลางคืน — ไฟล์นี้ไม่อยู่ใน gen:shop-dark, ตัวเลือกขึ้นต้น html:root ให้ชนะกฎธีมกลางคืน)
+   การ์ดกระจก ขอบรุ้งหมุน (@property --hl-ang) + แสงกวาดผ่าน · โลโก้สีจริงบนแผ่นขาว + ชื่อองค์กรด้านล่าง
+   ลดการเคลื่อนไหว = นิ่ง · โหมดสีบังคับ = ขอบธรรมดา · เบราว์เซอร์ไม่รู้จัก @property = ขอบรุ้งนิ่ง */
+@property --hl-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+html:root .l10-trust.l10-holo{color:#FFFFFF;background:radial-gradient(1100px 420px at 12% 0%,rgba(47,168,255,.12),transparent 60%),radial-gradient(900px 420px at 92% 100%,rgba(255,94,168,.12),transparent 60%),#111214}
+html:root .l10-holo .sec-title{color:#FFFFFF}
+html:root .l10-holo .sec-sub{color:#A39E94}
+html:root .l10-holo .l10-trust-grid{background:#2A2D33;border-color:#2A2D33}
+html:root .l10-holo .l10-trust-grid>div{background:#1A1C20}
+html:root .l10-holo .l10-trust-grid b{color:#FFFFFF}
+html:root .l10-holo .l10-trust-grid span{color:#A39E94}
+html:root .l10-holo .l10-trust-rating svg,html:root .l10-holo .l10-stars{color:#FFB547}
+
+html:root .l10-holo .l10-logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:36px;padding:0;list-style:none;align-items:stretch;justify-content:initial}
+.l10-holo .hl-card{--hl-ang:0deg;position:relative;border-radius:16px;padding:1.5px;min-width:0;
+  background:conic-gradient(from var(--hl-ang),#FF5EA8,#FFB547,#5EF2C2,#2FA8FF,#B38BFF,#FF5EA8);
+  animation:hlSpin 7s linear infinite;animation-delay:calc(var(--i,0) * -.55s);transition:transform .3s ease,filter .3s ease}
+.l10-holo .hl-card>a,.l10-holo .hl-card>.hl-in{display:block;height:100%;border-radius:15px;text-decoration:none;color:inherit}
+.l10-holo .hl-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;padding:14px 14px 12px;border-radius:15px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),#16181C}
+.l10-holo .hl-in::before{content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);transform:translateX(-60%);animation:hlSweep 5s ease-in-out infinite;animation-delay:calc(var(--i,0) * .3s)}
+.l10-holo .hl-plate{position:relative;width:100%;height:116px;border-radius:10px;background:#FFFFFF;display:grid;place-items:center;padding:10px}
+html:root .l10-holo .hl-plate img{display:block;width:auto;height:auto;max-width:88%;max-height:92px;object-fit:contain;filter:none;opacity:1}
+.l10-holo .hl-nm{position:relative;font-size:14px;font-weight:600;line-height:1.35;text-align:center;color:#ECE8E0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.l10-holo .hl-card:hover,.l10-holo .hl-card:focus-within{transform:translateY(-6px);filter:drop-shadow(0 14px 26px rgba(47,168,255,.35)) drop-shadow(0 6px 18px rgba(255,94,168,.30))}
+.l10-holo .hl-card a:focus-visible{outline:2px solid #FFB547;outline-offset:3px}
+@keyframes hlSpin{to{--hl-ang:360deg}}
+@keyframes hlSweep{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@media (max-width:1024px){html:root .l10-holo .l10-logos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:768px){html:root .l10-holo .l10-logos{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.l10-holo .hl-plate{height:96px}html:root .l10-holo .hl-plate img{max-height:74px}}
+@media (max-width:480px){html:root .l10-holo .l10-logos{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.l10-holo .hl-nm{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.l10-holo .hl-card,.l10-holo .hl-in::before{animation:none}.l10-holo .hl-card{transition:none}.l10-holo .hl-card:hover,.l10-holo .hl-card:focus-within{transform:none}}
+@media (forced-colors:active){.l10-holo .hl-card{background:CanvasText;animation:none}}
