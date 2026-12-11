@@ -44,9 +44,9 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
       <TypographyStyle css={extras.typoCss} url={extras.typoUrl} />
       {extras.gradCss && <style data-gradient>{extras.gradCss}</style>}
       {/* display: contents → wrapper ไม่สร้างกล่อง ทำให้ header ยัง sticky ตาม body เหมือนต้นแบบ */}
-      <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderShellTop({ announcement: extras.announcement, freeShipMinBaht, hasFaq, productCount, nav: extras.nav }) }} />
+      <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderShellTop({ announcement: extras.announcement, freeShipMinBaht, hasFaq, productCount, nav: extras.nav, brand: extras.brand }) }} />
       {children}
-      <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFooter(info, { hasFaq, lineQrSvg, footer: extras.footer }) }} />
+      <div style={{ display: "contents" }} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFooter(info, { hasFaq, lineQrSvg, footer: extras.footer, brand: extras.brand }) }} />
       <script id="mdw-data" type="application/json" dangerouslySetInnerHTML={{ __html: jsonForScript(pub) }} />
       <script id="mdw-shop" type="application/json" dangerouslySetInnerHTML={{ __html: jsonForScript(shop) }} />
       <script

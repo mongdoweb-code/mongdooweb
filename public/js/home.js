@@ -308,7 +308,9 @@ function badgesHtml(p) {
   return `<span class="prod-badges" data-n="${list.length}">${list.map(b => `<span class="prod-badge ${b.c === 'sale' ? 'badge-sale' : 'bc-' + (BADGE_COLORS.includes(b.c) ? b.c : 'orange')}">${esc(b.t)}</span>`).join('')}</span>`;
 }
 
-$('#prodGrid').innerHTML = PRODUCTS.map(p => `
+/* หน้าแรกแสดงสินค้าขายดี 12 รายการ (3 แถว × 4) — ที่เหลือดูได้จาก "ดูทั้งหมด" */
+const HOME_BEST = PRODUCTS.slice(0, 12);
+$('#prodGrid').innerHTML = HOME_BEST.map(p => `
   <article class="prod-card reveal" id="prod-${esc(p.id)}">
     <a class="prod-img" href="/product/${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true">
       ${badgesHtml(p)}
@@ -327,7 +329,7 @@ $('#prodGrid').innerHTML = PRODUCTS.map(p => `
   </article>`).join('');
 (() => {
   const ld = { '@context':'https://schema.org', '@type':'ItemList', name:'สินค้าขายดี — มองดูเว็บ',
-    itemListElement: PRODUCTS.map((p, i) => ({ '@type':'ListItem', position: i + 1,
+    itemListElement: HOME_BEST.map((p, i) => ({ '@type':'ListItem', position: i + 1,
       item: { '@type':'Product', name: p.name, category: p.cat, brand: { '@type':'Brand', name:'มองดูเว็บ' },
         ...(p.img ? { image: new URL(p.img, SITE).href } : {}),
         offers: { '@type':'Offer', price: p.price, priceCurrency:'THB', availability: canBuy(p) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: SITE + 'product/' + encodeURIComponent(p.id) } } })) };

@@ -19,7 +19,7 @@ export async function getHomeConfig() {
   return {
     sections: parseHomeSections(s?.homeSections),
     why: { cfg: why, imageUrl: why.imageKey ? mediaUrl(why.imageKey) : null },
-    trust: { ...trust, logos: trust.logos.map((l) => ({ ...l, url: mediaUrl(l.key, "sm")! })) },
+    trust: { ...trust, logos: trust.logos.map((l) => ({ ...l, url: mediaUrl(l.key)! })) },
   };
 }
 

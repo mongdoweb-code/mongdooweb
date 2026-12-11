@@ -85,6 +85,13 @@ section{padding:96px 0}
 .logo-mark{width:34px;height:34px;background:var(--c-orange);display:grid;place-items:center;flex-shrink:0}
 .logo-mark span{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
 .logo small{display:block;font-size:11px;font-weight:500;color:var(--c-muted);letter-spacing:.5px;margin-top:-4px}
+/* รูปโลโก้ร้าน (หลังบ้าน → โลโก้และชื่อร้าน): สูงตามที่ตั้ง (--logo-h) กว้างตามสัดส่วน · มีโลโก้พื้นเข้ม = สลับตามธีม */
+.logo-img{display:block;height:var(--logo-h,40px);width:auto;max-width:min(240px,48vw);object-fit:contain;flex-shrink:0}
+.logo-img.is-dark{display:none}
+html[data-theme=dark] .logo-img.is-light.has-dark{display:none}
+html[data-theme=dark] .logo-img.is-dark{display:block}
+.logo-txt{min-width:0}
+@media (max-width:768px){.header .logo-img,.co-head .logo-img{height:min(var(--logo-h,40px),36px)}}
 .nav{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:500;height:100%}
 .nav > a, .nav-trigger .t{position:relative;padding:6px 0;white-space:nowrap}
 /* เมนูยาวหลายรายการ (ตั้งค่าได้จากหลังบ้าน) — จอกลางลดระยะห่าง ไม่ให้ชื่อเมนูขึ้นบรรทัดใหม่ */

@@ -9,6 +9,7 @@ import { getCheckoutConfig } from "@/lib/orders";
 import { getStorefrontExtras } from "@/lib/shop-public";
 import { getShopData, jsonForScript } from "@/lib/storefront";
 import { CHECKOUT_BODY } from "./markup";
+import { brandHtml, brandUrls } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "ชำระเงิน — มองดูเว็บ", robots: { index: false } };
 
@@ -45,10 +46,12 @@ async function CheckoutData() {
   );
 }
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  // โลโก้และชื่อร้าน (แคชร่วมกับหน้าร้าน — ล้างเมื่อหลังบ้านบันทึก)
+  const { brand } = await getStorefrontExtras();
   return (
     <>
-      <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: CHECKOUT_BODY }} />
+      <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: CHECKOUT_BODY.replace("{{LOGO}}", brandHtml(brand, brandUrls(brand), "checkout")) }} />
       <Suspense>
         <CheckoutData />
       </Suspense>
