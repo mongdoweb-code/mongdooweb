@@ -886,6 +886,12 @@ html[data-theme="dark"] body .sg-empty a {
 html[data-theme="dark"] body a.btn-line {
     color: #fff
 }
+html[data-theme="dark"] .logo-ic::before {
+    background: conic-gradient(from 20deg,#1D130E 0 var(--ic-cut),transparent var(--ic-cut))
+}
+html[data-theme="dark"] .footer .logo-ic::before {
+    background: conic-gradient(from 20deg,#3A2A22 0 var(--ic-cut),transparent var(--ic-cut))
+}
 /*  src/app/(shop)/pages.css  */
 html[data-theme="dark"] .pg-head {
     background: var(--c-cream)
