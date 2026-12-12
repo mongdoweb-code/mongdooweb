@@ -19,7 +19,11 @@ eq(parseLogoStyle({ size: "xl", frame: "neon", layout: "3d" }).size, "m", "ค�
 const cls = logoStyleClass(parseLogoStyle({ frame: "rainbow", spin: false, tone: "gray", names: false, dir: "right", pause: false }));
 for (const c of ["hl-f-rainbow", "hl-nospin", "hl-gray", "hl-nonames", "hl-rev", "hl-nopause", "hl-sz-m"]) ok(cls.includes(c), `class ${c}`);
 ok(!logoStyleClass(parseLogoStyle({ layout: "grid", dir: "right" })).includes("hl-rev"), "ตารางไม่มีทิศทาง");
-eq(logoStyleVars(parseLogoStyle({ size: "l", speed: "slow" })), { "--hl-w": "240px", "--hl-h": "144px", "--hl-img": "114px", "--hl-sec": "4.6s" }, "ตัวแปรขนาด/ความเร็ว");
+eq(logoStyleVars(parseLogoStyle({ size: "l", speed: "slow" })), { "--hl-w": "240px", "--hl-h": "144px", "--hl-img": "114px", "--hl-sec": "4.6s", "--hl-gk": "1" }, "ตัวแปรขนาด/ความเร็ว");
+eq(logoStyleVars(parseLogoStyle({ gap: "l" }))["--hl-gk"], "1.6", "ระยะห่าง");
+ok(logoStyleClass(parseLogoStyle({ frame: "line", card: "clear" })).includes("hl-clear"), "พื้นโปร่งใส");
+ok(!logoStyleClass(parseLogoStyle({ frame: "rainbow", card: "clear" })).includes("hl-clear"), "กรอบรุ้งพื้นขาวเสมอ");
+eq(parseLogoStyle({ gap: "x", card: "y" }).gap, "m", "ระยะห่างผิด = ปกติ");
 
 const L = Array.from({ length: 10 }, (_, i) => ({ id: i, show: i !== 3 }));
 eq(homeLogos(L, LOGO_STYLE_DEFAULT).length, 9, "ซ่อนแล้วไม่แสดง");

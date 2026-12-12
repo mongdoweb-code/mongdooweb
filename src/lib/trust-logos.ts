@@ -7,6 +7,8 @@ export type LogoSize = "s" | "m" | "l";
 export type LogoFrame = "rainbow" | "line" | "shadow" | "none";
 export type LogoTone = "color" | "gray";
 export type LogoBand = "dark" | "light";
+export type LogoGap = "s" | "m" | "l";
+export type LogoCard = "white" | "clear";
 export type LogoStyle = {
   layout: LogoLayout;
   /** แถวเลื่อน 1 หรือ 2 แถว (แถวที่ 2 วิ่งสวนทาง) */
@@ -23,6 +25,10 @@ export type LogoStyle = {
   tone: LogoTone;
   names: boolean;
   band: LogoBand;
+  /** ระยะห่างระหว่างการ์ด */
+  gap: LogoGap;
+  /** พื้นการ์ด ขาว หรือ โปร่งใส (โลโก้ PNG พื้นใส) — กรอบรุ้งใช้พื้นขาวเสมอ */
+  card: LogoCard;
   /** จำนวนโลโก้บนหน้าแรก (0 = ทั้งหมด) — ที่เหลือดูที่หน้า "ลูกค้าของเรา" */
   homeMax: number;
   /** หน้า /clients + ปุ่ม "ดูทั้งหมด" */
@@ -32,7 +38,7 @@ export type LogoStyle = {
 export const LOGO_MAX = 60;
 export const LOGO_STYLE_DEFAULT: LogoStyle = {
   layout: "marquee", rows: 1, speed: "normal", dir: "left", pause: true, size: "m", frame: "rainbow", spin: true,
-  tone: "color", names: true, band: "dark", homeMax: 0, allPage: true,
+  tone: "color", names: true, band: "dark", gap: "m", card: "white", homeMax: 0, allPage: true,
 };
 /** ขนาดการ์ด (กว้าง × สูง) และความสูงโลโก้สูงสุด (px) */
 export const LOGO_SIZES: Record<LogoSize, { label: string; w: number; h: number; img: number }> = {
@@ -46,6 +52,7 @@ export const LOGO_SPEEDS: Record<LogoSpeed, { label: string; sec: number }> = {
   normal: { label: "ปกติ", sec: 3.2 },
   fast: { label: "เร็ว", sec: 2 },
 };
+export const LOGO_GAPS: Record<LogoGap, { label: string; k: number }> = { s: { label: "ชิด", k: 0.6 }, m: { label: "ปกติ", k: 1 }, l: { label: "ห่าง", k: 1.6 } };
 export const LOGO_FRAMES: Record<LogoFrame, string> = { rainbow: "กรอบรุ้ง", line: "เส้นบาง", shadow: "เงานุ่ม", none: "ไม่มีกรอบ" };
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -67,6 +74,8 @@ export function parseLogoStyle(raw: unknown): LogoStyle {
     tone: o.tone === "gray" ? "gray" : "color",
     names: bool(o.names, D.names),
     band: o.band === "light" ? "light" : "dark",
+    gap: pick(o.gap, ["s", "m", "l"] as const, D.gap),
+    card: o.card === "clear" ? "clear" : "white",
     homeMax: Number.isFinite(n) && n > 0 ? Math.min(LOGO_MAX, Math.max(4, Math.round(n))) : 0,
     allPage: bool(o.allPage, D.allPage),
   };
@@ -81,6 +90,7 @@ export function logoStyleClass(s: LogoStyle) {
     s.frame === "rainbow" && !s.spin ? "hl-nospin" : "",
     s.tone === "gray" ? "hl-gray" : "",
     s.names ? "" : "hl-nonames",
+    s.card === "clear" && s.frame !== "rainbow" ? "hl-clear" : "",
     s.layout === "marquee" && s.dir === "right" ? "hl-rev" : "",
     s.layout === "marquee" && !s.pause ? "hl-nopause" : "",
   ].filter(Boolean).join(" ");
@@ -88,7 +98,7 @@ export function logoStyleClass(s: LogoStyle) {
 /** ตัวแปร CSS: ขนาดการ์ด/โลโก้ + ความเร็ว */
 export function logoStyleVars(s: LogoStyle): Record<string, string> {
   const z = LOGO_SIZES[s.size];
-  return { "--hl-w": `${z.w}px`, "--hl-h": `${z.h}px`, "--hl-img": `${z.img}px`, "--hl-sec": `${LOGO_SPEEDS[s.speed].sec}s` };
+  return { "--hl-w": `${z.w}px`, "--hl-h": `${z.h}px`, "--hl-img": `${z.img}px`, "--hl-sec": `${LOGO_SPEEDS[s.speed].sec}s`, "--hl-gk": String(LOGO_GAPS[s.gap].k) };
 }
 
 /** โลโก้ที่แสดงบนหน้าแรก (เปิดแสดง + จำกัดจำนวน) */

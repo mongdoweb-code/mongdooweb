@@ -26,16 +26,17 @@ html:root .l10-holo.hl-band-light .link-more{color:#141414;border-color:#141414}
 html:root .l10-holo.hl-band-light .link-more:hover{color:#F26B38;border-color:#F26B38}
 
 /* กล่องโลโก้ */
-.hl-logos{--hl-k:1;--hl-gap:20px;--hl-nm:#CFCAC0;margin-top:28px;animation:hlSpin 6s linear infinite}
+.hl-logos{--hl-k:1;--hl-gap:20px;--hl-gk:1;--hl-g:calc(var(--hl-gap) * var(--hl-gk));--hl-nm:#CFCAC0;margin-top:28px;animation:hlSpin 6s linear infinite}
 .hl-band-light .hl-logos,.hl-plain .hl-logos{--hl-nm:#6B6862}
 .hl-logos.hl-nospin,.hl-logos:not(.hl-f-rainbow){animation:none}
 .hl-mq{overflow:hidden;padding:10px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .hl-mq+.hl-mq{margin-top:8px}
-html:root .hl-logos .hl-track{display:flex;gap:var(--hl-gap);width:max-content;margin:0;padding:0;list-style:none;animation:hlMarquee calc(var(--n,10) * var(--hl-sec,3.2s)) linear infinite}
-.hl-rev .hl-track,.hl-row2 .hl-track{animation-direction:reverse}
-.hl-rev .hl-row2 .hl-track{animation-direction:normal}
-.hl-logos:not(.hl-nopause) .hl-mq:hover .hl-track,.hl-mq:focus-within .hl-track{animation-play-state:paused}
-html:root .hl-logos .hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--hl-w,200px) * var(--hl-k)),1fr));gap:26px var(--hl-gap);margin:0;padding:10px 0 0;list-style:none;justify-items:center}
+html:root .hl-logos .hl-track{display:flex;gap:var(--hl-g);width:max-content;margin:0;padding:0;list-style:none;animation:hlMarquee calc(var(--n,10) * var(--hl-sec,3.2s)) linear infinite}
+/* ทิศทาง/หยุด: ต้องเจาะจงกว่ากฎ animation ด้านบน (html:root .hl-logos .hl-track) ไม่งั้นค่า shorthand ทับ */
+html:root .hl-logos.hl-rev .hl-track,html:root .hl-logos .hl-row2 .hl-track{animation-direction:reverse}
+html:root .hl-logos.hl-rev .hl-row2 .hl-track{animation-direction:normal}
+html:root .hl-logos:not(.hl-nopause) .hl-mq:hover .hl-track,html:root .hl-logos .hl-mq:focus-within .hl-track{animation-play-state:paused}
+html:root .hl-logos .hl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--hl-w,200px) * var(--hl-k)),1fr));gap:calc(26px * var(--hl-gk)) var(--hl-g);margin:0;padding:10px 0 0;list-style:none;justify-items:center}
 .hl-item{flex:0 0 auto;width:calc(var(--hl-w,200px) * var(--hl-k));min-width:0}
 .hl-item>a,.hl-link{display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .hl-box{width:100%;height:calc(var(--hl-h,120px) * var(--hl-k));display:grid;place-items:center;padding:12px;border-radius:14px;border:2px solid transparent;background:#FFFFFF;transition:transform .3s ease,box-shadow .3s ease}
@@ -43,6 +44,9 @@ html:root .hl-logos .hl-grid{display:grid;grid-template-columns:repeat(auto-fill
 .hl-f-line .hl-box{border:1px solid #E3E0D8}
 .hl-f-shadow .hl-box{border:0;box-shadow:0 12px 26px -16px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.18)}
 .hl-f-none .hl-box{border:0}
+.l10-holo:not(.hl-band-light) .hl-f-shadow .hl-item:not(:hover) .hl-box{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 30px -14px rgba(255,255,255,.28)}
+.hl-clear .hl-box{background:transparent}
+.hl-clear.hl-f-shadow .hl-box{background:rgba(255,255,255,.04)}
 html:root .hl-box img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(var(--hl-img,92px) * var(--hl-k));object-fit:contain;filter:none;opacity:1;transition:filter .3s,opacity .3s}
 html:root .hl-gray .hl-box img{filter:grayscale(1);opacity:.78}
 html:root .hl-gray .hl-item:hover .hl-box img,html:root .hl-gray .hl-item a:focus-visible .hl-box img{filter:none;opacity:1}
@@ -53,7 +57,7 @@ html:root .hl-gray .hl-item:hover .hl-box img,html:root .hl-gray .hl-item a:focu
 .hl-is-grid .hl-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hl-nonames .hl-nm{display:none}
 @keyframes hlSpin{to{--hl-ang:360deg}}
-@keyframes hlMarquee{to{transform:translateX(calc(-50% - var(--hl-gap) / 2))}}
+@keyframes hlMarquee{to{transform:translateX(calc(-50% - var(--hl-g) / 2))}}
 @media (max-width:768px){.hl-logos{--hl-k:.75;--hl-gap:14px}.hl-nm{font-size:12.5px}}
 @media (max-width:480px){html:root .hl-logos .hl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hl-is-grid .hl-item{width:100%}}
 /* ลดการเคลื่อนไหว: ไม่เลื่อนเอง → ปัดดูเอง และซ่อนชุดที่ซ้ำ */

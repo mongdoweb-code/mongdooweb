@@ -104,12 +104,27 @@ test("จัดการโลโก้: อัปโหลด เรียง �
   await set("allPage", "false");
   await set("layout", "marquee");
   await set("rows", "2");
+  // ทิศทาง "ไปขวา" ต้องกลับทิศจริง (เคยถูกกฎ animation ทับ) · ระยะห่าง · พื้นการ์ดโปร่งใส (ไม่ใช่กรอบรุ้ง)
+  await set("dir", "right");
+  await set("gap", "l");
+  await set("frame", "line");
+  await set("card", "clear");
+  await expect(pv.locator(".hl-track").first()).toHaveCSS("animation-direction", "reverse");
+  await expect(pv.locator(".hl-logos.hl-clear")).toBeVisible();
+  await set("frame", "rainbow");
+  await expect(ed.locator("[data-cle-set=card] button").first()).toBeDisabled();
+  await expect(ed.locator("[data-cle-set=card] [data-cle-hint]")).toBeVisible();
+  await set("frame", "line");
   await ed.locator("[data-cle-save]").click();
   await expect(page.locator(".srp.ok").last()).toBeVisible();
   await expect.poll(async () => (await trustRow()).logoStyle?.allPage).toBe(false);
   await shop.goto("/");
   await expect(shop.locator('section.l10-holo .link-more[href="/clients"]')).toHaveCount(0);
   await expect(shop.locator("section.l10-holo .hl-mq")).toHaveCount(1); // 2 โลโก้ < 6 = แถวเดียว
+  const track = shop.locator("section.l10-holo .hl-track");
+  await expect(track).toHaveCSS("animation-direction", "reverse");
+  await expect(track).toHaveCSS("column-gap", "32px");
+  await expect(track.locator(".hl-box").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const r = await shop.goto("/clients");
   expect(r?.status()).toBe(404);
   await shop.close();
