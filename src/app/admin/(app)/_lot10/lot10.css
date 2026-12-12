@@ -123,3 +123,10 @@
 .rv-onoff.on{border-left-color:#15803D}
 .rv-onoff b{display:block;font-size:15px}
 .rv-onoff small{display:block;color:#6B665D;margin-top:2px;max-width:760px}
+/* หน้า 404: เรียง · ค้นหา */
+.nf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 16px 8px}
+.nf-sort{display:inline-flex;border:1px solid var(--c-line);border-radius:999px;padding:3px;gap:2px}
+.nf-sort a{padding:5px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--c-muted);text-decoration:none}
+.nf-sort a.on{background:var(--c-ink);color:#fff}
+.nf-search{display:flex;gap:6px;align-items:center;flex:1 1 260px;justify-content:flex-end}
+.nf-search input{max-width:280px;width:100%}

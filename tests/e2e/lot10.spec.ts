@@ -481,7 +481,14 @@ test("A13/A14 เปลี่ยน slug สินค้า → 301 อัตโ
   const nf = await request.get(missing, { headers: { referer: "https://www.google.com/search?q=secret" } });
   expect(nf.status()).toBe(404);
   await expect.poll(async () => (await one<{ hits: number; referer: string }>(`SELECT hits, referer FROM "NotFoundLog" WHERE path = $1`, [missing])) ?? null).toEqual({ hits: 1, referer: "https://www.google.com/search" });
-  await ad.goto("/admin/redirects");
+  // ค้นหา (บันทึก 404 อาจมีเกินหน้าเดียว) · เรียงล่าสุด
+  await ad.goto("/admin/redirects?nfsort=recent");
+  await expect(ad.locator("[data-nf-sort=recent]")).toHaveClass(/on/);
+  await expect(ad.locator("#nfTable tbody tr").first()).toHaveAttribute("data-path", missing);
+  await ad.fill("#nfq", missing);
+  await ad.locator(".nf-search button[type=submit]").click();
+  await expect(ad).toHaveURL(/nfq=/);
+  await expect(ad.locator("#nfTable tbody tr")).toHaveCount(1);
   const row = ad.locator(`tr[data-path="${missing}"]`);
   await expect(row).toContainText("google.com");
   await row.locator("input[name=to]").fill("/products");
