@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { TrustLogosView } from "@/components/trust-logos/TrustLogosView";
 import {
-  LOGO_FRAMES, LOGO_MAX, LOGO_SIZES, LOGO_SPEEDS, LOGO_STYLE_DEFAULT, homeLogos, isLogoStyleDefault,
-  type LogoFrame, type LogoSize, type LogoSpeed, type LogoStyle,
+  LOGO_FRAMES, LOGO_GAPS, LOGO_MAX, LOGO_SIZES, LOGO_SPEEDS, LOGO_STYLE_DEFAULT, homeLogos, isLogoStyleDefault,
+  type LogoFrame, type LogoGap, type LogoSize, type LogoSpeed, type LogoStyle,
 } from "@/lib/trust-logos";
 import { FileDrop } from "@/components/file-drop/FileDrop";
 import { notifySave } from "../../../_components/save-notify";
@@ -20,10 +20,10 @@ const nameFromFile = (n: string) => n.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]
 let seq = 0;
 const rid = () => `r${Date.now().toString(36)}${(seq++).toString(36)}`;
 
-function Seg<T extends string | number | boolean>({ label, value, opts, onChange, name, disabled }: { label: string; value: T; opts: [T, string][]; onChange: (v: T) => void; name: string; disabled?: boolean }) {
+function Seg<T extends string | number | boolean>({ label, value, opts, onChange, name, disabled, hint }: { label: string; value: T; opts: [T, string][]; onChange: (v: T) => void; name: string; disabled?: boolean; hint?: string }) {
   return (
-    <div className={`cle-seg${disabled ? " off" : ""}`} role="radiogroup" aria-label={label} data-cle-set={name}>
-      <span className="cle-seg-l">{label}</span>
+    <div className={`cle-seg${disabled ? " off" : ""}`} role="radiogroup" aria-label={label} data-cle-set={name} title={disabled ? hint : undefined}>
+      <span className="cle-seg-l">{label}{disabled && hint && <small data-cle-hint>{hint}</small>}</span>
       <div className="cle-seg-b">
         {opts.map(([v, l]) => (
           <button key={String(v)} type="button" role="radio" aria-checked={value === v} className={value === v ? "on" : undefined} disabled={disabled} onClick={() => onChange(v)} data-v={String(v)}>{l}</button>
@@ -210,13 +210,15 @@ export function ClientsEditor({ init, initStyle, title }: { init: EdLogo[]; init
             <button type="button" className="btn btn-outline btn-sm" disabled={isLogoStyleDefault(st)} onClick={() => setSt({ ...LOGO_STYLE_DEFAULT })} data-cle-reset>ค่าเริ่มต้น</button>
           </div>
           <Seg name="layout" label="รูปแบบ" value={st.layout} onChange={(v) => set({ layout: v })} opts={[["marquee", "เลื่อนอัตโนมัติ"], ["grid", "ตาราง (นิ่ง)"]]} />
-          <Seg name="rows" label="จำนวนแถว" value={st.rows} disabled={!marquee} onChange={(v) => set({ rows: v })} opts={[[1, "1 แถว"], [2, "2 แถว (สวนทาง)"]]} />
-          <Seg<LogoSpeed> name="speed" label="ความเร็ว" value={st.speed} disabled={!marquee} onChange={(v) => set({ speed: v })} opts={(Object.keys(LOGO_SPEEDS) as LogoSpeed[]).map((k) => [k, LOGO_SPEEDS[k].label])} />
-          <Seg name="dir" label="ทิศทาง" value={st.dir} disabled={!marquee} onChange={(v) => set({ dir: v })} opts={[["left", "← ไปซ้าย"], ["right", "ไปขวา →"]]} />
-          <Seg name="pause" label="ชี้เมาส์" value={st.pause} disabled={!marquee} onChange={(v) => set({ pause: v })} opts={[[true, "หยุดให้อ่าน"], [false, "เลื่อนต่อ"]]} />
+          <Seg name="rows" hint="ใช้กับแบบเลื่อนอัตโนมัติ" label="จำนวนแถว" value={st.rows} disabled={!marquee} onChange={(v) => set({ rows: v })} opts={[[1, "1 แถว"], [2, "2 แถว (สวนทาง)"]]} />
+          <Seg<LogoSpeed> name="speed" hint="ใช้กับแบบเลื่อนอัตโนมัติ" label="ความเร็ว" value={st.speed} disabled={!marquee} onChange={(v) => set({ speed: v })} opts={(Object.keys(LOGO_SPEEDS) as LogoSpeed[]).map((k) => [k, LOGO_SPEEDS[k].label])} />
+          <Seg name="dir" hint="ใช้กับแบบเลื่อนอัตโนมัติ" label="ทิศทาง" value={st.dir} disabled={!marquee} onChange={(v) => set({ dir: v })} opts={[["left", "← ไปซ้าย"], ["right", "ไปขวา →"]]} />
+          <Seg name="pause" hint="ใช้กับแบบเลื่อนอัตโนมัติ" label="ชี้เมาส์" value={st.pause} disabled={!marquee} onChange={(v) => set({ pause: v })} opts={[[true, "หยุดให้อ่าน"], [false, "เลื่อนต่อ"]]} />
           <Seg<LogoSize> name="size" label="ขนาดโลโก้" value={st.size} onChange={(v) => set({ size: v })} opts={(Object.keys(LOGO_SIZES) as LogoSize[]).map((k) => [k, `${LOGO_SIZES[k].label} ${LOGO_SIZES[k].w}×${LOGO_SIZES[k].h}`])} />
           <Seg<LogoFrame> name="frame" label="กรอบการ์ด" value={st.frame} onChange={(v) => set({ frame: v })} opts={(Object.keys(LOGO_FRAMES) as LogoFrame[]).map((k) => [k, LOGO_FRAMES[k]])} />
-          <Seg name="spin" label="กรอบรุ้ง" value={st.spin} disabled={st.frame !== "rainbow"} onChange={(v) => set({ spin: v })} opts={[[true, "หมุน"], [false, "นิ่ง"]]} />
+          <Seg name="spin" hint="เลือกกรอบรุ้งก่อน" label="กรอบรุ้ง" value={st.spin} disabled={st.frame !== "rainbow"} onChange={(v) => set({ spin: v })} opts={[[true, "หมุน"], [false, "นิ่ง"]]} />
+          <Seg name="card" hint="กรอบรุ้งใช้พื้นขาวเสมอ" label="พื้นการ์ด" value={st.frame === "rainbow" ? "white" : st.card} disabled={st.frame === "rainbow"} onChange={(v) => set({ card: v })} opts={[["white", "ขาว"], ["clear", "โปร่งใส (PNG พื้นใส)"]]} />
+          <Seg<LogoGap> name="gap" label="ระยะห่าง" value={st.gap} onChange={(v) => set({ gap: v })} opts={(Object.keys(LOGO_GAPS) as LogoGap[]).map((k) => [k, LOGO_GAPS[k].label])} />
           <Seg name="tone" label="สีโลโก้" value={st.tone} onChange={(v) => set({ tone: v })} opts={[["color", "สีจริง"], ["gray", "ขาวดำ (ชี้แล้วเป็นสี)"]]} />
           <Seg name="names" label="ชื่อองค์กร" value={st.names} onChange={(v) => set({ names: v })} opts={[[true, "แสดงใต้โลโก้"], [false, "ไม่แสดง"]]} />
           <Seg name="band" label="พื้นแถบ" value={st.band} onChange={(v) => set({ band: v })} opts={[["dark", "เข้ม"], ["light", "สว่าง"]]} />
