@@ -7,31 +7,23 @@ import { preload } from "react-dom";
 import { getPublicShopInfo } from "@/lib/settings";
 import { getHomeSlides, jsonForScript } from "@/lib/storefront";
 import { HomeSections } from "./_lot10/HomeSections";
+import { getStorefrontExtras } from "@/lib/shop-public";
+import { seoOgUrl } from "@/lib/seo-settings";
 
-const OG_IMAGE =
-  "https://images.unsplash.com/photo-1517384084767-6bc118943770?auto=format&fit=crop&w=1200&h=630&q=75";
-
-export const metadata: Metadata = {
-  title: "มองดูเว็บ — ไฟ LED สระว่ายน้ำ น้ำพุ และภายนอกอาคาร",
-  description:
-    "ร้านมองดูเว็บ จำหน่ายไฟ LED ใต้น้ำ ไฟสระว่ายน้ำ ไฟน้ำพุ ไฟสนาม และไฟส่องอาคาร กันน้ำ IP67/IP68 รับประกันสินค้า",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "มองดูเว็บ",
-    locale: "th_TH",
-    url: "/",
-    title: "มองดูเว็บ — ไฟ LED สระว่ายน้ำ น้ำพุ และภายนอกอาคาร",
-    description: "ไฟใต้น้ำ ไฟสระว่ายน้ำ ไฟน้ำพุ ไฟสวน และไฟส่องอาคาร กันน้ำ IP67–IP68 ใช้ไฟ DC12V ปลอดภัย ส่งไว 2–3 วัน",
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "แสงสะท้อนบนผิวน้ำสระว่ายน้ำสีฟ้า" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "มองดูเว็บ — ไฟ LED สระว่ายน้ำ น้ำพุ และภายนอกอาคาร",
-    description: "ไฟใต้น้ำ ไฟสระว่ายน้ำ ไฟน้ำพุ ไฟสวน และไฟส่องอาคาร กันน้ำ IP67–IP68 ใช้ไฟ DC12V ปลอดภัย",
-    images: [OG_IMAGE],
-  },
-};
+// หัวข้อ คำอธิบาย และรูปตอนแชร์ ตั้งที่ หลังบ้าน → SEO และการแชร์ลิงก์ (src/lib/seo-settings.ts)
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getStorefrontExtras();
+  const og = seoOgUrl(seo);
+  const title = seo.shareTitle || seo.homeTitle, desc = seo.shareDesc || seo.homeDesc;
+  const image = { url: og, width: 1200, height: 630, ...(seo.ogAlt ? { alt: seo.ogAlt } : {}) };
+  return {
+    title: seo.homeTitle,
+    description: seo.homeDesc,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: seo.siteName, locale: "th_TH", url: "/", title, description: desc, images: [image] },
+    twitter: { card: "summary_large_image", title, description: desc, images: [og] },
+  };
+}
 
 /** ข้อมูลร้านสำหรับ Google (Organization + ช่องค้นหาในผลการค้นหา) — URL ต้องเป็นแบบเต็ม */
 function orgLd(info: Awaited<ReturnType<typeof getPublicShopInfo>>) {

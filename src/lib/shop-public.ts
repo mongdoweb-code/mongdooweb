@@ -12,6 +12,7 @@ import { cleanOpacity, isBadgeLayout } from "@/lib/badges";
 import { googleFontsUrl, parseTypography, typographyCss } from "@/lib/typography";
 import { parsePairSettings } from "@/lib/pairs";
 import { parseBrand } from "@/lib/brand";
+import { parseSeo } from "@/lib/seo-settings";
 
 export type FaqItem = { q: string; a: string };
 
@@ -68,6 +69,8 @@ export async function getStorefrontExtras() {
     nav: parseNavMenu(s.navMenu),
     /** โลโก้และชื่อร้าน (หน้าแรกและความน่าเชื่อถือ → โลโก้และชื่อร้าน) */
     brand: parseBrand(s.brand),
+    /** SEO และการแชร์ลิงก์ (หลังบ้าน → SEO และการแชร์ลิงก์) — หัวข้อ/คำอธิบายหน้าแรก รูปแชร์ ชื่อเว็บ รหัสยืนยัน Google/Bing */
+    seo: parseSeo(s.seo),
     /** กล่องตัวช่วยเลือกไฟ + สินค้าแนะนำ ในเมนูหมวดสินค้า (หน้าแรกและความน่าเชื่อถือ → เมนูหมวดสินค้า) */
     mega: parseMegaPromo(s.megaPromo),
     /** ซื้อคู่กัน: เตือนในตะกร้า/หน้าชำระเงินเมื่อโคมยังไม่มีหม้อแปลงแรงดันเดียวกัน */

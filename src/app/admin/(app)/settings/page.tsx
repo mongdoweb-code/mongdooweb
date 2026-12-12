@@ -22,6 +22,7 @@ const baht = (satang: number) => String(satang / 100);
 const LINKS = [
   { tab: "ship", href: "/admin/settings/carriers", label: "ขนส่ง & ลิงก์ติดตาม", desc: "บริษัทขนส่ง ลิงก์ติดตามพัสดุ และตรวจลิงก์อัตโนมัติ" },
   { tab: "front", href: "/admin/settings/fonts", label: "ตัวอักษร (ฟอนต์)", desc: "ฟอนต์ ขนาด และสีตัวอักษรของหน้าร้านและหลังบ้าน" },
+  { tab: "front", href: "/admin/settings/seo", label: "SEO และการแชร์ลิงก์", desc: "หัวข้อบน Google รูปและข้อความตอนแชร์ลิงก์ร้าน รหัสยืนยันเว็บ" },
   { tab: "front", href: "/admin/settings/gradient", label: "สีไล่ระดับ (Gradient)", desc: "สีไล่ระดับของหัวข้อและปุ่มบนหน้าร้าน" },
   { tab: "notify", href: "/admin/line", label: "แจ้งเตือน LINE", desc: "ผู้รับแจ้งเตือน โควตา และส่งข้อความทดสอบ" },
   { tab: "admin", href: "/admin/settings/login", label: "หน้าเข้าสู่ระบบ", desc: "ภาพ ข้อความ และธีมของหน้าเข้าสู่ระบบหลังบ้าน" },

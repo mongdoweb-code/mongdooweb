@@ -19,6 +19,7 @@ const bad = (fields: string[] | undefined, k: string) => (fields?.includes(k) ? 
 export function SaleTierFields({ v, fields }: { v: ExtrasValues; fields?: string[] }) {
   const [sale, setSale] = useState(v.salePrice);
   const [pct, setPct] = useState("");
+  const [pctMsg, setPctMsg] = useState("");
   const [tiers, setTiers] = useState(v.tiers.length ? v.tiers : [{ minQty: "", price: "" }]);
   const price = () => Number(((document.getElementById("price") as HTMLInputElement | null)?.value ?? "").replace(/[,\s฿]/g, "")) || 0;
   return (
@@ -41,13 +42,16 @@ export function SaleTierFields({ v, fields }: { v: ExtrasValues; fields?: string
                 onClick={() => {
                   const p = price();
                   const n = Number(pct);
-                  if (p > 0 && n > 0 && n < 100) setSale(String(Math.max(1, Math.round((p * (100 - n)) / 100))));
+                  if (!(p > 0)) return setPctMsg("กรอกราคาปกติของสินค้าก่อน");
+                  if (!(n > 0 && n < 100)) return setPctMsg("กรอก % ส่วนลด 1–99");
+                  setPctMsg("");
+                  setSale(String(Math.max(1, Math.round((p * (100 - n)) / 100))));
                 }}
               >
                 คำนวณ
               </button>
             </div>
-            <small>ปัดเป็นบาทเต็ม</small>
+            {pctMsg ? <small role="alert" data-pct-msg style={{ color: "var(--c-err)", fontWeight: 600 }}>{pctMsg}</small> : <small>ปัดเป็นบาทเต็ม</small>}
           </div>
         </div>
         <div className="two">
