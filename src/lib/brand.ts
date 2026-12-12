@@ -98,6 +98,8 @@ export function brandHtml(b: Brand, urls: BrandUrls, place: BrandPlace, opts: { 
     else if (dark) mark = `<img class="logo-img is-light has-dark" src="${esc(logo)}" alt="${alt}"${style} decoding="async"><img class="logo-img is-dark" src="${esc(dark)}" alt="${alt}"${style} decoding="async">`;
     else mark = `<img class="logo-img" src="${esc(logo)}" alt="${alt}"${style} decoding="async">`;
   } else if (b.mark !== "none") mark = '<div class="logo-mark"><span></span></div>';
+  // วงกลมหมุนตอนชี้เมาส์ (Icon hover effect) — ครอบเฉพาะสัญลักษณ์/รูปโลโก้ · ขนาดวงตามความสูงโลโก้ (--logo-h)
+  if (mark) mark = `<span class="logo-ic"${image ? style : ""}>${mark}</span>`;
   const words = text ? `<div class="logo-txt"><span class="logo-name">${esc(b.name)}</span>${withSub ? `<small>${esc(sub)}</small>` : ""}</div>` : "";
   return mark + words;
 }

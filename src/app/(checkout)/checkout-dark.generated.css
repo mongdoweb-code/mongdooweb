@@ -534,6 +534,9 @@ html[data-theme="dark"] .cod-pane {
     border: 1.5px solid var(--c-ink);
     background: #1C1E24
 }
+html[data-theme="dark"] .logo-ic::before {
+    background: conic-gradient(from 20deg,#1D130E 0 var(--ic-cut),transparent var(--ic-cut))
+}
 /*  src/components/select-enhancer/select-enhancer.css  */
 html[data-theme="dark"] .sx-shop {
     background: var(--c-white);
