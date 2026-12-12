@@ -31,6 +31,7 @@ const PAGES: { label: string; href: string; words: string; ownerOnly?: boolean }
   { label: "ค่าใช้จ่ายร้าน", href: "/admin/expenses", words: "expense ค่าใช้จ่าย รายจ่าย บิล" },
   { label: "เมนูหน้าร้าน (Navbar)", href: "/admin/home/nav", words: "navbar menu เมนู แถบเมนู หัวเว็บ" },
   { label: "เมนูหมวดสินค้า (กล่องแนะนำ)", href: "/admin/home/mega", words: "mega menu เมนูหมวดสินค้า ตัวช่วยเลือกไฟ สินค้าแนะนำ ขายดีอันดับ 1 กล่องแนะนำ" },
+  { label: "โลโก้ลูกค้าองค์กร", href: "/admin/home/clients", words: "logo client ลูกค้า องค์กร โรงแรม ความน่าเชื่อถือ trust marquee เลื่อน" },
   { label: "โลโก้และชื่อร้าน", href: "/admin/home/brand", words: "logo brand โลโก้ ชื่อร้าน ตราสินค้า แบรนด์ หัวเว็บ header" },
   { label: "ท้ายเว็บ (Footer)", href: "/admin/home/footer", words: "footer ท้ายเว็บ ส่วนท้าย ลิขสิทธิ์ ลิงก์ช่วยเหลือ หมวดยอดนิยม นโยบาย" },
   { label: "ภาษีถูกหัก ณ ที่จ่าย", href: "/admin/reports/wht", words: "wht withholding หัก ณ ที่จ่าย 50 ทวิ" },

@@ -11,7 +11,8 @@ import { getHomeConfig, getPopularCards } from "@/lib/home-data";
 import { PopularRail } from "./PopularRail";
 import { getShopRating } from "@/lib/reviews";
 import { getStorefrontExtras } from "@/lib/shop-public";
-import "./trust-holo.css";
+import { TrustLogosView } from "@/components/trust-logos/TrustLogosView";
+import { homeLogos } from "@/lib/trust-logos";
 import { getPublicShopInfo } from "@/lib/settings";
 import { HOME_MAIN } from "../_markup/home";
 import { Stars } from "../product/_reviews/ProductReviews";
@@ -62,14 +63,15 @@ function Head({ eyebrow, title, id, more }: { eyebrow: string; title: string; id
 async function TrustSection() {
   const [{ trust }, rating, extras] = await Promise.all([getHomeConfig(), getShopRating(), getStorefrontExtras()]);
   const showRating = extras.reviewsOn && trust.showRating && rating.count > 0;
-  if (!showRating && !trust.stats.length && !trust.logos.length) return null;
-  // โลโก้น้อยกว่า 8 ตัว: ต่อซ้ำให้ยาวพอเต็มแถว (ตัวที่ซ้ำ rep = ซ่อนจากโปรแกรมอ่านหน้าจอ) แล้วค่อยต่อชุดที่ 2 เพื่อวนไม่สะดุด
-  const marquee: ((typeof trust.logos)[number] & { rep?: boolean })[] = [];
-  if (trust.logos.length) while (marquee.length < Math.max(8, trust.logos.length)) for (const l of trust.logos) if (marquee.length < Math.max(8, trust.logos.length)) marquee.push(marquee.length >= trust.logos.length ? { ...l, rep: true } : l);
+  const st = trust.logoStyle;
+  // โลโก้ที่เปิดแสดง (ซ่อนได้จากหลังบ้าน) + จำกัดจำนวนบนหน้าแรก — ที่เหลือดูได้ที่ /clients
+  const shown = trust.logos.filter((l) => l.show);
+  const logos = homeLogos(trust.logos, st);
+  if (!showRating && !trust.stats.length && !logos.length) return null;
   return (
-    <section className="l10-trust l10-holo" aria-labelledby="l10-trust-h" data-home="trust">
+    <section className={`l10-trust l10-holo${st.band === "light" ? " hl-band-light" : ""}`} aria-labelledby="l10-trust-h" data-home="trust">
       <div className="container">
-        <Head eyebrow="ความน่าเชื่อถือ" title={trust.title} id="l10-trust-h" more={trust.logos.length ? { href: "/clients", label: "ดูทั้งหมด" } : undefined} />
+        <Head eyebrow="ความน่าเชื่อถือ" title={trust.title} id="l10-trust-h" more={st.allPage && shown.length ? { href: "/clients", label: shown.length > logos.length ? `ดูทั้งหมด (${shown.length})` : "ดูทั้งหมด" } : undefined} />
         {(showRating || trust.stats.length > 0) && (
           <div className="l10-trust-grid reveal">
             {showRating && (
@@ -87,35 +89,10 @@ async function TrustSection() {
             ))}
           </div>
         )}
-        {trust.logos.length > 0 && (
-          // แถวเดียวเลื่อนอัตโนมัติ (owner เลือกแบบ A 2026-12-12): การ์ดขาวกรอบรุ้งเส้นเดียว + ชื่อตัวบางใต้การ์ด · CSS ใน trust-holo.css
-          // ชุดที่ 2 (ซ้ำ) มีไว้ให้วนต่อเนื่องเท่านั้น — ซ่อนจากโปรแกรมอ่านหน้าจอและปุ่ม Tab
-          <div className="hl-mq reveal">
-            <ul className="l10-logos hl-track" aria-label="ลูกค้าองค์กรบางส่วน" style={{ "--n": marquee.length } as React.CSSProperties}>
-              {[...marquee, ...marquee].map((l, i) => {
-                const dup = i >= marquee.length || l.rep;
-                const inner = (
-                  <>
-                    <span className="hl-box">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ WebP จาก /media */}
-                      <img src={l.url} alt={dup ? "" : l.name || "โลโก้ลูกค้า"} loading="lazy" decoding="async" />
-                    </span>
-                    {l.name && <span className="hl-nm">{l.name}</span>}
-                  </>
-                );
-                return (
-                  <li key={i} className="hl-item" aria-hidden={dup || undefined}>
-                    {l.href ? (
-                      <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener" tabIndex={dup ? -1 : undefined}>{inner}</a>
-                    ) : (
-                      <span className="hl-link">{inner}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        {/* โลโก้ลูกค้าองค์กร — รูปแบบ/ขนาด/เอฟเฟกต์ตั้งที่หลังบ้าน หน้าร้าน › โลโก้ลูกค้าองค์กร (src/lib/trust-logos.ts) */}
+        <div className="reveal">
+          <TrustLogosView logos={logos} style={st} label="ลูกค้าองค์กรบางส่วน" />
+        </div>
       </div>
     </section>
   );

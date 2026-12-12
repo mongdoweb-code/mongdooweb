@@ -24,7 +24,7 @@ const t = parseTrust({
   stats: [{ value: "500+", label: "งาน" }, { value: "", label: "x" }],
   showRating: false,
 });
-assert.deepEqual(t.logos, [{ name: "A", key: "trust/2026/10/a.webp", href: null }, { name: "C", key: "trust/c.webp", href: "https://c.co" }]);
+assert.deepEqual(t.logos, [{ name: "A", key: "trust/2026/10/a.webp", href: null, show: true }, { name: "C", key: "trust/c.webp", href: "https://c.co", show: true }]);
 assert.deepEqual(t.stats, [{ value: "500+", label: "งาน" }]);
 assert.equal(t.showRating, false);
 assert.equal(parseTrust(undefined).showRating, true);

@@ -27,13 +27,12 @@ test.afterAll(async () => {
 
 test("แถวโลโก้เลื่อนอัตโนมัติ + ชื่อตัวบาง + ดูทั้งหมด → หน้าลูกค้าของเรา", async ({ page }) => {
   await login(page);
-  await page.goto("/admin/home#trust");
-  await page.locator("#newLogos").setInputFiles(files);
-  await page.locator("#trustForm button[type=submit]").click();
-  await expect(page.locator(".ok-box")).toContainText("บันทึกส่วนความน่าเชื่อถือแล้ว");
-  await page.locator('input[name="logoHref0"]').fill("https://example.com/holo");
-  await page.locator("#trustForm button[type=submit]").click();
-  await expect(page.locator(".ok-box")).toBeVisible();
+  await page.goto("/admin/home/clients");
+  await page.locator("#cleNew").setInputFiles(files);
+  await expect(page.locator("[data-cle-row]")).toHaveCount(3);
+  await page.locator("[data-cle-href]").first().fill("https://example.com/holo");
+  await page.locator("[data-cle-save]").click();
+  await expect(page.locator(".srp.ok")).toBeVisible();
 
   const shop = await page.context().newPage();
   await shop.setViewportSize({ width: 1440, height: 900 });
@@ -65,9 +64,9 @@ test("แถวโลโก้เลื่อนอัตโนมัติ + �
   await shop.setViewportSize({ width: 1440, height: 900 });
   await sec.locator('.link-more[href="/clients"]').click();
   await expect(shop).toHaveURL(/\/clients$/);
-  await expect(shop.locator(".cl-grid > .cl-item")).toHaveCount(3);
-  await expect(shop.locator(".cl-item .cl-nm").nth(2)).toHaveText(`Holo Hotel 3 ${TAG}`);
-  await expect(shop.locator(`.cl-item img[alt="Holo Hotel 2 ${TAG}"]`)).toBeVisible();
+  await expect(shop.locator(".hl-grid > .hl-item")).toHaveCount(3);
+  await expect(shop.locator(".hl-item .hl-nm").nth(2)).toHaveText(`Holo Hotel 3 ${TAG}`);
+  await expect(shop.locator(`.hl-item img[alt="Holo Hotel 2 ${TAG}"]`)).toBeVisible();
   await shop.close();
 });
 

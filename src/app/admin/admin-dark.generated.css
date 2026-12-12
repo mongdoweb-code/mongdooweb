@@ -5807,6 +5807,16 @@ html[data-adm-theme="dark"] .tr-foot {
 html[data-adm-theme="dark"] .tr-foot small {
     color: #ACA9A4
 }
+html[data-adm-theme="dark"] .tr-ll-txt b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .tr-ll-txt small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .tr-ll-thumbs img {
+    background: #1E2127;
+    border: 1px solid #2B2F37
+}
 /*  src/app/admin/(app)/home/brand/brand.css  */
 html[data-adm-theme="dark"] .br-note {
     color: #ACA9A4
@@ -5866,6 +5876,124 @@ html[data-adm-theme="dark"] .br-nav i {
     background: #101215
 }
 html[data-adm-theme="dark"] .br-burger {
+    color: #ACA9A4
+}
+/*  src/app/admin/(app)/home/clients/clients-admin.css  */
+html[data-adm-theme="dark"] .cle-kpis>div {
+    background: #1E2127;
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .cle-kpis b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .cle-kpis span {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-head h3 small,
+html[data-adm-theme="dark"] .cle-head>small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-tools input {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cle-err {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .cle-empty {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-row {
+    border: 1px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cle-row:hover {
+    border-color: #292D35
+}
+html[data-adm-theme="dark"] .cle-row.is-off {
+    background: #1B1D22
+}
+html[data-adm-theme="dark"] .cle-row.is-del {
+    background: #281714;
+    border-color: #492B27
+}
+html[data-adm-theme="dark"] .cle-handle {
+    color: #A09B92
+}
+html[data-adm-theme="dark"] .cle-no {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-fields input {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cle-fields input:focus {
+    border-color: #1C1C1C;
+    outline: none
+}
+html[data-adm-theme="dark"] .cle-sw {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-sw i {
+    background: #131211
+}
+html[data-adm-theme="dark"] .cle-sw i::after {
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cle-sw input:checked+i {
+    background: #16A37B
+}
+html[data-adm-theme="dark"] .cle-sw input:focus-visible+i {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .cle-mv button {
+    border: 1px solid #2B2F37;
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .cle-del,
+html[data-adm-theme="dark"] .cle-undo {
+    border: 1px solid #2B2F37;
+    background: #1E2127;
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-del:hover {
+    border-color: #C0392B;
+    color: #DD7469
+}
+html[data-adm-theme="dark"] .cle-undo {
+    border-color: #C0392B;
+    color: #DD7469
+}
+html[data-adm-theme="dark"] .cle-seg-l {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .cle-seg-b button {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .cle-seg-b button.on {
+    border-color: #F26B38;
+    background: #291B14;
+    color: #E68560
+}
+html[data-adm-theme="dark"] .cle-seg-b select {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .cle-note {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .cle-unsaved {
+    color: #F1BB55;
+    background: #1E1A0E
+}
+html[data-adm-theme="dark"] .cle-bar {
+    background: #1E2127;
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .cle-bar>span {
     color: #ACA9A4
 }
 /*  src/app/admin/(app)/customers/customer-form.css  */

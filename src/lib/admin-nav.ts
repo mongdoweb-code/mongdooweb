@@ -61,7 +61,7 @@ export const NAV_SECTION_DEFS: SecDef[] = [
   {
     id: "front", label: "หน้าร้าน & เนื้อหา", short: "หน้าร้าน", icon: "home", color: "#4C9AFF", hub: "front",
     items: [
-      ["slides", "หน้าแรก"], ["home", "หน้าแรก"], ["home-popular", "หน้าแรก"], ["home-why", "หน้าแรก"],
+      ["slides", "หน้าแรก"], ["home", "หน้าแรก"], ["home-clients", "หน้าแรก"], ["home-popular", "หน้าแรก"], ["home-why", "หน้าแรก"],
       ["home-brand", "เมนูและท้ายเว็บ"], ["home-nav", "เมนูและท้ายเว็บ"], ["home-mega", "เมนูและท้ายเว็บ"], ["home-footer", "เมนูและท้ายเว็บ"],
       ["pages", "เนื้อหา"], ["projects", "เนื้อหา"], ["videos", "เนื้อหา"], ["posts", "เนื้อหา"],
       ["search", "ค้นหาและ SEO"], ["redirects", "ค้นหาและ SEO"],
@@ -88,6 +88,7 @@ export const NAV_SECTION_DEFS: SecDef[] = [
 export const HUB_DESC: Record<string, string> = {
   slides: "รูปสไลด์ใหญ่ด้านบนหน้าแรก ข้อความ ปุ่ม ตั้งเวลา",
   home: "ลำดับส่วนต่าง ๆ ของหน้าแรก โลโก้ลูกค้า ตัวเลขความน่าเชื่อถือ",
+  "home-clients": "โลโก้ลูกค้าองค์กร ลำดับ ขนาด และเอฟเฟกต์",
   "home-popular": "การ์ดหมวดยอดนิยมบนหน้าแรก",
   "home-why": "ส่วน \"ทำไมต้องมองดูเว็บ\" ข้อความและรูป",
   "home-brand": "โลโก้ร้าน ชื่อร้าน และบรรทัดเล็กใต้ชื่อ",

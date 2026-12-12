@@ -46,6 +46,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: "reviews", href: "/admin/reviews", label: "รีวิวสินค้า", icon: "star", group: G2, badge: "reviews" },
   { key: "stock-alerts", href: "/admin/stock-alerts", label: "รอสินค้าเข้า", icon: "bell", group: G2, badge: "waiting" },
   { key: "home", href: "/admin/home", label: "หน้าแรก / ความน่าเชื่อถือ", icon: "home", group: G2 },
+  { key: "home-clients", href: "/admin/home/clients", label: "โลโก้ลูกค้าองค์กร", icon: "home", group: G2 },
   { key: "home-popular", href: "/admin/home/popular", label: "หมวดยอดนิยม (หน้าแรก)", icon: "cats", group: G2 },
   { key: "home-why", href: "/admin/home/why", label: "ทำไมต้องมองดูเว็บ (หน้าแรก)", icon: "home", group: G2 },
   { key: "home-brand", href: "/admin/home/brand", label: "โลโก้และชื่อร้าน", icon: "home", group: G2 },
