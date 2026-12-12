@@ -161,6 +161,41 @@ test("พื้นหลังไอคอน · เอฟเฟกต์ · ก
   expect(mf.icons.map((i: { src: string }) => i.src)).toContain("/api/brand-icon/512?m=1");
 });
 
+test("สีชื่อร้าน: สีเดียว (เฉดสี) + บรรทัดเล็กไล่สี → หน้าร้าน · ธีมกลางคืนใช้สีเดิมเมื่ออ่านยาก", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/home/brand");
+  const ed = page.locator("[data-brand-editor]");
+  const name = ed.locator('[data-fill="name"]');
+  await name.locator('[data-fill-mode="solid"]').click();
+  await name.locator('.fp-sw[title="#0B57D0"]').first().click();
+  await expect(name.locator("[data-fill-shades] .fp-sw")).toHaveCount(9);
+  await name.locator("[data-fill-shades] .fp-sw").nth(7).click(); // เฉดเข้ม
+  const sub = ed.locator('[data-fill="sub"]');
+  await sub.locator('[data-fill-mode="grad"]').click();
+  await sub.locator('[data-fill-preset="sunset"]').click();
+  await sub.locator("[data-fill-anim]").check();
+  await expect(ed.locator("[data-brand-preview] .logo-txt.nf-s.sf-g.sf-anim").first()).toBeVisible();
+  await expect(name.locator("[data-fill-warn]")).toContainText("พื้นมืด"); // น้ำเงินเข้มมากบนพื้นมืด
+  await ed.locator("[data-brand-save]").click();
+  await expect(page.locator(".srp.ok").first()).toBeVisible();
+  const b = await cfg();
+  const nf = b.nameFill as { mode: string; color: string };
+  expect(nf.mode).toBe("solid");
+  expect(nf.color).toMatch(/^#[0-9A-F]{6}$/);
+  expect((b.subFill as { mode: string; anim: boolean }).anim).toBe(true);
+
+  await page.goto("/");
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  const nm = page.locator("#logoLink .logo-name");
+  const rgb = (h: string) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(", ")})`;
+  await expect(nm).toHaveCSS("color", rgb(nf.color));
+  await expect(page.locator("#logoLink small")).toHaveCSS("animation-name", "brFillFlow");
+  expect(await page.locator("#logoLink small").evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("linear-gradient");
+  // ธีมกลางคืน: สีเข้มอ่านไม่ออก → กลับเป็นสีเดิม
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  await expect(nm).not.toHaveCSS("color", rgb(nf.color));
+});
+
 test("ชื่อว่างบันทึกไม่ได้ · คืนค่าเดิม", async ({ page }) => {
   await login(page);
   await page.goto("/admin/home/brand");

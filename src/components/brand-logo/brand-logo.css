@@ -66,8 +66,19 @@
 :is(.logo:has(>.lo-stack)) .logo-txt.sub-top{align-items:center}
 @media (max-width:768px){.logo-txt{--nm-k:.88}}
 
+/* ---- สีชื่อร้าน (nf) / บรรทัดเล็ก (sf): สีเดียว (-s) · ไล่สี (-g, -anim = ไหล) ----
+   -lt = อ่านยากบนพื้นสว่าง → พื้นสว่างใช้สีเดิม · -dk = อ่านยากบนพื้นมืด (ธีมกลางคืน/ท้ายเว็บ) → ที่นั่นใช้สีเดิม · ชนะ "สีไล่ระดับ" ทั้งร้าน */
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).nf-s:not(.nf-lt) .logo-name,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.nf-s:not(.nf-dk) .logo-name{color:var(--nf-c);background:none;-webkit-text-fill-color:currentColor;animation:none}
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).nf-g:not(.nf-lt) .logo-name,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.nf-g:not(.nf-dk) .logo-name{background:var(--nf-g);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:inline-block;width:auto;padding-block:.1em;margin-block:-.1em;animation:none}
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).nf-anim:not(.nf-lt) .logo-name,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.nf-anim:not(.nf-dk) .logo-name{background-size:200% 200%;background-position:0% 0%;animation:brFillFlow var(--nf-sec,6s) ease-in-out infinite alternate}
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).sf-s:not(.sf-lt) small,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.sf-s:not(.sf-dk) small{color:var(--sf-c);background:none;-webkit-text-fill-color:currentColor;animation:none}
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).sf-g:not(.sf-lt) small,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.sf-g:not(.sf-dk) small{background:var(--sf-g);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:block;width:fit-content;padding-block:.1em;margin-block:-.1em;animation:none}
+html:root .logo-txt:not(:is([data-theme=dark],.footer,.br-foot-pv) *).sf-anim:not(.sf-lt) small,html:root :is([data-theme=dark],.footer,.br-foot-pv) .logo-txt.sf-anim:not(.sf-dk) small{background-size:200% 200%;background-position:0% 0%;animation:brFillFlow var(--sf-sec,6s) ease-in-out infinite alternate}
+@keyframes brFillFlow{from{background-position:0% 0%}to{background-position:100% 100%}}
+
 @media (prefers-reduced-motion:reduce){
+  html:root .logo-txt .logo-name,html:root .logo-txt small{animation:none!important}
   .ic-on::before,.ic-on::after,.ic-on>*{transition:none!important;animation:none!important}
   :is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .ic-on::before,:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .ic-on>*{transform:none}
 }
-@media (forced-colors:active){.ic-on::before,.ic-on::after{display:none}}
+@media (forced-colors:active){.ic-on::before,.ic-on::after{display:none}html:root .logo-txt .logo-name,html:root .logo-txt small{background:none!important;-webkit-text-fill-color:currentColor!important;color:CanvasText!important}}
