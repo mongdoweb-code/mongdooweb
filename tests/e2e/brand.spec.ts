@@ -108,6 +108,59 @@ test("เปลี่ยนชื่อ + อัปโหลดโลโก้ �
   await shop.close();
 });
 
+test("พื้นหลังไอคอน · เอฟเฟกต์ · การจัดวาง · favicon → หน้าร้าน + /api/brand-icon", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/home/brand");
+  const ed = page.locator("[data-brand-editor]");
+  await ed.locator('[data-brand-mark="dot"]').click();
+  await ed.locator('[data-brand-shape="rounded"]').click();
+  await ed.locator("#br-icColor").fill("#D8E9FF");
+  await ed.locator("#br-markColor").fill("#1D6FD1");
+  await ed.locator('[data-brand-fx="glow"]').click();
+  await ed.locator("[data-brand-loop]").check();
+  await ed.locator('[data-brand-seg="layout"] [data-v="right"]').click();
+  await ed.locator('[data-brand-seg="subPos"] [data-v="above"]').click();
+  await ed.locator("#br-nameSize").fill("24");
+  await ed.locator("[data-brand-footstack]").check();
+  // ตัวอย่างสดเปลี่ยนตาม
+  await expect(ed.locator("[data-brand-preview] .logo-ic.ic-rounded.fx-glow.fx-loop.lo-right").first()).toBeVisible();
+  await ed.locator('[data-brand-fav="mark"]').click();
+  await ed.locator("#br-favBg").fill("#FFFFFF");
+  await ed.locator('[data-brand-seg="favShape"] [data-v="circle"]').click();
+  await expect(ed.locator("[data-brand-fav-preview] .br-favi-mark").first()).toBeVisible();
+  await ed.locator("[data-brand-save]").click();
+  await expect(page.locator(".srp.ok").first()).toBeVisible();
+  const b = await cfg();
+  expect([b.icShape, b.icColor, b.markColor, b.icFx, b.icLoop, b.layout, b.subPos, b.nameSize, b.footStack, b.fav, b.favBg, b.favShape])
+    .toEqual(["rounded", "#D8E9FF", "#1D6FD1", "glow", true, "right", "above", 24, true, "mark", "#FFFFFF", "circle"]);
+
+  await page.goto("/");
+  const ic = page.locator("#logoLink .logo-ic");
+  await expect(ic).toHaveClass(/ic-rounded/);
+  await expect(ic).toHaveClass(/lo-right/);
+  // ไอคอนอยู่ขวาชื่อ · สีสัญลักษณ์ตามที่ตั้ง · ขนาดชื่อ 24px
+  const pos = await page.locator("#logoLink").evaluate((l) => {
+    const i = l.querySelector(".logo-ic")!.getBoundingClientRect(), t = l.querySelector(".logo-txt")!.getBoundingClientRect();
+    return { right: i.left > t.left, mark: getComputedStyle(l.querySelector(".logo-mark")!).backgroundColor, fs: getComputedStyle(l.querySelector(".logo-name")!).fontSize };
+  });
+  expect(pos).toEqual({ right: true, mark: "rgb(29, 111, 209)", fs: "24px" });
+  await expect(page.locator(".footer .logo-ic")).toHaveClass(/lo-stack/);
+  expect(await page.locator(".footer .logo").evaluate((e) => getComputedStyle(e).flexDirection)).toBe("column");
+  await expect(page.locator('link[rel="icon"][href^="/api/brand-icon/32"]')).toHaveCount(1);
+  // favicon สร้างจากสัญลักษณ์สีน้ำเงิน วงกลมพื้นขาว → มุมโปร่งใส กลางเป็นสีน้ำเงิน
+  const r = await page.request.get("/api/brand-icon/192");
+  expect(r.headers()["content-type"]).toBe("image/png");
+  const { data, info } = await sharp(await r.body()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  expect(info.width).toBe(192);
+  expect(data[3]).toBe(0); // มุมซ้ายบนโปร่งใส (ตัดเป็นวงกลม)
+  const mid = ((96 * 192) + 40) * 4; // ซ้ายของจุดกลาง = สี่เหลี่ยมน้ำเงิน
+  expect([data[mid], data[mid + 1], data[mid + 2]]).toEqual([29, 111, 209]);
+  expect((await page.request.get("/api/brand-icon/64")).status()).toBe(404);
+  const mf = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(mf.short_name).toBe(b.name);
+  expect(mf.icons.map((i: { src: string }) => i.src)).toContain("/api/brand-icon/512?m=1");
+});
+
 test("ชื่อว่างบันทึกไม่ได้ · คืนค่าเดิม", async ({ page }) => {
   await login(page);
   await page.goto("/admin/home/brand");

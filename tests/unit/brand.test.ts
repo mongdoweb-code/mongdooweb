@@ -1,6 +1,6 @@
 // โลโก้และชื่อร้าน (src/lib/brand.ts): ตรวจค่า · HTML ที่ escape · โลโก้พื้นเข้ม · ข้อผิดพลาดก่อนบันทึก
 import assert from "node:assert/strict";
-import { BRAND_DEFAULT, brandError, brandHtml, brandUrls, parseBrand } from "../../src/lib/brand";
+import { BRAND_DEFAULT, brandError, brandHtml, brandUrls, favSource, parseBrand } from "../../src/lib/brand";
 
 let n = 0;
 const ok = (v: unknown, m: string) => { assert.ok(v, m); n++; };
@@ -39,4 +39,25 @@ eq(brandError({ name: "" }), "กรุณาใส่ชื่อร้าน",
 ok(brandError({ name: "ก".repeat(41) })?.includes("ยาวเกิน"), "ชื่อยาวเกิน");
 ok(brandError({ name: "ร้าน", mark: "image" })?.includes("อัปโหลด"), "แบบรูปต้องมีรูป");
 eq(brandError({ name: "ร้าน", mark: "image", logoKey: "brand/2026/12/abc.webp" }), null, "ผ่าน");
+
+// ตัวเลือกเพิ่ม: พื้นหลังไอคอน · เอฟเฟกต์ · การจัดวาง · ตัวอักษร · favicon
+ok(def.includes('class="logo-ic ic-on ic-notch fx-spin"') && !def.includes("style="), "ค่าเดิม = วงกลมมีรอยบาก + หมุน ไม่มี style");
+ok(brandHtml(BRAND_DEFAULT, brandUrls(BRAND_DEFAULT), "admin").includes('<span class="logo-ic">'), "หลังบ้านไม่มีคลาสเอฟเฟกต์");
+const x = parseBrand({ icShape: "rounded", icColor: "#d8e9ff", icPad: 99, icFx: "glow", icLoop: true, layout: "right", gap: 16, nameSize: 26, nameWeight: 600, subSize: 13, subPos: "above", markColor: "#1f9d5b" });
+eq([x.icShape, x.icColor, x.icPad, x.icFx, x.icLoop, x.layout, x.markColor], ["rounded", "#D8E9FF", 24, "glow", true, "right", "#1F9D5B"], "อ่านค่าตัวเลือก + จำกัดช่วง");
+const xh = brandHtml(x, brandUrls(x), "header");
+ok(xh.includes("ic-rounded fx-glow fx-loop lo-right lo-gap") && xh.includes("--ic-pad:24px;--ic-c:#D8E9FF;--mk-c:#1F9D5B;--lo-gap:16px"), "คลาส + CSS var ของไอคอน");
+ok(xh.includes('class="logo-txt nm-x sub-top" style="--nm-fs:26px;--nm-fw:600;--sb-fs:13px"'), "ตัวอักษรชื่อร้าน");
+ok(!brandHtml(x, brandUrls(x), "drawer").includes("sub-top"), "เมนูมือถือไม่มีบรรทัดเล็ก → ไม่มี sub-top");
+eq(parseBrand({ icShape: "star", icFx: "boom", icColor: "red", nameWeight: 900 }), BRAND_DEFAULT, "ค่าผิด = ค่าเดิม");
+ok(brandHtml(parseBrand({ footStack: true }), brandUrls(BRAND_DEFAULT), "footer").includes("lo-stack") && !def.includes("lo-stack"), "ท้ายเว็บไอคอนบนชื่อ");
+ok(!brandHtml(parseBrand({ icFx: "none", icLoop: true }), brandUrls(BRAND_DEFAULT), "header").includes("fx-loop"), "ไม่มีเอฟเฟกต์ = ไม่วน");
+eq(parseBrand({ fav: "logo" }).fav, "default", "favicon จากโลโก้แต่ไม่มีโลโก้ = ไอคอนเดิม");
+eq(parseBrand({ fav: "upload" }).fav, "default", "favicon อัปโหลดแต่ไม่มีรูป = ไอคอนเดิม");
+eq(favSource(BRAND_DEFAULT), null, "ไอคอนเดิม = ไฟล์ใน public");
+eq(favSource(parseBrand({ fav: "mark", markColor: "#1D6FD1" })), { kind: "mark", color: "#1D6FD1" }, "favicon จากสัญลักษณ์");
+eq(favSource(parseBrand({ fav: "upload", favKey: "brand/2026/12/fav1.webp" })), { kind: "image", key: "brand/2026/12/fav1.webp" }, "favicon อัปโหลด");
+eq(parseBrand({ favPad: 80, favShape: "hex" }).favPad, 30, "ขอบ favicon ไม่เกิน 30%");
+ok(brandError({ name: "ร้าน", icColor: "red" })?.includes("#RRGGBB"), "สีผิดรูปแบบ");
+ok(brandError({ name: "ร้าน", fav: "upload" })?.includes("favicon"), "favicon อัปโหลดต้องมีรูป");
 console.log(`brand: ผ่าน ${n} ข้อ`);

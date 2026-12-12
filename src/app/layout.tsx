@@ -16,6 +16,14 @@ export const metadata: Metadata = {
   // ยืนยันความเป็นเจ้าของเว็บใน Google Search Console (เมตาแท็ก) — อย่าลบแม้ยืนยันแล้ว Google ตรวจซ้ำเป็นระยะ
   // (มีไฟล์ public/google3c2b8063026d3ce6.html เป็นวิธีสำรองด้วย)
   verification: { google: "_2vLXq2W9IbdfK94QOhegMuMjtqT15kzfP0Y5kzSYSs" },
+  // favicon + ไอคอนบนหน้าจอโฮม iPhone ตามที่ตั้งใน หลังบ้าน → โลโก้และชื่อร้าน (ค่าเดิม = ไฟล์ใน public/icons) · /favicon.ico เป็นไฟล์สำรอง
+  icons: {
+    icon: [
+      { url: "/api/brand-icon/32", sizes: "32x32", type: "image/png" },
+      { url: "/api/brand-icon/192", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/api/brand-icon/180", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 // สีแถบเบราว์เซอร์บนมือถือ = สีหลักของร้าน (เหมือน theme_color ใน manifest.ts)

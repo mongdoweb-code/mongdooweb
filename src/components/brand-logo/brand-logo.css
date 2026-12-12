@@ -1,0 +1,73 @@
+/* ===== โลโก้ร้าน: พื้นหลังไอคอน + เอฟเฟกต์ตอนชี้เมาส์ + การจัดวาง (หลังบ้าน → โลโก้และชื่อร้าน) =====
+   HTML มาจาก brandHtml() ใน src/lib/brand.ts — ตัวครอบ .logo-ic.ic-on (หลังบ้านไม่มี ic-on จึงไม่โดนกฎพื้น/เอฟเฟกต์)
+   ใช้ที่หน้าร้าน หน้าชำระเงิน และตัวอย่างสดในหลังบ้าน · สีจัดการเองในไฟล์นี้ (ไม่อยู่ใน gen:shop-dark / gen:admin-dark)
+   ค่าที่ไม่ได้ตั้ง = หน้าตาเดิม (วงกลมส้มอ่อนมีรอยบาก หมุน 1 รอบตอนชี้เมาส์) · ลดการเคลื่อนไหว = นิ่ง · โหมดสีบังคับ = ไม่มีพื้น */
+@property --ic-cut{syntax:'<angle>';inherits:false;initial-value:300deg}
+.logo-ic.ic-on{--ic:calc(var(--logo-h,34px) + var(--ic-pad,14px));--ic-fill:var(--ic-c,#FDE2D5);position:relative;display:inline-grid;place-items:center;flex-shrink:0;isolation:isolate;min-width:var(--ic);height:var(--ic)}
+.ic-on::before,.ic-on::after{content:"";position:absolute;left:50%;top:50%;width:var(--ic);height:var(--ic);margin:calc(var(--ic) / -2) 0 0 calc(var(--ic) / -2);pointer-events:none}
+.ic-on::before{z-index:-1;background:var(--ic-fill);transition:transform .7s cubic-bezier(.3,1.4,.5,1),box-shadow .5s ease,--ic-cut .5s ease}
+.ic-on::after{z-index:1;display:none}
+.ic-on>*{transition:transform .45s cubic-bezier(.3,1.6,.5,1),filter .4s ease}
+/* สีพื้น: ธีมกลางคืน / ท้ายเว็บ (พื้นเข้ม) — สีที่ตั้งเองจะผสมให้เข้มลงอัตโนมัติ */
+[data-theme=dark] .ic-on{--ic-fill:#1D130E}
+[data-theme=dark] .ic-on[style*="--ic-c"]{--ic-fill:color-mix(in srgb,var(--ic-c) 30%,#16181C)}
+:is(.footer,.br-foot-pv) .ic-on{--ic-fill:#3A2A22}
+:is(.footer,.br-foot-pv) .ic-on[style*="--ic-c"]{--ic-fill:color-mix(in srgb,var(--ic-c) 38%,#141414)}
+/* รูปทรงพื้น */
+.ic-notch::before{border-radius:50%;background:conic-gradient(from 20deg,var(--ic-fill) 0 var(--ic-cut),transparent var(--ic-cut))}
+.ic-circle::before,.ic-circle::after{border-radius:50%}
+.ic-rounded::before,.ic-rounded::after{border-radius:28%}
+.ic-square::before,.ic-square::after{border-radius:0}
+.ic-notch::after{border-radius:50%}
+.ic-none::before{background:none}
+/* สีสัญลักษณ์เดิม (สี่เหลี่ยมจุดขาว) */
+.logo-ic[style*="--mk-c"] .logo-mark{background:var(--mk-c)}
+
+/* ---- เอฟเฟกต์ตอนชี้เมาส์ / โฟกัสด้วยคีย์บอร์ด (.br-fxc = การ์ดเลือกเอฟเฟกต์ในหลังบ้าน) ---- */
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-spin::before{transform:rotate(360deg);--ic-cut:360deg}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-spin>*{transform:scale(1.08)}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-pulse::before{transform:scale(1.12);box-shadow:0 0 0 6px color-mix(in srgb,var(--ic-fill) 55%,transparent);--ic-cut:360deg}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-pulse>*{transform:scale(1.05)}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-bounce>*{animation:icBounce .7s cubic-bezier(.3,1.5,.5,1)}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-bounce::before{--ic-cut:360deg}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-tilt>*{transform:rotate(-12deg) scale(1.06)}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-tilt::before{transform:rotate(14deg)}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-glow>*{filter:drop-shadow(0 0 6px rgba(242,107,56,.85)) drop-shadow(0 0 14px rgba(242,107,56,.45))}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-glow::before{box-shadow:0 0 18px 2px rgba(242,107,56,.45);--ic-cut:360deg}
+.fx-shine::after{display:block;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%) 160% 0/260% 100% no-repeat;opacity:0}
+:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .fx-shine::after{animation:icShine .9s ease}
+/* ---- เล่นวนตลอดเวลา (ช้า ๆ) ---- */
+.fx-loop.fx-spin::before{animation:icSpin 9s linear infinite}
+.fx-loop.fx-pulse::before{animation:icPulse 2.6s ease-in-out infinite}
+.fx-loop.fx-bounce>*{animation:icBounce 2.4s cubic-bezier(.3,1.5,.5,1) infinite}
+.fx-loop.fx-tilt>*{animation:icTilt 3.2s ease-in-out infinite}
+.fx-loop.fx-glow>*{animation:icGlow 2.4s ease-in-out infinite alternate}
+.fx-loop.fx-shine::after{animation:icShine 3.6s ease infinite}
+@keyframes icSpin{to{transform:rotate(360deg)}}
+@keyframes icPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--ic-fill) 60%,transparent)}50%{transform:scale(1.1);box-shadow:0 0 0 6px color-mix(in srgb,var(--ic-fill) 0%,transparent)}}
+@keyframes icBounce{0%,40%,100%{transform:none}15%{transform:translateY(-6px) scale(1.04)}28%{transform:translateY(1px) scale(.98)}}
+@keyframes icTilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes icGlow{from{filter:drop-shadow(0 0 0 rgba(242,107,56,0))}to{filter:drop-shadow(0 0 6px rgba(242,107,56,.8)) drop-shadow(0 0 12px rgba(242,107,56,.35))}}
+@keyframes icShine{0%{opacity:1;background-position:160% 0}60%,100%{opacity:1;background-position:-60% 0}}
+
+/* ---- การจัดวาง: ไอคอนขวาชื่อ · ท้ายเว็บไอคอนบนชื่อ · ระยะห่าง ---- */
+.logo-ic.lo-right{order:2}
+.logo:has(>.lo-stack){flex-direction:column;align-items:center;text-align:center;gap:6px}
+.logo:has(>.lo-gap){gap:0}
+.logo-ic.lo-gap{margin-inline-end:var(--lo-gap)}
+.logo-ic.lo-gap.lo-right{margin-inline:var(--lo-gap) 0}
+.logo-ic.lo-gap.lo-stack{margin:0 0 var(--lo-gap)}
+/* ---- ตัวอักษรชื่อร้าน / บรรทัดเล็ก ---- */
+.logo-txt[style*="--nm-fs"] .logo-name{font-size:calc(var(--nm-fs) * var(--nm-k,1))}
+.logo-txt[style*="--nm-fw"] .logo-name{font-weight:var(--nm-fw)}
+.logo-txt[style*="--sb-fs"] small{font-size:var(--sb-fs)}
+.logo-txt.sub-top{display:flex;flex-direction:column}
+.logo-txt.sub-top small{order:-1;margin:0 0 -3px}
+:is(.logo:has(>.lo-stack)) .logo-txt.sub-top{align-items:center}
+@media (max-width:768px){.logo-txt{--nm-k:.88}}
+
+@media (prefers-reduced-motion:reduce){
+  .ic-on::before,.ic-on::after,.ic-on>*{transition:none!important;animation:none!important}
+  :is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .ic-on::before,:is(.logo:hover,.logo:focus-visible,.br-fxc:hover,.br-fxc:focus-within) .ic-on>*{transform:none}
+}
+@media (forced-colors:active){.ic-on::before,.ic-on::after{display:none}}

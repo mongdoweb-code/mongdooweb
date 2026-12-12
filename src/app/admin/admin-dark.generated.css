@@ -5878,6 +5878,78 @@ html[data-adm-theme="dark"] .br-nav i {
 html[data-adm-theme="dark"] .br-burger {
     color: #ACA9A4
 }
+html[data-adm-theme="dark"] .br-sub {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-hint {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-shape {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-shape:hover {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .br-shape.on {
+    border-color: #F26B38;
+    background: #291B14
+}
+html[data-adm-theme="dark"] .br-color-l {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-sw-pick {
+    background-image: conic-gradient(red,yellow,lime,cyan,blue,magenta,red) !important
+}
+html[data-adm-theme="dark"] .br-hex {
+    border: 1px solid #2A2E36
+}
+html[data-adm-theme="dark"] .br-hex[aria-invalid=true] {
+    border-color: #B42318
+}
+html[data-adm-theme="dark"] .br-fxc {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .br-fxc:hover {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .br-fxc.on {
+    border-color: #F26B38;
+    background: #291B14
+}
+html[data-adm-theme="dark"] .br-fxc:has(input:focus-visible) {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .br-fxc-t b {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-fxc-t small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .br-opt {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-seg {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .br-seg button {
+    border: 0;
+    background: none;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .br-seg button+button {
+    border-left: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .br-seg button.on {
+    background: #F26B38;
+    color: #FFFFFF
+}
+html[data-adm-theme="dark"] .br-seg button:focus-visible {
+    outline: 2px solid #F26B38
+}
 /*  src/app/admin/(app)/home/clients/clients-admin.css  */
 html[data-adm-theme="dark"] .cle-kpis>div {
     background: #1E2127;

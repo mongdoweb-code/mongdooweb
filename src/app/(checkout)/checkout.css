@@ -355,13 +355,3 @@ html[data-theme=dark] .logo-img.is-dark{display:block}
 .pay-err:empty{display:none}
 .cod-pane{border:1.5px solid var(--c-ink);background:#FCFBF9;padding:18px;margin-bottom:8px;display:grid;gap:8px;font-size:15px}
 .cod-pane .note{margin:0}
-/* Icon hover effect (owner 2026-12-12): วงกลมส้มอ่อนมีรอยบากหลังสัญลักษณ์/รูปโลโก้ — ชี้เมาส์ที่โลโก้แล้ววงหมุน 1 รอบ รอยบากปิดเต็มวง โลโก้เด้งขึ้นเล็กน้อย · ลดการเคลื่อนไหว = นิ่ง */
-@property --ic-cut{syntax:'<angle>';inherits:false;initial-value:300deg}
-.logo-ic{--ic:calc(var(--logo-h,34px) + 14px);position:relative;display:inline-grid;place-items:center;flex-shrink:0;isolation:isolate;min-width:var(--ic);height:var(--ic)}
-.logo-ic::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:var(--ic);height:var(--ic);margin:calc(var(--ic) / -2) 0 0 calc(var(--ic) / -2);border-radius:50%;
-  background:conic-gradient(from 20deg,#FDE2D5 0 var(--ic-cut),transparent var(--ic-cut));transition:transform .7s cubic-bezier(.3,1.4,.5,1),--ic-cut .5s ease}
-.logo-ic>*{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.logo:hover .logo-ic::before,.logo:focus-visible .logo-ic::before{transform:rotate(360deg);--ic-cut:360deg}
-.logo:hover .logo-ic>*,.logo:focus-visible .logo-ic>*{transform:scale(1.08)}
-@media (prefers-reduced-motion:reduce){.logo-ic::before,.logo-ic>*{transition:none}.logo:hover .logo-ic::before{transform:none}.logo:hover .logo-ic>*{transform:none}}
-@media (forced-colors:active){.logo-ic::before{display:none}}
