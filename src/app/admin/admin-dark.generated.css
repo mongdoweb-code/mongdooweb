@@ -5572,6 +5572,16 @@ html[data-adm-theme="dark"] .rv-onoff.on {
 html[data-adm-theme="dark"] .rv-onoff small {
     color: #B0ACA4
 }
+html[data-adm-theme="dark"] .nf-sort {
+    border: 1px solid var(--c-line)
+}
+html[data-adm-theme="dark"] .nf-sort a {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .nf-sort a.on {
+    background: #3A404B;
+    color: #fff
+}
 /*  src/app/admin/(app)/coupons/coupons.css  */
 html[data-adm-theme="dark"] .cp-cats {
     border: 0

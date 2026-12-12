@@ -39,14 +39,42 @@ export default async function RedirectsPage({ searchParams }: PageProps<"/admin/
   const q = one(sp.q).trim().slice(0, 100);
   const where: Prisma.RedirectWhereInput = q ? { OR: [{ fromPath: { contains: q, mode: "insensitive" } }, { toPath: { contains: q, mode: "insensitive" } }] } : {};
   const page = Math.max(1, Number(one(sp.page)) || 1);
+  // หน้า 404: ค้นหา · เรียง บ่อยสุด/ล่าสุด · แบ่งหน้า (เดิมเห็นแค่ 50 รายการแรก)
+  const nfq = one(sp.nfq).trim().slice(0, 100);
+  const nfSort = one(sp.nfsort) === "recent" ? "recent" : "hits";
+  const NF_PER = readPer(sp.nfper, 20);
+  const nfWhere: Prisma.NotFoundLogWhereInput = nfq ? { OR: [{ path: { contains: nfq, mode: "insensitive" } }, { referer: { contains: nfq, mode: "insensitive" } }] } : {};
+  const nfAll = await prisma.notFoundLog.count({ where: nfWhere });
+  const nfPages = Math.max(1, Math.ceil(nfAll / NF_PER));
+  const nfPage = Math.min(nfPages, Math.max(1, Number(one(sp.nfpage)) || 1));
   const [rows, total, nf, nfTotal] = await Promise.all([
     prisma.redirect.findMany({ where, orderBy: [{ createdAt: "desc" }], skip: (page - 1) * PER, take: PER }),
     prisma.redirect.count({ where }),
-    prisma.notFoundLog.findMany({ orderBy: [{ hits: "desc" }, { lastAt: "desc" }], take: 50 }),
+    prisma.notFoundLog.findMany({
+      where: nfWhere,
+      orderBy: nfSort === "recent" ? [{ lastAt: "desc" }] : [{ hits: "desc" }, { lastAt: "desc" }],
+      skip: (nfPage - 1) * NF_PER,
+      take: NF_PER,
+    }),
     prisma.notFoundLog.count(),
   ]);
   const guesses = await suggest(nf.map((n) => n.path));
-  const self = `/admin/redirects${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+  const nfHref = (o: { page?: number; per?: number; sort?: string; q?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (q) qs.set("q", q);
+    if (page > 1) qs.set("page", String(page));
+    const nq = o.q ?? nfq;
+    const ns = o.sort ?? nfSort;
+    const np = o.page ?? nfPage;
+    const pp = o.per ?? NF_PER;
+    if (nq) qs.set("nfq", nq);
+    if (ns !== "hits") qs.set("nfsort", ns);
+    if (np > 1) qs.set("nfpage", String(np));
+    if (pp !== 20) qs.set("nfper", String(pp));
+    const str = qs.toString();
+    return `/admin/redirects${str ? `?${str}` : ""}`;
+  };
+  const self = nfHref();
   const done = one(sp.done);
   const msg = one(sp.msg);
   const DONE: Record<string, string> = {
@@ -73,7 +101,7 @@ export default async function RedirectsPage({ searchParams }: PageProps<"/admin/
 
       <section className="panel" aria-labelledby="nf-h" style={{ marginBottom: 16 }}>
         <div className="panel-head" style={{ padding: "14px 16px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <h2 id="nf-h" style={{ fontSize: 16 }}>หน้า 404 ที่ถูกเรียกบ่อย ({nfTotal})</h2>
+          <h2 id="nf-h" style={{ fontSize: 16 }}>หน้า 404 ที่ลูกค้าเปิดไม่เจอ ({nfTotal})</h2>
           {admin.role === "OWNER" && nfTotal > 0 && (
             <form action={clearNotFound}>
               <input type="hidden" name="back" value={self} />
@@ -83,6 +111,22 @@ export default async function RedirectsPage({ searchParams }: PageProps<"/admin/
             </form>
           )}
         </div>
+        {nfTotal > 0 && (
+          <div className="nf-bar" data-nf-bar>
+            <div className="nf-sort" role="group" aria-label="เรียงหน้า 404">
+              <a href={nfHref({ sort: "hits", page: 1 })} className={nfSort === "hits" ? "on" : ""} aria-current={nfSort === "hits" ? "true" : undefined} data-nf-sort="hits">เปิดบ่อยสุด</a>
+              <a href={nfHref({ sort: "recent", page: 1 })} className={nfSort === "recent" ? "on" : ""} aria-current={nfSort === "recent" ? "true" : undefined} data-nf-sort="recent">ล่าสุด</a>
+            </div>
+            <form method="get" action="/admin/redirects" className="nf-search" role="search">
+              {q && <input type="hidden" name="q" value={q} />}
+              {nfSort !== "hits" && <input type="hidden" name="nfsort" value={nfSort} />}
+              <label className="sr-only" htmlFor="nfq">ค้นหาหน้า 404</label>
+              <input id="nfq" name="nfq" className="sel" defaultValue={nfq} placeholder="ค้นหาลิงก์ / ที่มา" maxLength={100} />
+              <button className="btn btn-ghost btn-sm" type="submit">ค้นหา</button>
+              {nfq && <a className="btn btn-ghost btn-sm" href={nfHref({ q: "", page: 1 })}>ล้าง</a>}
+            </form>
+          </div>
+        )}
         <table className="l10-mini" id="nfTable">
           <thead>
             <tr>
@@ -122,7 +166,8 @@ export default async function RedirectsPage({ searchParams }: PageProps<"/admin/
             ))}
           </tbody>
         </table>
-        {!nf.length && <div className="empty"><b>ยังไม่มีหน้า 404</b>เมื่อมีคนเปิดลิงก์ที่ไม่มีอยู่ในเว็บ ระบบจะบันทึกไว้ที่นี่</div>}
+        {!nf.length && (nfq ? <div className="empty"><b>ไม่พบหน้า 404 ที่ตรงกับ “{nfq}”</b></div> : <div className="empty"><b>ยังไม่มีหน้า 404</b>เมื่อมีคนเปิดลิงก์ที่ไม่มีอยู่ในเว็บ ระบบจะบันทึกไว้ที่นี่</div>)}
+        <Pagination page={nfPage} pages={nfPages} total={nfAll} shown={nf.length} per={NF_PER} unit="ลิงก์" perOptions={[20, 50, 100]} href={(n, pp) => nfHref({ page: n, per: pp })} />
       </section>
 
       <section className="panel" aria-labelledby="rd-h">
