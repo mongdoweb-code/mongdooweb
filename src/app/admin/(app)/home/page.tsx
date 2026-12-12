@@ -10,7 +10,6 @@ import { TrustStats } from "./TrustStats";
 import "./trust.css";
 import { saveHomeSections, saveHours, saveTrust } from "./actions";
 import "../_lot10/lot10.css";
-import { FileDrop } from "@/components/file-drop/FileDrop";
 
 export const instant = false;
 
@@ -119,32 +118,21 @@ export default async function HomeAdminPage({ searchParams }: PageProps<"/admin/
 
           <TrustStats initial={trust.stats} projects={projects} />
 
-          <fieldset className="tr-sec">
-            <legend>
-              โลโก้ลูกค้าองค์กร <span className="tr-count">{trust.logos.length}</span>
-            </legend>
-            <p className="tr-note">ใช้โลโก้ลูกค้าเมื่อได้รับอนุญาตแล้วเท่านั้น · ลิงก์ไม่บังคับ · ติ๊ก “ลบ” แล้วกดบันทึกเพื่อเอาออก</p>
+          <div className="tr-sec tr-logo-link" data-trust-logos-link>
+            <div className="tr-ll-txt">
+              <b>โลโก้ลูกค้าองค์กร <span className="tr-count">{trust.logos.length}</span></b>
+              <small>เปิดแสดง {trust.logos.filter((l) => l.show).length} · {trust.logoStyle.layout === "grid" ? "ตาราง" : `เลื่อนอัตโนมัติ ${trust.logoStyle.rows} แถว`} · ขนาด {trust.logoStyle.size.toUpperCase()} — อัปโหลด เรียงลำดับ ซ่อน/แสดง และตั้งค่าเอฟเฟกต์ได้ที่หน้าจัดการโลโก้</small>
+            </div>
             {trust.logos.length > 0 && (
-              <div className="tr-logos">
-                {trust.logos.map((l, i) => (
-                  <figure key={l.key} className="tr-logo" data-trust-logo={i}>
-                    <div className="tr-logo-img">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- รูปจาก /media */}
-                      <img src={mediaUrl(l.key, "sm")!} alt={l.name || `โลโก้ ${i + 1}`} />
-                    </div>
-                    <input type="hidden" name={`logoKey${i}`} value={l.key} />
-                    <input aria-label={`ชื่อโลโก้ ${i + 1}`} name={`logoName${i}`} defaultValue={l.name} maxLength={80} placeholder="ชื่อองค์กร" />
-                    <input aria-label={`ลิงก์โลโก้ ${i + 1}`} name={`logoHref${i}`} defaultValue={l.href ?? ""} maxLength={300} placeholder="ลิงก์ (ไม่บังคับ)" />
-                    <label className="tr-del">
-                      <input type="checkbox" name={`logoDel${i}`} />
-                      <span>ลบโลโก้นี้</span>
-                    </label>
-                  </figure>
+              <div className="tr-ll-thumbs" aria-hidden="true">
+                {trust.logos.slice(0, 6).map((l) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- รูปจาก /media
+                  <img key={l.key} src={mediaUrl(l.key, "sm")!} alt="" />
                 ))}
               </div>
             )}
-            <FileDrop id="newLogos" name="newLogos" accept="image/jpeg,image/png,image/webp" multiple compact hint="PNG, JPG, WEBP · ใช้ชื่อไฟล์เป็นชื่อองค์กร แก้ได้ภายหลัง" />
-          </fieldset>
+            <Link className="btn btn-primary btn-sm" href="/admin/home/clients">จัดการโลโก้ลูกค้า →</Link>
+          </div>
 
           <div className="tr-foot">
             <small>บันทึกแล้วหน้าแรกจะอัปเดตทันที</small>

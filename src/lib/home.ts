@@ -1,6 +1,7 @@
 // หน้าแรก: ลำดับส่วนต่างๆ (A30) + ส่วนความน่าเชื่อถือ (U30) + เวลาทำการแบบมีโครงสร้าง (U27)
 // ค่าทั้งหมดเก็บใน ShopSetting (homeSections / trust / openingHours) แก้ที่ /admin/home
 // ค่าที่ผิดรูปแบบถูกข้ามอย่างนุ่มนวล — หน้าแรกต้องแสดงได้เสมอ
+import { LOGO_MAX, parseLogoStyle, type LogoStyle } from "@/lib/trust-logos";
 
 /** ลิงก์จากหลังบ้าน: เฉพาะ /path (ไม่ใช่ //), https://, http:// (ชุดเดียวกับ shop-public.safeHref — แยกไว้ไม่ให้ import วนกัน) */
 const safeHref = (h: string | null | undefined) => {
@@ -56,9 +57,11 @@ export function parseHomeSections(v: unknown): HomeSection[] {
   return out;
 }
 
-export type TrustLogo = { name: string; key: string; href: string | null };
+/** key รูปโลโก้ลูกค้า (อัปโหลดแล้ว) */
+export const TRUST_LOGO_RE = /^trust\/[a-z0-9/_-]+\.webp$/i;
+export type TrustLogo = { name: string; key: string; href: string | null; show: boolean };
 export type TrustStat = { value: string; label: string };
-export type Trust = { title: string; logos: TrustLogo[]; stats: TrustStat[]; showRating: boolean };
+export type Trust = { title: string; logos: TrustLogo[]; stats: TrustStat[]; showRating: boolean; logoStyle: LogoStyle };
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max) : "");
 
@@ -67,15 +70,16 @@ export function parseTrust(v: unknown): Trust {
   const o = v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
   const logos = (Array.isArray(o.logos) ? o.logos : [])
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
-    .map((x) => ({ name: text(x.name, 80), key: text(x.key, 200), href: safeHref(text(x.href, 300)) }))
-    .filter((x) => /^trust\/[a-z0-9/_-]+\.webp$/i.test(x.key))
-    .slice(0, 24);
+    .map((x) => ({ name: text(x.name, 80), key: text(x.key, 200), href: safeHref(text(x.href, 300)), show: x.show !== false }))
+    .filter((x) => TRUST_LOGO_RE.test(x.key))
+    .filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i)
+    .slice(0, LOGO_MAX);
   const stats = (Array.isArray(o.stats) ? o.stats : [])
     .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({ value: text(x.value, 20), label: text(x.label, 60) }))
     .filter((x) => x.value && x.label)
     .slice(0, 6);
-  return { title: text(o.title, 80) || "ลูกค้าไว้วางใจมองดูเว็บ", logos, stats, showRating: o.showRating !== false };
+  return { title: text(o.title, 80) || "ลูกค้าไว้วางใจมองดูเว็บ", logos, stats, showRating: o.showRating !== false, logoStyle: parseLogoStyle(o.logoStyle) };
 }
 
 export const DAY_NAMES = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];

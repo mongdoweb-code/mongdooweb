@@ -21,6 +21,7 @@ import "./lot10.css";
 import "./shop-theme.css";
 import "@/components/select-enhancer/select-enhancer.css";
 import "./shop-dark.generated.css";
+import "@/components/brand-logo/brand-logo.css";
 
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const [data, info, extras, catExtras] = await Promise.all([getShopData(), getPublicShopInfo(), getStorefrontExtras(), getCatalogExtras()]);

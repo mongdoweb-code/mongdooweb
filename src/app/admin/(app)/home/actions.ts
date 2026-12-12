@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "../../../../../generated/prisma/client";
 import { logAdmin, refreshStorefront } from "@/lib/admin-log";
 import { requireAdmin } from "@/lib/auth";
-import { HOME_SECTIONS, parseHomeSections, parseOpeningHours, parseTrust, type HomeSectionKey } from "@/lib/home";
-import { MediaError, saveImage } from "@/lib/media";
+import { HOME_SECTIONS, TRUST_LOGO_RE, parseHomeSections, parseOpeningHours, parseTrust, type HomeSectionKey } from "@/lib/home";
+import { LOGO_MAX } from "@/lib/trust-logos";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import { parsePopular, safePopularHref } from "@/lib/popular-cats";
@@ -34,31 +34,14 @@ export async function saveHomeSections(f: FormData) {
 
 export async function saveTrust(f: FormData) {
   const admin = await requireAdmin();
+  // หัวข้อ · คะแนนรีวิว · ตัวเลข — โลโก้ลูกค้าและรูปแบบการแสดงผลจัดการที่ /admin/home/clients (คงค่าเดิมไว้)
   const s = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { trust: true } });
-  const old = parseTrust(s?.trust);
-  // โลโก้เดิม: แก้ชื่อ/ลิงก์ หรือติ๊กลบ (ลำดับตามที่แสดง)
-  const keep: { name: string; key: string; href: string }[] = [];
-  const removed: string[] = [];
-  old.logos.forEach((l, i) => {
-    if (str(f, `logoKey${i}`, 200) !== l.key) return;
-    if (f.get(`logoDel${i}`) === "on") removed.push(l.key);
-    else keep.push({ key: l.key, name: str(f, `logoName${i}`, 80), href: str(f, `logoHref${i}`, 300) });
-  });
-  const added: { name: string; key: string; href: string }[] = [];
-  for (const file of f.getAll("newLogos").slice(0, 12)) {
-    if (!(file instanceof File) || file.size === 0) continue;
-    try {
-      added.push({ key: await saveImage(Buffer.from(await file.arrayBuffer()), "trust", { full: 600, thumb: 300 }), name: file.name.replace(/\.\w+$/, "").slice(0, 80), href: "" });
-    } catch (e) {
-      done("err", e instanceof MediaError ? `${file.name}: ${e.message}` : `อัปโหลด ${file.name} ไม่สำเร็จ`);
-    }
-  }
+  const raw = s?.trust && typeof s.trust === "object" && !Array.isArray(s.trust) ? (s.trust as Record<string, unknown>) : {};
   const stats = [0, 1, 2, 3, 4, 5].map((i) => ({ value: str(f, `statValue${i}`, 20), label: str(f, `statLabel${i}`, 60) })).filter((x) => x.value && x.label);
   const bad = [0, 1, 2, 3, 4, 5].some((i) => !!str(f, `statValue${i}`) !== !!str(f, `statLabel${i}`));
-  const trust = parseTrust({ title: str(f, "title", 80), showRating: f.get("showRating") === "on", stats, logos: [...keep, ...added] });
+  const trust = parseTrust({ ...raw, title: str(f, "title", 80), showRating: f.get("showRating") === "on", stats });
   await prisma.shopSetting.update({ where: { id: "shop" }, data: { trust: json(trust) } });
-  await Promise.all(removed.flatMap((k) => [k, k.replace(/\.webp$/, "-sm.webp")]).map((k) => storage().delete(k).catch(() => {})));
-  await logAdmin(admin.id, "HOME", `ส่วนความน่าเชื่อถือ: โลโก้ ${trust.logos.length} · ตัวเลข ${trust.stats.length} · คะแนนรีวิว ${trust.showRating ? "แสดง" : "ซ่อน"}`);
+  await logAdmin(admin.id, "HOME", `ส่วนความน่าเชื่อถือ: ตัวเลข ${trust.stats.length} · คะแนนรีวิว ${trust.showRating ? "แสดง" : "ซ่อน"}`);
   refreshStorefront();
   done(bad ? "trustPartial" : "trust");
 }
@@ -271,13 +254,49 @@ export async function saveBrand(f: FormData): Promise<{ ok?: string; error?: str
     return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
   }
   const bad = brandError(raw);
-  if (bad) return { error: bad, field: /รูป/.test(bad) ? "logo" : /บรรทัดเล็ก/.test(bad) ? "sub" : "name" };
+  if (bad) return { error: bad, field: /favicon/.test(bad) ? "fav" : /สี/.test(bad) ? "color" : /รูป/.test(bad) ? "logo" : /บรรทัดเล็ก/.test(bad) ? "sub" : "name" };
   const b = parseBrand(raw);
   const before = parseBrand((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { brand: true } }))?.brand);
   await prisma.shopSetting.update({ where: { id: "shop" }, data: { brand: json(b) } });
-  const NAMES: Record<string, string> = { name: "ชื่อร้าน", sub: "บรรทัดเล็ก", mark: "สัญลักษณ์", logoKey: "รูปโลโก้", darkKey: "โลโก้พื้นเข้ม", logoH: "ความสูงโลโก้", showText: "ชื่อข้างโลโก้" };
+  const NAMES: Record<string, string> = { name: "ชื่อร้าน", sub: "บรรทัดเล็ก", mark: "สัญลักษณ์", logoKey: "รูปโลโก้", darkKey: "โลโก้พื้นเข้ม", logoH: "ความสูงโลโก้", showText: "ชื่อข้างโลโก้",
+    markColor: "สีสัญลักษณ์", icShape: "พื้นหลังไอคอน", icColor: "สีพื้นหลังไอคอน", icPad: "ขนาดพื้นหลังไอคอน", icFx: "เอฟเฟกต์", icLoop: "เล่นเอฟเฟกต์วน",
+    layout: "ตำแหน่งไอคอน", footStack: "ท้ายเว็บไอคอนบนชื่อ", gap: "ระยะห่าง", nameSize: "ขนาดชื่อ", nameWeight: "ความหนาชื่อ", subSize: "ขนาดบรรทัดเล็ก", subPos: "ตำแหน่งบรรทัดเล็ก",
+    fav: "favicon", favKey: "รูป favicon", favBg: "พื้น favicon", favShape: "รูปทรง favicon", favPad: "ขอบ favicon" };
   const changed = (Object.keys(b) as (keyof typeof b)[]).filter((k) => b[k] !== before[k]).map((k) => NAMES[k]);
   await logAdmin(admin.id, "HOME", `โลโก้และชื่อร้าน: ${changed.length ? [...new Set(changed)].join(", ") : "บันทึก (ไม่มีการเปลี่ยนแปลง)"} · "${b.name}"`);
   refreshStorefront();
   return { ok: "บันทึกโลโก้และชื่อร้านแล้ว — หน้าร้านอัปเดตทันที" };
+}
+
+/** โลโก้ลูกค้าองค์กร (/admin/home/clients): ลำดับ ชื่อ ลิงก์ แสดง/ซ่อน + รูปแบบการแสดงผล · รูปที่ลบออกถูกลบจากที่เก็บไฟล์ด้วย */
+export async function saveTrustLogos(f: FormData): Promise<{ ok?: string; error?: string; field?: string }> {
+  const admin = await requireAdmin();
+  let raw: { logos?: unknown; style?: unknown; drop?: unknown } = {};
+  try {
+    raw = JSON.parse(String(f.get("data") ?? "{}"));
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  const list = Array.isArray(raw.logos) ? (raw.logos as Record<string, unknown>[]) : [];
+  if (list.length > LOGO_MAX) return { error: `โลโก้ได้สูงสุด ${LOGO_MAX} รายการ` };
+  for (let i = 0; i < list.length; i++) {
+    const l = list[i] ?? {};
+    if (typeof l.key !== "string" || !TRUST_LOGO_RE.test(l.key)) return { error: `โลโก้ลำดับที่ ${i + 1}: รูปไม่ถูกต้อง ลองอัปโหลดใหม่`, field: `logo-${i}` };
+    const href = typeof l.href === "string" ? l.href.trim() : "";
+    if (href && !/^(\/(?!\/)|https?:\/\/)[^\s"'<>]*$/i.test(href)) return { error: `โลโก้ลำดับที่ ${i + 1}: ลิงก์ต้องขึ้นต้นด้วย / หรือ https://`, field: `href-${i}` };
+  }
+  const s = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { trust: true } });
+  const old = parseTrust(s?.trust);
+  const next = parseTrust({ ...(s?.trust && typeof s.trust === "object" ? (s.trust as object) : {}), logos: list, logoStyle: raw.style });
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { trust: json(next) } });
+  const keep = new Set(next.logos.map((l) => l.key));
+  // ลบไฟล์: โลโก้เดิมที่เอาออก + รูปที่อัปโหลดรอบนี้แต่ไม่ได้ใช้ (ลบ/เปลี่ยนก่อนบันทึก) — เฉพาะ trust/… ที่ไม่มีใครใช้อยู่
+  const removed = old.logos.filter((l) => !keep.has(l.key)).map((l) => l.key);
+  const drop = (Array.isArray(raw.drop) ? raw.drop : []).filter((k): k is string => typeof k === "string" && TRUST_LOGO_RE.test(k) && !keep.has(k) && !removed.includes(k)).slice(0, LOGO_MAX);
+  await Promise.all([...removed, ...drop].flatMap((k) => [k, k.replace(/\.webp$/, "-sm.webp")]).map((k) => storage().delete(k).catch(() => {})));
+  const added = next.logos.filter((l) => !old.logos.some((o) => o.key === l.key)).length;
+  const hidden = next.logos.filter((l) => !l.show).length;
+  await logAdmin(admin.id, "HOME", `โลโก้ลูกค้าองค์กร: ${next.logos.length} รายการ (ซ่อน ${hidden})${added ? ` · เพิ่ม ${added}` : ""}${removed.length ? ` · ลบ ${removed.length}` : ""} · ${next.logoStyle.layout === "grid" ? "ตาราง" : `เลื่อน ${next.logoStyle.rows} แถว`} · ขนาด ${next.logoStyle.size.toUpperCase()}`);
+  refreshStorefront();
+  return { ok: "บันทึกโลโก้ลูกค้าองค์กรแล้ว — หน้าแรกอัปเดตทันที" };
 }

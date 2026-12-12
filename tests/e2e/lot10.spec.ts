@@ -628,9 +628,15 @@ test("U30/A30 ความน่าเชื่อถือหน้าแรก
   await tf.locator("input[name=statValue0]").fill("500+");
   await tf.locator("input[name=statLabel0]").fill("งานติดตั้งทั่วประเทศ");
   await tf.locator("input[name=showRating]").check();
-  await tf.locator("#newLogos").setInputFiles([await file(`Acme Hotel ${TAG}.png`, "#333333")]);
   await tf.locator("button[type=submit]").click();
   await expect(ad.locator(".ok-box")).toContainText("บันทึกส่วนความน่าเชื่อถือแล้ว");
+  // โลโก้ลูกค้าจัดการที่หน้าแยก (อัปโหลดทันที แล้วกดบันทึก)
+  await ad.goto("/admin/home/clients");
+  await ad.locator("#cleNew").setInputFiles([await file(`Acme Hotel ${TAG}.png`, "#333333")]);
+  await expect(ad.locator("[data-cle-row]")).toHaveCount(1);
+  await ad.locator("[data-cle-save]").click();
+  await expect(ad.locator(".srp.ok")).toBeVisible();
+  await ad.goto("/admin/home");
   // ลำดับ: ย้าย "ความน่าเชื่อถือ" ขึ้นไปอยู่ถัดจากสไลด์ และซ่อนตัวช่วยเลือกไฟ
   const order = ad.locator("#sectionsForm");
   for (let i = 0; i < 12; i++) {
@@ -662,10 +668,10 @@ test("U30/A30 ความน่าเชื่อถือหน้าแรก
   await expect(page.locator("#slides > *").first()).toBeAttached();
   await expect(page.locator("#prodGrid > *").first()).toBeAttached();
   // ลบโลโก้ → หายจากหน้าแรก
-  await ad.goto("/admin/home");
-  await ad.locator("#trustForm input[name=logoDel0]").check();
-  await ad.locator("#trustForm button[type=submit]").click();
-  await expect(ad.locator(".ok-box")).toContainText("บันทึกส่วนความน่าเชื่อถือแล้ว");
+  await ad.goto("/admin/home/clients");
+  await ad.locator("[data-cle-row] [data-cle-del]").first().click();
+  await ad.locator("[data-cle-save]").click();
+  await expect(ad.locator(".srp.ok")).toBeVisible();
   await page.goto("/");
   await expect(page.locator(".l10-logos img")).toHaveCount(0);
   expect(errors).toEqual([]);

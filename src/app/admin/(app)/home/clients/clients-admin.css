@@ -1,0 +1,68 @@
+/* ===== โลโก้ลูกค้าองค์กร (/admin/home/clients) — ตัวอย่าง .cle-pv ใช้ CSS หน้าร้าน (trust-logos.css) ไม่ผ่าน gen-admin-dark ===== */
+.cle{display:grid;gap:16px;padding-bottom:72px}
+.cle-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cle-kpis>div{background:#FFFFFF;border:1px solid #E3E0D8;padding:12px 16px;display:grid;gap:2px}
+.cle-kpis b{font-size:24px;font-weight:800;line-height:1.1;color:#1C1C1C}
+.cle-kpis span{font-size:12.5px;color:#6B6862}
+.cle-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;align-items:start}
+.cle-box{padding:16px 18px;min-width:0}
+.cle-head{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+.cle-head h3{margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cle-head h3 small,.cle-head>small{font-size:12px;font-weight:400;color:#6B6862}
+.cle-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cle-tools input{height:32px;border:1.5px solid #E3E0D8;padding:0 10px;font:inherit;font-size:13px;min-width:170px;background:#FFFFFF;border-radius:0}
+.cle-err{margin:8px 0 0;font-size:12.5px;font-weight:600;color:#B42318}
+.cle-empty{margin:12px 0 0;font-size:13px;color:#6B6862}
+.cle-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.cle-row{display:grid;grid-template-columns:18px 22px 96px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid #E3E0D8;background:#FFFFFF;transition:border-color .15s,background .15s,opacity .15s}
+.cle-row:hover{border-color:#D6D1C6}
+.cle-row.is-off{background:#FAF9F6}
+.cle-row.is-off .cle-thumb img{opacity:.45}
+.cle-row.is-del{background:#FDF3F1;border-color:#E8A9A1}
+.cle-row.is-del .cle-thumb,.cle-row.is-del .cle-fields{opacity:.4}
+.cle-row.is-drag{opacity:.5;border-style:dashed}
+.cle-handle{cursor:grab;color:#9A948A;font-size:16px;text-align:center;user-select:none}
+.cle-no{font-size:12px;font-weight:700;color:#6B6862;text-align:center}
+.cle-thumb{position:relative;width:96px;height:58px;display:grid;place-items:center;border:1px solid #EFECE5;background:#FFFFFF;padding:4px;cursor:pointer;overflow:hidden}
+.cle-thumb img{max-width:100%;max-height:48px;object-fit:contain}
+.cle-thumb span{position:absolute;inset:auto 0 0;font-size:10.5px;font-weight:600;color:#FFFFFF;background:rgba(20,20,20,.72);padding:2px 0;transform:translateY(100%);transition:transform .15s}
+.cle-thumb:hover span,.cle-thumb:focus-visible span{transform:none}
+.cle-fields{display:grid;gap:4px;min-width:0}
+.cle-fields input{height:30px;width:100%;min-width:0;border:1.5px solid #E3E0D8;background:#FFFFFF;padding:0 8px;font:inherit;font-size:13px;border-radius:0}
+.cle-fields input:focus{border-color:#1C1C1C;outline:none}
+.cle-acts{display:flex;align-items:center;gap:6px}
+.cle-sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;color:#6B6862;user-select:none}
+.cle-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.cle-sw i{position:relative;width:32px;height:18px;border-radius:999px;background:#D6D1C6;transition:background .15s}
+.cle-sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.cle-sw input:checked+i{background:#16A37B}
+.cle-sw input:checked+i::after{transform:translateX(14px)}
+.cle-sw input:focus-visible+i{outline:2px solid #F26B38;outline-offset:2px}
+.cle-sw span{min-width:28px}
+.cle-mv{display:flex;flex-direction:column}
+.cle-mv button{width:26px;height:16px;border:1px solid #E3E0D8;background:#FFFFFF;font-size:11px;line-height:1;cursor:pointer;color:#1C1C1C}
+.cle-mv button:disabled{opacity:.35;cursor:default}
+.cle-del,.cle-undo{height:28px;padding:0 10px;border:1px solid #E3E0D8;background:#FFFFFF;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:#6B6862}
+.cle-del:hover{border-color:#C0392B;color:#C0392B}
+.cle-undo{border-color:#C0392B;color:#C0392B}
+.cle-set{display:grid;gap:10px;position:sticky;top:76px}
+.cle-seg{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center}
+.cle-seg.off{opacity:.45}
+.cle-seg-l{font-size:12.5px;font-weight:600;color:#1C1C1C}
+.cle-seg-b{display:flex;flex-wrap:wrap;gap:4px}
+.cle-seg-b button{height:30px;padding:0 10px;border:1.5px solid #E3E0D8;background:#FFFFFF;font:inherit;font-size:12.5px;cursor:pointer;color:#1C1C1C}
+.cle-seg-b button.on{border-color:#F26B38;background:#FFF6F1;color:#B5461C;font-weight:600}
+.cle-seg-b button:disabled{cursor:default}
+.cle-seg-b select{height:32px;border:1.5px solid #E3E0D8;background:#FFFFFF;padding:0 10px;font:inherit;font-size:13px;min-width:170px}
+.cle-note{margin:4px 0 0;font-size:12px;color:#6B6862}
+.cle-unsaved{font-size:11.5px;font-weight:700;color:#8A5A00;background:#FFF4D6;padding:2px 8px;border-radius:999px}
+.cle-pv{padding:24px 28px 28px;overflow:hidden}
+.cle-pv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.cle-pv .eyebrow{font-size:12px;font-weight:600;letter-spacing:2px;color:#F26B38;margin-bottom:6px}
+.cle-pv .sec-title{margin:0;font-size:26px;line-height:1.3}
+.cle-pv .link-more{font-size:14px;font-weight:600;border-bottom:1.5px solid;padding-bottom:2px}
+.cle-pv-empty{margin:20px 0 0;font-size:13px;color:#A39E94}
+.cle-bar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#FFFFFF;border:1px solid #E3E0D8;box-shadow:0 -6px 18px -12px rgba(0,0,0,.25)}
+.cle-bar>span{margin-right:auto;font-size:12.5px;color:#6B6862}
+@media (max-width:1100px){.cle-cols{grid-template-columns:minmax(0,1fr)}.cle-set{position:static}}
+@media (max-width:640px){.cle-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cle-row{grid-template-columns:18px 72px minmax(0,1fr);grid-template-areas:"h t f" "h a a"}.cle-no{display:none}.cle-handle{grid-area:h}.cle-thumb{grid-area:t;width:72px}.cle-fields{grid-area:f}.cle-acts{grid-area:a;justify-content:flex-end}.cle-seg{grid-template-columns:minmax(0,1fr)}}

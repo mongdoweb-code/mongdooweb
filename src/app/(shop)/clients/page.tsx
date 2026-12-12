@@ -3,7 +3,8 @@
 import type { Metadata } from "next";
 import { getHomeConfig } from "@/lib/home-data";
 import { PageHead } from "../_components/PageHead";
-import "./clients.css";
+import { notFound } from "next/navigation";
+import { TrustLogosView } from "@/components/trust-logos/TrustLogosView";
 
 const TITLE = "ลูกค้าของเรา — มองดูเว็บ";
 const DESCRIPTION = "องค์กร โรงแรม รีสอร์ท และบริษัทที่ไว้วางใจใช้ไฟ LED จากร้านมองดูเว็บ สำหรับงานสระว่ายน้ำ น้ำพุ สวน และอาคาร";
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 
 export default async function ClientsPage() {
   const { trust } = await getHomeConfig();
-  const logos = trust.logos;
+  // ปิดหน้านี้ได้จากหลังบ้าน (โลโก้ลูกค้าองค์กร → หน้า "ลูกค้าของเรา") · แสดงเฉพาะโลโก้ที่เปิดแสดง เป็นตาราง
+  if (!trust.logoStyle.allPage) notFound();
+  const logos = trust.logos.filter((l) => l.show);
   return (
     <main id="main" tabIndex={-1}>
       <PageHead
@@ -29,28 +32,9 @@ export default async function ClientsPage() {
       />
       <div className="container pg-body">
         {logos.length ? (
-          <ul className="cl-grid" aria-label="ลูกค้าองค์กร">
-            {logos.map((l, i) => {
-              const inner = (
-                <>
-                  <span className="cl-box">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- โลโก้ WebP จาก /media */}
-                    <img src={l.url} alt={l.name || "โลโก้ลูกค้า"} loading={i < 10 ? "eager" : "lazy"} decoding="async" />
-                  </span>
-                  {l.name && <span className="cl-nm">{l.name}</span>}
-                </>
-              );
-              return (
-                <li key={i} className="cl-item">
-                  {l.href ? (
-                    <a href={l.href} target={/^https?:/i.test(l.href) ? "_blank" : undefined} rel="noopener">{inner}</a>
-                  ) : (
-                    <span className="cl-link">{inner}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div className="l10-holo hl-plain hl-band-light">
+            <TrustLogosView logos={logos} style={{ ...trust.logoStyle, layout: "grid" }} />
+          </div>
         ) : (
           <div className="pg-empty">
             <b>กำลังรวบรวมรายชื่อลูกค้า</b>

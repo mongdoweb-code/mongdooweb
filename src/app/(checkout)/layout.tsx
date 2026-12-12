@@ -7,6 +7,7 @@ import "./checkout.css";
 import "../(shop)/shop-theme.css";
 import "@/components/select-enhancer/select-enhancer.css";
 import "./checkout-dark.generated.css";
+import "@/components/brand-logo/brand-logo.css";
 
 export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
   // ตัวอักษรเดียวกับหน้าร้าน (ตั้งค่า → ตัวอักษร → หน้าร้าน)

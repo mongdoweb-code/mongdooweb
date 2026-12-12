@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { parseBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 import { BrandEditor } from "./BrandEditor";
+import "@/components/brand-logo/brand-logo.css";
 import "./brand.css";
 
 export const instant = false;
