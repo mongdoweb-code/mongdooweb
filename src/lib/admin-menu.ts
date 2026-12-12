@@ -67,6 +67,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: "posts", href: "/admin/posts", label: "บทความ", icon: "post", group: G4 },
   { key: "search", href: "/admin/search", label: "ค้นหา / คำพ้อง", icon: "search", group: G4 },
   { key: "redirects", href: "/admin/redirects", label: "Redirect / หน้า 404", icon: "redirect", group: G4 },
+  { key: "seo", href: "/admin/settings/seo", label: "SEO และการแชร์ลิงก์", icon: "search", group: G4, ownerOnly: true },
 
   { key: "reports", href: "/admin/reports", label: "รายงานยอดขาย", icon: "report", group: G5 },
   { key: "daily", href: "/admin/reports/daily", label: "ปิดยอดประจำวัน", icon: "cash", group: G5 },

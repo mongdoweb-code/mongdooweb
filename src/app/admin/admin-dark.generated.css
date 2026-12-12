@@ -4599,6 +4599,43 @@ html[data-adm-theme="dark"] .gr-unsaved {
     color: #F1BB55;
     background: #1E1A0E
 }
+/*  src/app/admin/(app)/settings/seo/seo.css  */
+html[data-adm-theme="dark"] .seo-box h3 small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .seo-lbl {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .seo-hint.t-ok {
+    color: #69DD9A
+}
+html[data-adm-theme="dark"] .seo-hint.t-short,
+html[data-adm-theme="dark"] .seo-hint.t-long {
+    color: #E6AF60
+}
+html[data-adm-theme="dark"] .seo-hint.t-empty {
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .seo-help {
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .seo-og>img {
+    border: 1px solid #2B2F37;
+    background: #17191D
+}
+html[data-adm-theme="dark"] .seo-up {
+    color: #E68560
+}
+html[data-adm-theme="dark"] .seo-note {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .seo-bar {
+    background: #1E2127;
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .seo-bar>span {
+    color: #ACA9A4
+}
 /*  src/app/admin/(app)/settings/carriers/carriers.css  */
 html[data-adm-theme="dark"] .cr-bad {
     color: #E76060

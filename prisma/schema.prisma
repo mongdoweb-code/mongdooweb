@@ -501,6 +501,8 @@ model ShopSetting {
   whyUs               Json     @default("{}")
   /// โลโก้และชื่อร้านบนหน้าร้าน (หัวเว็บ · เมนูมือถือ · ท้ายเว็บ · หน้าชำระเงิน · หลังบ้าน) — {} = ค่าเดิม (จุดส้ม + "มองดูเว็บ" + "MONGDOWEB LED") · ดู src/lib/brand.ts
   brand               Json     @default("{}")
+  /// SEO และการแชร์ลิงก์ (/admin/settings/seo) — {} = ข้อความเดิม (src/lib/seo-settings.ts)
+  seo                 Json     @default("{}")
   navMenu        Json     @default("{}") // เมนูหลักหน้าร้าน (src/lib/nav-menu.ts) — {} = เมนูเดิม
   megaPromo      Json     @default("{}") // กล่องแนะนำในเมนูหมวดสินค้า (src/lib/mega-promo.ts) — {} = แบบเดิม
   /// Data Sheet หน้าสินค้า: รูปแบบเริ่มต้น "A" ตารางเรียบ · "B" มืออาชีพ (จัดกลุ่ม + ไฮไลต์) · ตารางเทียบรุ่น (C) เปิด/ปิด
