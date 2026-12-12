@@ -10,6 +10,7 @@ import {
   BRAND_SUB_MAX, BRAND_SUB_SIZE, BRAND_WEIGHTS, HEX_RE, brandHtml, brandUrls, parseBrand, type Brand,
 } from "@/lib/brand";
 import { FileDrop } from "@/components/file-drop/FileDrop";
+import { FillPicker } from "./FillPicker";
 import { notifySave } from "../../../_components/save-notify";
 import { saveBrand } from "../actions";
 
@@ -143,13 +144,17 @@ export function BrandEditor({ init, custom }: { init: Brand; custom: boolean }) 
             <div className="field">
               <label htmlFor="br-name">ชื่อร้านที่แสดงบนเว็บ</label>
               <input id="br-name" value={b.name} maxLength={BRAND_NAME_MAX} onChange={(e) => set({ name: e.target.value })} placeholder={BRAND_DEFAULT.name} data-brand-name />
-              <small>{b.name.trim().length}/{BRAND_NAME_MAX} · ตัวอักษรไล่สี/เคลื่อนไหวตาม “สีไล่ระดับ”</small>
+              <small>{b.name.trim().length}/{BRAND_NAME_MAX} · ตั้งสีด้านล่าง (ค่าเดิม = ตามธีม / “สีไล่ระดับ” ของร้าน)</small>
             </div>
             <div className="field">
               <label htmlFor="br-sub">บรรทัดเล็กใต้ชื่อ (ไม่บังคับ)</label>
               <input id="br-sub" value={b.sub} maxLength={BRAND_SUB_MAX} onChange={(e) => set({ sub: e.target.value })} placeholder="เช่น MONGDOWEB LED" data-brand-sub />
               <small>{b.sub.trim().length}/{BRAND_SUB_MAX} · เว้นว่าง = ไม่แสดง · มือถือซ่อนอัตโนมัติ</small>
             </div>
+          </div>
+          <div className="br-fills">
+            <FillPicker id="name" label="สีชื่อร้าน" value={b.nameFill} sample={view.name} onChange={(f) => set({ nameFill: f })} />
+            <FillPicker id="sub" label="สีบรรทัดเล็ก" value={b.subFill} sample={view.sub || "MONGDOWEB LED"} onChange={(f) => set({ subFill: f })} />
           </div>
           <p className="br-note">ชื่อบนใบเสนอราคา/ใบแจ้งหนี้/ใบเสร็จ ใช้ “ชื่อร้าน (ตามกฎหมาย)” ใน <Link className="link" href="/admin/settings?tab=shop">ตั้งค่าร้าน</Link> แยกกัน</p>
         </section>

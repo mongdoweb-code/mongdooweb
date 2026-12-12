@@ -5950,6 +5950,54 @@ html[data-adm-theme="dark"] .br-seg button.on {
 html[data-adm-theme="dark"] .br-seg button:focus-visible {
     outline: 2px solid #F26B38
 }
+html[data-adm-theme="dark"] .fp {
+    border: 1px solid #2B2F37;
+    background: #1B1D22
+}
+html[data-adm-theme="dark"] .fp-l {
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .fp-row>small {
+    color: #ACA9A4
+}
+html[data-adm-theme="dark"] .fp-shades {
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .fp-pre {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .fp-pre:hover {
+    border-color: #1C1C1C
+}
+html[data-adm-theme="dark"] .fp-pre.on {
+    border-color: #F26B38;
+    background: #291B14
+}
+html[data-adm-theme="dark"] .fp-x {
+    border: 0;
+    background: #1C1C1C;
+    color: #FFFFFF
+}
+html[data-adm-theme="dark"] .fp-ang {
+    border: 1.5px solid #2B2F37;
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .fp-ang.on {
+    border-color: #F26B38;
+    background: #F26B38;
+    color: #FFFFFF
+}
+html[data-adm-theme="dark"] .fp-warn {
+    color: #F1BB55;
+    background: #1E1A0E
+}
+html[data-adm-theme="dark"] .fp-reset {
+    background: none;
+    border: 0
+}
 /*  src/app/admin/(app)/home/clients/clients-admin.css  */
 html[data-adm-theme="dark"] .cle-kpis>div {
     background: #1E2127;

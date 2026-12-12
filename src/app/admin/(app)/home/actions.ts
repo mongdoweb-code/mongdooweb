@@ -254,15 +254,15 @@ export async function saveBrand(f: FormData): Promise<{ ok?: string; error?: str
     return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
   }
   const bad = brandError(raw);
-  if (bad) return { error: bad, field: /favicon/.test(bad) ? "fav" : /สี/.test(bad) ? "color" : /รูป/.test(bad) ? "logo" : /บรรทัดเล็ก/.test(bad) ? "sub" : "name" };
+  if (bad) return { error: bad, field: /สีชื่อร้าน/.test(bad) ? "name-fill" : /สีบรรทัดเล็ก/.test(bad) ? "sub-fill" : /favicon/.test(bad) ? "fav" : /สี/.test(bad) ? "color" : /รูป/.test(bad) ? "logo" : /บรรทัดเล็ก/.test(bad) ? "sub" : "name" };
   const b = parseBrand(raw);
   const before = parseBrand((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { brand: true } }))?.brand);
   await prisma.shopSetting.update({ where: { id: "shop" }, data: { brand: json(b) } });
   const NAMES: Record<string, string> = { name: "ชื่อร้าน", sub: "บรรทัดเล็ก", mark: "สัญลักษณ์", logoKey: "รูปโลโก้", darkKey: "โลโก้พื้นเข้ม", logoH: "ความสูงโลโก้", showText: "ชื่อข้างโลโก้",
     markColor: "สีสัญลักษณ์", icShape: "พื้นหลังไอคอน", icColor: "สีพื้นหลังไอคอน", icPad: "ขนาดพื้นหลังไอคอน", icFx: "เอฟเฟกต์", icLoop: "เล่นเอฟเฟกต์วน",
     layout: "ตำแหน่งไอคอน", footStack: "ท้ายเว็บไอคอนบนชื่อ", gap: "ระยะห่าง", nameSize: "ขนาดชื่อ", nameWeight: "ความหนาชื่อ", subSize: "ขนาดบรรทัดเล็ก", subPos: "ตำแหน่งบรรทัดเล็ก",
-    fav: "favicon", favKey: "รูป favicon", favBg: "พื้น favicon", favShape: "รูปทรง favicon", favPad: "ขอบ favicon" };
-  const changed = (Object.keys(b) as (keyof typeof b)[]).filter((k) => b[k] !== before[k]).map((k) => NAMES[k]);
+    fav: "favicon", favKey: "รูป favicon", favBg: "พื้น favicon", favShape: "รูปทรง favicon", favPad: "ขอบ favicon", nameFill: "สีชื่อร้าน", subFill: "สีบรรทัดเล็ก" };
+  const changed = (Object.keys(b) as (keyof typeof b)[]).filter((k) => JSON.stringify(b[k]) !== JSON.stringify(before[k])).map((k) => NAMES[k]);
   await logAdmin(admin.id, "HOME", `โลโก้และชื่อร้าน: ${changed.length ? [...new Set(changed)].join(", ") : "บันทึก (ไม่มีการเปลี่ยนแปลง)"} · "${b.name}"`);
   refreshStorefront();
   return { ok: "บันทึกโลโก้และชื่อร้านแล้ว — หน้าร้านอัปเดตทันที" };

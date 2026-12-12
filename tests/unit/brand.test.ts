@@ -1,6 +1,6 @@
 // โลโก้และชื่อร้าน (src/lib/brand.ts): ตรวจค่า · HTML ที่ escape · โลโก้พื้นเข้ม · ข้อผิดพลาดก่อนบันทึก
 import assert from "node:assert/strict";
-import { BRAND_DEFAULT, brandError, brandHtml, brandUrls, favSource, parseBrand } from "../../src/lib/brand";
+import { BRAND_DEFAULT, FILL_DEFAULT, brandError, brandHtml, brandUrls, favSource, fillReadability, parseBrand, parseFill } from "../../src/lib/brand";
 
 let n = 0;
 const ok = (v: unknown, m: string) => { assert.ok(v, m); n++; };
@@ -60,4 +60,23 @@ eq(favSource(parseBrand({ fav: "upload", favKey: "brand/2026/12/fav1.webp" })), 
 eq(parseBrand({ favPad: 80, favShape: "hex" }).favPad, 30, "ขอบ favicon ไม่เกิน 30%");
 ok(brandError({ name: "ร้าน", icColor: "red" })?.includes("#RRGGBB"), "สีผิดรูปแบบ");
 ok(brandError({ name: "ร้าน", fav: "upload" })?.includes("favicon"), "favicon อัปโหลดต้องมีรูป");
+
+// สีชื่อร้าน / บรรทัดเล็ก
+eq(parseFill({ mode: "solid" }), FILL_DEFAULT, "สีเดียวไม่มีสี = ค่าเดิม");
+eq(parseFill({ mode: "grad", stops: ["#111111"] }).mode, "default", "ไล่สีต้อง ≥ 2 สี");
+eq(parseFill({ mode: "grad", stops: ["#111111", "bad", "#222222", "#333333", "#444444", "#555555"] }).stops.length, 4, "ไล่สีไม่เกิน 4 สี ตัดค่าผิด");
+const sol = parseBrand({ nameFill: { mode: "solid", color: "#0b57d0" } });
+const sh = brandHtml(sol, brandUrls(sol), "header");
+ok(sh.includes("nf-s") && sh.includes("--nf-c:#0B57D0") && !sh.includes("nf-lt"), "ชื่อร้านสีเดียว");
+ok(!brandHtml(sol, brandUrls(sol), "admin").includes("nf-s"), "หลังบ้านไม่ใช้สีชื่อร้าน");
+ok(brandHtml(parseBrand({ nameFill: { mode: "solid", color: "#FFFFFF" } }), brandUrls(BRAND_DEFAULT), "header").includes("nf-lt"), "สีขาว = อ่านยากบนพื้นสว่าง");
+ok(brandHtml(parseBrand({ nameFill: { mode: "solid", color: "#141414" } }), brandUrls(BRAND_DEFAULT), "footer").includes("nf-dk"), "สีดำ = อ่านยากบนพื้นมืด");
+const gr = parseBrand({ nameFill: { mode: "grad", stops: ["#E8461F", "#FFB547"], angle: 45, anim: true, speed: "fast" }, subFill: { mode: "grad", stops: ["#0B57D0", "#22D3EE"] } });
+const gh = brandHtml(gr, brandUrls(gr), "header");
+ok(gh.includes("nf-g") && gh.includes("nf-anim") && gh.includes("--nf-g:linear-gradient(45deg,#E8461F,#FFB547,#E8461F)") && gh.includes("--nf-sec:3.5s"), "ชื่อร้านไล่สี + ไหล");
+ok(gh.includes("sf-g") && gh.includes("--sf-g:linear-gradient(90deg,#0B57D0,#22D3EE)"), "บรรทัดเล็กไล่สี");
+ok(!brandHtml(gr, brandUrls(gr), "drawer").includes("sf-g"), "เมนูมือถือไม่มีบรรทัดเล็ก → ไม่มีสีบรรทัดเล็ก");
+eq(fillReadability(FILL_DEFAULT), { light: true, dark: true }, "ค่าเดิมอ่านได้เสมอ");
+ok(brandError({ name: "ร้าน", nameFill: { mode: "solid", color: "" } })?.includes("สีชื่อร้าน"), "สีเดียวต้องเลือกสี");
+ok(brandError({ name: "ร้าน", subFill: { mode: "grad", stops: ["#111111"] } })?.includes("อย่างน้อย 2 สี"), "ไล่สีต้อง 2 สี");
 console.log(`brand: ผ่าน ${n} ข้อ`);

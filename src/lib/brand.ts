@@ -7,7 +7,20 @@
 //  - พื้นเข้ม (ท้ายเว็บ, ธีมกลางคืน, แถบเมนูหลังบ้าน) → ใช้ "โลโก้สำหรับพื้นเข้ม" ถ้ามี ไม่มีก็ใช้โลโก้หลัก
 //  - ความสูงโลโก้ 24–64px · มือถือจำกัดไม่เกิน 36px ไม่ให้หัวเว็บสูงเกิน (ใน shop.css)
 
+import { GRAD_PRESETS, contrast } from "./gradient";
+
 export type BrandMark = "dot" | "image" | "none";
+/** สีตัวอักษรชื่อร้าน/บรรทัดเล็ก: ค่าเดิม (ตามธีม/สีไล่ระดับทั้งร้าน) · สีเดียว · ไล่สี (2–4 สี + มุม + ไหล) */
+export type BrandFill = { mode: "default" | "solid" | "grad"; color: string; stops: string[]; angle: number; anim: boolean; speed: "slow" | "normal" | "fast" };
+export const FILL_SPEEDS = { slow: 9, normal: 6, fast: 3.5 } as const;
+export const FILL_DEFAULT: BrandFill = { mode: "default", color: "", stops: ["#E8461F", "#F26B3A", "#FFB547"], angle: 90, anim: false, speed: "normal" };
+/** ชุดไล่สีสำเร็จรูปสำหรับชื่อร้าน (ใช้ชุดเดียวกับ "สีไล่ระดับ" ของร้าน + เพิ่มโทนเข้ม) */
+export const FILL_PRESETS: { key: string; label: string; stops: string[]; angle: number }[] = [
+  ...GRAD_PRESETS.map((g) => ({ key: g.key, label: g.label, stops: g.stops, angle: g.angle })),
+  { key: "night", label: "กลางคืน (น้ำเงินเข้ม–ม่วง)", stops: ["#1E3A8A", "#4338CA", "#7C3AED"], angle: 90 },
+  { key: "fire", label: "ไฟ (แดง–ส้ม)", stops: ["#B91C1C", "#EA580C", "#F59E0B"], angle: 90 },
+  { key: "mono", label: "ถ่าน (ดำ–เทา)", stops: ["#111111", "#4B4B4B", "#111111"], angle: 90 },
+];
 /** พื้นหลังไอคอนโลโก้: วงกลมมีรอยบาก (เดิม) · วงกลม · สี่เหลี่ยมมุมมน · สี่เหลี่ยม · ไม่มี */
 export type BrandShape = "notch" | "circle" | "rounded" | "square" | "none";
 /** เอฟเฟกต์ไอคอนตอนชี้เมาส์ */
@@ -48,6 +61,9 @@ export type Brand = {
   nameWeight: 500 | 600 | 700 | 800;
   subSize: number;
   subPos: "below" | "above";
+  /** สีชื่อร้าน / สีบรรทัดเล็ก */
+  nameFill: BrandFill;
+  subFill: BrandFill;
   /** favicon: ไฟล์เดิม · จากรูปโลโก้หลัก · จากสัญลักษณ์เดิม · อัปโหลดแยก (favKey) */
   fav: BrandFav;
   favKey: string | null;
@@ -65,6 +81,7 @@ export const BRAND_DEFAULT: Brand = {
   name: "มองดูเว็บ", sub: "MONGDOWEB LED", mark: "dot", logoKey: null, darkKey: null, logoH: 40, showText: true,
   markColor: "", icShape: "notch", icColor: "", icPad: 14, icFx: "spin", icLoop: false,
   layout: "left", footStack: false, gap: 10, nameSize: 20, nameWeight: 800, subSize: 11, subPos: "below",
+  nameFill: FILL_DEFAULT, subFill: FILL_DEFAULT,
   fav: "default", favKey: null, favBg: "", favShape: "rounded", favPad: 10,
 };
 export const BRAND_SHAPES: { key: BrandShape; label: string }[] = [
@@ -148,8 +165,52 @@ export function parseBrand(raw: unknown): Brand {
     nameWeight: (BRAND_WEIGHTS as readonly number[]).includes(Number(o.nameWeight)) ? (Number(o.nameWeight) as Brand["nameWeight"]) : D.nameWeight,
     subSize: num(o.subSize, BRAND_SUB_SIZE, D.subSize),
     subPos: o.subPos === "above" ? "above" : "below",
+    nameFill: parseFill(o.nameFill),
+    subFill: parseFill(o.subFill),
     ...favOf(o, logoKey),
   };
+}
+
+/** สีตัวอักษร: สีเดียวต้องมีรหัสสี · ไล่สี 2–4 สี · ค่าผิด = ค่าเดิม */
+export function parseFill(raw: unknown): BrandFill {
+  const o = obj(raw);
+  const D = FILL_DEFAULT;
+  const stops = Array.isArray(o.stops) ? o.stops.map(hex).filter(Boolean).slice(0, 4) : [];
+  const color = hex(o.color);
+  let mode: BrandFill["mode"] = o.mode === "solid" ? "solid" : o.mode === "grad" ? "grad" : "default";
+  if (mode === "solid" && !color) mode = "default";
+  if (mode === "grad" && stops.length < 2) mode = "default";
+  return {
+    mode,
+    color,
+    stops: stops.length >= 2 ? stops : D.stops,
+    angle: num(o.angle, { min: 0, max: 360 }, D.angle),
+    anim: bool(o.anim, false),
+    speed: o.speed === "slow" || o.speed === "fast" ? o.speed : "normal",
+  };
+}
+/** อ่านยากบนพื้นสว่าง (ขาว) / พื้นมืด (#16181C) — ที่นั่นใช้สีเดิมแทนอัตโนมัติ */
+export function fillReadability(f: BrandFill): { light: boolean; dark: boolean } {
+  if (f.mode === "default") return { light: true, dark: true };
+  const cs = f.mode === "solid" ? [f.color] : f.stops;
+  const bad = (bg: string, min: number) => cs.filter((c) => contrast(c, bg) < min).length > cs.length / 2;
+  return { light: !bad("#FFFFFF", 2), dark: !bad("#16181C", 3) };
+}
+/** CSS gradient ของชื่อร้าน (ไหล = แถบไป–กลับ ขยาย 200%) */
+export function fillGradient(f: BrandFill): string {
+  const s = f.anim ? [...f.stops, ...f.stops.slice(0, -1).reverse()] : f.stops;
+  return `linear-gradient(${f.angle}deg,${s.join(",")})`;
+}
+/** คลาส + CSS var ของสีตัวอักษร (p = "nf" ชื่อร้าน / "sf" บรรทัดเล็ก) */
+function fillAttrs(f: BrandFill, p: "nf" | "sf"): { cls: string[]; vars: string[] } {
+  if (f.mode === "default") return { cls: [], vars: [] };
+  const r = fillReadability(f);
+  const cls = [`${p}-${f.mode === "solid" ? "s" : "g"}`];
+  if (!r.light) cls.push(`${p}-lt`);
+  if (!r.dark) cls.push(`${p}-dk`);
+  if (f.mode === "grad" && f.anim) cls.push(`${p}-anim`);
+  const vars = f.mode === "solid" ? [`--${p}-c:${f.color}`] : [`--${p}-g:${fillGradient(f)}`, ...(f.anim ? [`--${p}-sec:${FILL_SPEEDS[f.speed]}s`] : [])];
+  return { cls, vars };
 }
 
 /** favicon: แบบที่ต้องใช้รูปแต่ไม่มีรูป = กลับเป็นไอคอนเดิม */
@@ -173,6 +234,11 @@ export function brandError(raw: Record<string, unknown>): string | null {
   if (name.length > BRAND_NAME_MAX) return `ชื่อร้านยาวเกิน ${BRAND_NAME_MAX} ตัวอักษร`;
   if ((clean(raw.sub, 200) ?? "").length > BRAND_SUB_MAX) return `บรรทัดเล็กยาวเกิน ${BRAND_SUB_MAX} ตัวอักษร`;
   if (raw.mark === "image" && !key(raw.logoKey)) return "เลือกแบบรูปโลโก้แล้ว กรุณาอัปโหลดรูปโลโก้";
+  for (const [k, label] of [["nameFill", "สีชื่อร้าน"], ["subFill", "สีบรรทัดเล็ก"]] as const) {
+    const f = obj(raw[k]);
+    if (f.mode === "solid" && !hex(f.color)) return `${label}: กรุณาเลือกสี`;
+    if (f.mode === "grad" && (!Array.isArray(f.stops) || f.stops.filter((c) => hex(c)).length < 2)) return `${label}: ไล่สีต้องมีอย่างน้อย 2 สี`;
+  }
   for (const [k, label] of [["markColor", "สีสัญลักษณ์"], ["icColor", "สีพื้นหลังไอคอน"], ["favBg", "สีพื้นหลัง favicon"]] as const)
     if (typeof raw[k] === "string" && raw[k] && !HEX_RE.test(String(raw[k]).trim())) return `${label}ต้องเป็นรหัสสีแบบ #RRGGBB`;
   if (raw.fav === "logo" && !key(raw.logoKey)) return "favicon จากรูปโลโก้: กรุณาอัปโหลดรูปโลโก้หลักก่อน";
@@ -232,6 +298,13 @@ export function brandHtml(b: Brand, urls: BrandUrls, place: BrandPlace, opts: { 
   if (b.subSize !== BRAND_DEFAULT.subSize) tv.push(`--sb-fs:${b.subSize}px`);
   const tcls = ["logo-txt"];
   if (tv.length) tcls.push("nm-x");
+  // สีชื่อร้าน/บรรทัดเล็ก (ไม่ใช้กับแถบเมนูหลังบ้าน — พื้นเข้มคงที่)
+  if (place !== "admin") {
+    const nf = fillAttrs(b.nameFill, "nf");
+    const sf = withSub ? fillAttrs(b.subFill, "sf") : { cls: [], vars: [] };
+    tcls.push(...nf.cls, ...sf.cls);
+    tv.push(...nf.vars, ...sf.vars);
+  }
   if (b.subPos === "above" && withSub) tcls.push("sub-top");
   const words = text ? `<div class="${tcls.join(" ")}"${tv.length ? ` style="${tv.join(";")}"` : ""}><span class="logo-name">${esc(b.name)}</span>${withSub ? `<small>${esc(sub)}</small>` : ""}</div>` : "";
   return mark + words;
