@@ -109,6 +109,8 @@ async function renderPages(
     const w = el.offsetWidth,
       h = el.offsetHeight;
     const unlock = lockLines(el);
+    // si-cap = ภาพไม่มีสี/เส้นลิงก์รายการสินค้า (หน้าตาเหมือนพิมพ์)
+    el.classList.add("si-cap");
     try {
       out.push(
         await toCanvas(el, {
@@ -128,6 +130,7 @@ async function renderPages(
         }),
       );
     } finally {
+      el.classList.remove("si-cap");
       unlock();
     }
   }

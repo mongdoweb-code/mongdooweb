@@ -47,7 +47,7 @@ export type EditorInit = {
 type Cust = { id: string; snap: CustSnap; note?: string | null };
 /** price = ราคาขายจริง 1 ชิ้น (รวมราคาลดตามช่วงเวลา) · tiers = ราคาขายส่งตามจำนวน */
 /** cat = หมวด · stock = คงเหลือเมื่อนับสต็อก (null = ไม่นับ) · out = หมด · cost = ต้นทุนต่อหน่วย (ส่งมาเฉพาะเจ้าของร้าน) */
-type Prod = { id: string; sku: string; name: string; unit: string; price: number; service: boolean; off: boolean; tiers?: Tier[]; imgs?: string[]; cat?: string; stock?: number | null; out?: boolean; cost?: number };
+type Prod = { id: string; sku: string; name: string; unit: string; price: number; service: boolean; off: boolean; slug?: string; catOff?: boolean; tiers?: Tier[]; imgs?: string[]; cat?: string; stock?: number | null; out?: boolean; cost?: number };
 /** storage key → ลิงก์รูปขนาดย่อ (เหมือน mediaUrl(key, "sm") ฝั่ง server) */
 const thumb = (key: string) => (/^https:\/\//i.test(key) || key.startsWith("/") ? key : `/media/${key.replace(/\.webp$/, "-sm.webp")}`);
 /** รูปที่จะแสดงของรายการ (key) — "" = ไม่แสดง */
@@ -180,12 +180,16 @@ export function DocEditor({ init, title, back, customers: cust0, products, shop,
     type: v.type, no: init.docNo ?? null, status: init.docNo ? "ISSUED" : "DRAFT", ...(init.reopen ? { revision: init.reopen.rev } : {}), issueDate: v.issueDate, validUntil: v.validUntil, dueDate: v.dueDate, customer: custSnap ?? {},
     items: v.items.map((l, i) => {
       const k = lineImgKey(l, products, shop.shipImg ?? SHIP_LINE_IMG);
-      return { sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, ...safeItems[i], img: k ? thumb(k) : "" };
+      const p = l.productId ? prodById.get(l.productId) : undefined;
+      // ลิงก์รายการ (เหมือน docLineLink ฝั่ง server): ค่าส่ง/บริการ/พิมพ์เอง = ไม่มีลิงก์
+      const open = !!p && !p.off && !p.catOff && !!p.slug;
+      const link = p && !p.service ? { ...(open ? { view: `/product/${p.slug}` } : {}), edit: `/admin/products/${p.id}`, ...(open ? {} : { off: true }) } : undefined;
+      return { sku: l.sku, name: l.name, detail: l.detail, unit: l.unit, ...safeItems[i], img: k ? thumb(k) : "", link };
     }),
     discountSatang: discount, vatMode: v.vatMode, vatRateBp, paymentMethod: v.paymentMethod, paymentTerms: v.paymentTerms, carrier: v.carrier, note: v.note,
     ref: refText, voidReason: "", paidSatang: 0, payRef: "", qr: null, printedAt, shop: applyIssuer(shop, v.issuer ?? null), signDate: v.signDate,
     credit: isCn ? { reason: v.creditReason ?? "", original: init.creditOriginal ?? 0 } : null,
-    signImage: v.signImage, showBank: v.showBank, previewSign: true,
+    signImage: v.signImage, showBank: v.showBank, previewSign: true, links: "admin",
   };
   const overCredit = isCn && init.creditMax !== undefined && t.grand > init.creditMax;
 

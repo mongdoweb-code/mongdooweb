@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { Prisma, type Customer, type DocType, type SalesDocument, type ShopSetting } from "../../generated/prisma/client";
 import { addrText, calcTotals, docDateTime, fromYmd, promptPayPayload, ymdBkk, type DocTypeT } from "@/lib/doc-calc";
 import { applyIssuer, parseIssuer } from "@/lib/doc-issuer";
-import { DOC_META, displayStatus, docFootWebOf, docTaglineOf, isPayBoxStyle, isTaglineStyle, type CustSnap, type DocSt, type DocView, type LabelData, type Sender, type ShopHead } from "@/lib/doc-render";
+import { DOC_META, displayStatus, docFootWebOf, docTaglineOf, isPayBoxStyle, isTaglineStyle, type CustSnap, type DocLine, type DocSt, type DocView, type LabelData, type Sender, type ShopHead } from "@/lib/doc-render";
 import { formatPhone } from "@/lib/format";
 import { customerPhones, formatPhoneEntry } from "@/lib/phones";
 import { mediaUrl } from "@/lib/media";
@@ -91,7 +91,7 @@ export function shopHead(s: ShopSetting): ShopHead {
 export const senderOf = (s: ShopSetting): Sender => ({ name: s.legalName, phone: s.phone, address: s.addressText, logo: (s.logoKey && mediaUrl(s.logoKey)) || DEFAULT_LOGO });
 
 export const DOC_INCLUDE = {
-  items: { orderBy: { sortOrder: "asc" }, include: { product: { select: { images: true } } } },
+  items: { orderBy: { sortOrder: "asc" }, include: { product: { select: { id: true, slug: true, images: true, isActive: true, isService: true, category: { select: { isActive: true } } } } } },
   payments: { orderBy: { paidAt: "asc" }, include: { receipt: { select: { id: true, docNo: true, status: true, isDeposit: true } } } },
   receiptFor: { include: { invoice: { select: { id: true, docNo: true } } } },
   source: { select: { id: true, docNo: true, type: true, status: true, grandSatang: true } },
@@ -123,7 +123,7 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
   return {
     type: d.type, no: d.docNo, status: d.status, issueDate: ymdOf(d.issueDate) || todayYmd(), validUntil: ymdOf(d.validUntil), dueDate: ymdOf(d.dueDate),
     customer: asSnap(d.customerSnapshot),
-    items: d.items.map((i) => ({ sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qtyMilli: i.qtyMilli, priceSatang: i.priceSatang, discountSatang: i.discountSatang, img: docItemImg(i, shipImgUrl(s.shipLineImg, (k) => mediaUrl(k))) })),
+    items: d.items.map((i) => ({ sku: i.sku ?? "", name: i.name, detail: i.detail ?? "", unit: i.unit, qtyMilli: i.qtyMilli, priceSatang: i.priceSatang, discountSatang: i.discountSatang, img: docItemImg(i, shipImgUrl(s.shipLineImg, (k) => mediaUrl(k))), link: docLineLink(i.product) })),
     discountSatang: d.discountSatang, vatMode: d.vatMode, vatRateBp: d.vatRateBp || s.vatRateBp,
     paymentMethod: d.paymentMethod ?? "", paymentTerms: d.paymentTerms ?? "", carrier: d.carrier ?? "", note: d.note ?? "", ref: refLine(d), voidReason: d.voidReason ?? "",
     paidSatang: d.paidSatang, payRef: pay?.reference ?? "",
@@ -136,6 +136,14 @@ export async function toView(d: FullDoc, s: ShopSetting): Promise<DocView> {
     signImage: d.signImage, showBank: d.showBank, signBlank: d.signBlank, showTerms: d.showTerms, showPayBox: d.showPayBox,
     revision: d.revision, editing: d.editingAt ? { reason: d.editReason ?? "" } : null,
   };
+}
+
+/** ลิงก์ของรายการ (หน้าดูเอกสารคลิกรหัส/ชื่อสินค้าได้) — ค่าส่ง/บริการ/พิมพ์เอง/สินค้าที่ถูกลบ = ไม่มีลิงก์
+ *  view = หน้าสินค้าบนเว็บ (เฉพาะสินค้าที่เปิดขายในหมวดที่เปิดอยู่) · edit = หน้าแก้ไขสินค้าหลังบ้าน */
+export function docLineLink(p: { id: string; slug: string; isActive: boolean; isService: boolean; category: { isActive: boolean } | null } | null | undefined): DocLine["link"] {
+  if (!p || p.isService) return undefined;
+  const open = p.isActive && p.category?.isActive !== false;
+  return { ...(open ? { view: `/product/${p.slug}` } : {}), edit: `/admin/products/${p.id}`, ...(open ? {} : { off: true }) };
 }
 
 /** รูปหน้ารายการ: "" = ไม่แสดง · key ที่เลือกเอง · ไม่ได้เลือก = รูปแรกของสินค้า (ขนาดย่อ) · ค่าส่งไม่มีรูป = รถขนส่ง */

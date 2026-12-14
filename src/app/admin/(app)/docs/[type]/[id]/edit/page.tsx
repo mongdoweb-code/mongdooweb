@@ -92,7 +92,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
   }
   const [customers, products] = await Promise.all([
     prisma.customer.findMany({ orderBy: { code: "desc" }, take: 3000 }),
-    prisma.product.findMany({ orderBy: [{ isActive: "desc" }, { isService: "desc" }, { name: "asc" }], select: { id: true, sku: true, name: true, unit: true, priceSatang: true, salePriceSatang: true, saleStartsAt: true, saleEndsAt: true, tierPrices: true, isService: true, isActive: true, images: true, trackStock: true, stock: true, inStock: true, costSatang: true, category: { select: { nameTh: true } } }, take: 5000 }),
+    prisma.product.findMany({ orderBy: [{ isActive: "desc" }, { isService: "desc" }, { name: "asc" }], select: { id: true, sku: true, name: true, unit: true, priceSatang: true, salePriceSatang: true, saleStartsAt: true, saleEndsAt: true, tierPrices: true, isService: true, isActive: true, images: true, trackStock: true, stock: true, inStock: true, costSatang: true, slug: true, category: { select: { nameTh: true, isActive: true } } }, take: 5000 }),
   ]);
   return (
     <DocEditor
@@ -104,7 +104,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       products={products.map((p) => {
         const tiers = parseTiers(p.tierPrices);
         return {
-          id: p.id, sku: p.sku, name: p.name, unit: p.unit, price: unitPriceSatang(p), service: p.isService, off: !p.isActive, cat: p.category.nameTh,
+          id: p.id, sku: p.sku, name: p.name, unit: p.unit, price: unitPriceSatang(p), service: p.isService, off: !p.isActive, cat: p.category.nameTh, slug: p.slug, ...(p.category.isActive ? {} : { catOff: true }),
           // stock: จำนวนคงเหลือเมื่อนับสต็อก · null = ไม่นับ · out = หมด
           stock: p.isService ? null : p.trackStock ? p.stock : null, out: !p.isService && (p.trackStock ? p.stock <= 0 : !p.inStock),
           ...(owner && p.costSatang != null ? { cost: p.costSatang } : {}),

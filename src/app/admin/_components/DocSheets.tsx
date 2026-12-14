@@ -46,7 +46,14 @@ export function DocSheets({ view, copies = [], fit = false, onPages }: { view: D
     return () => ro.disconnect();
   }, [fit]);
 
-  if (!fit) return <div className="pp-sheets" dangerouslySetInnerHTML={{ __html: html }} />;
+  // ลิงก์รายการสินค้า: Ctrl/⌘+คลิก = เปิดหน้าแก้ไขสินค้า (หลังบ้าน) แทนหน้าร้าน · คลิกปกติ = ลิงก์ตามปกติ (แท็บใหม่)
+  const onClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a.ln-a[data-edit]");
+    if (!a || !(e.ctrlKey || e.metaKey) || e.button !== 0) return;
+    e.preventDefault();
+    window.open(a.dataset.edit!, "_blank", "noopener");
+  };
+  if (!fit) return <div className="pp-sheets" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />;
   const wrapped = html.replace(/<div class="sheet"/g, '</div><div class="pv-sheet"><div class="sheet"').replace(/^<\/div>/, "") + (html ? "</div>" : "");
-  return <div ref={box} className="pv-sheets" style={{ ["--s" as string]: scale.toFixed(4) }} dangerouslySetInnerHTML={{ __html: wrapped }} />;
+  return <div ref={box} className="pv-sheets" onClick={onClick} style={{ ["--s" as string]: scale.toFixed(4) }} dangerouslySetInnerHTML={{ __html: wrapped }} />;
 }

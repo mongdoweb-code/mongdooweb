@@ -37,7 +37,7 @@ export default async function DocViewPage({ params, searchParams }: PageProps<"/
   if (!d) notFound();
   if (d.type !== type) redirect(docPath(d));
   const s = await getSettings();
-  const view = { ...(await toView(d, s)), online: await onlineQrFor(d, s.quoteOnlineQr) };
+  const view = { ...(await toView(d, s)), online: await onlineQrFor(d, s.quoteOnlineQr), links: "admin" as const };
   const today = todayYmd();
   const st = statusOf(d, today);
   const [stl, stc] = DOC_ST[st];
