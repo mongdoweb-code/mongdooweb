@@ -206,6 +206,17 @@ a.ar-kpi:hover{border-top-color:var(--c-ink)}
 .ar-kpi.ar-d90p b{color:var(--st-rej)}
 .ar-kpi.zero b{color:var(--c-muted)}
 .ar-tbl td{vertical-align:top}
+/* มือถือ: ช่วงอายุหนี้แสดงเป็นบรรทัด "ป้าย ··· ยอด" เฉพาะช่วงที่มียอด (เดิมเป็นขีด — เรียงกันโดยไม่มีป้าย) */
+@media (max-width:860px){
+  .ar-tbl tbody tr{grid-template-columns:minmax(0,1fr)!important}
+  .ar-tbl tbody td{grid-column:1/-1!important;grid-row:auto!important}
+  .ar-tbl td.ar-b.ar-empty{display:none!important}
+  .ar-tbl td.ar-b,.ar-tbl td.ar-tot{display:flex!important;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+  .ar-tbl td.ar-b::before,.ar-tbl td.ar-tot::before{content:attr(data-l);color:var(--c-muted,#6B675F);font-size:13px;font-weight:500}
+  .ar-tbl td.ar-tot{border-top:1px dashed var(--c-line);padding-top:6px!important}
+  .ar-tbl td.ar-ac .row-acts{justify-content:flex-end}
+  .ar-tbl tfoot{display:none}
+}
 .ar-inv summary{cursor:pointer;font-size:12px;color:var(--c-muted);margin-top:4px}
 .ar-inv ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:12px}
 .owe{color:var(--st-rej)}

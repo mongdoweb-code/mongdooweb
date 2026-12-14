@@ -214,13 +214,13 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
                   </tr>
                 )}
                 <tr className={`ds-${st}${st === "void" ? " row-off" : ""}${d.pinnedAt ? " is-pinned" : ""}`} data-st={st} data-pinned={d.pinnedAt ? "" : undefined}>
-                  <td>
+                  <td className="dc-no">
                     <Link className="row-link" href={href}>
                       <b className={d.docNo ? "num" : "draft-no"}>{d.docNo ?? "ฉบับร่าง"}</b>{d.pinnedAt && <span className="pinned-tag">★ ปักไว้</span>}
                       <span className="sub">{d.issueDate ? docDate(ymdBkk(d.issueDate), era) : `สร้าง ${docDate(ymdBkk(d.createdAt), era)}`} · {d._count.items} รายการ</span>
                     </Link>
                   </td>
-                  <td>
+                  <td className="dc-cu">
                     {/* ชื่อลูกค้าคลิกเปิดเอกสารได้เหมือนเลขที่ */}
                     <Link className="row-link" href={href} tabIndex={-1}>
                       <b className="dl-cust" title={d.customer?.name ?? undefined}>{d.customer?.name ?? "—"}</b>{d.customer && !d.internalNote && <span className="sub">รหัส {d.customer.code}</span>}
@@ -235,15 +235,15 @@ export default async function DocsListPage({ params, searchParams }: PageProps<"
                       </form>
                     )}
                   </td>
-                  <td className="num" style={{ fontSize: 13.5 }}>{c4}</td>
-                  <td className="r num"><b style={st === "void" ? { textDecoration: "line-through" } : undefined}>{money(d.grandSatang)}</b></td>
-                  <td>
+                  <td className="num dc-c4" style={{ fontSize: 13.5 }}>{c4}</td>
+                  <td className="r num dc-tot"><b style={st === "void" ? { textDecoration: "line-through" } : undefined}>{money(d.grandSatang)}</b></td>
+                  <td className="dc-st">
                     <div className="st-cell">
                       <span className={`dst dst-${stc} ds-${st}`}>{stl}</span>
                       <WorkTag id={d.id} state={d.workState} note={d.workNote} by={d.workBy?.displayName} at={d.workAt ? docDateTime(d.workAt, era) : null} label={`${meta.th.split(" /")[0]} ${d.docNo ?? "ฉบับร่าง"}`} suggest={noteTags} />
                     </div>
                   </td>
-                  <td className="r">
+                  <td className="r dc-ac">
                     <DocActions d={d} href={href} label={`${meta.th.split(" /")[0]} ${d.docNo ?? "ฉบับร่าง"}`} />
                   </td>
                 </tr>

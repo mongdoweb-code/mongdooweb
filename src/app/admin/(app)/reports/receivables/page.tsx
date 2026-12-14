@@ -88,10 +88,10 @@ export default async function ReceivablesPage({ searchParams }: PageProps<"/admi
                     </details>
                   </td>
                   {AGE_BUCKETS.map((b) => (
-                    <td key={b.key} className={`r num${c.buckets[b.key] && b.key !== "current" ? " owe" : ""}`}>{c.buckets[b.key] ? baht(c.buckets[b.key]) : <span className="sub">—</span>}</td>
+                    <td key={b.key} data-l={b.label} className={`r num ar-b${c.buckets[b.key] ? (b.key !== "current" ? " owe" : "") : " ar-empty"}`}>{c.buckets[b.key] ? baht(c.buckets[b.key]) : <span className="sub">—</span>}</td>
                   ))}
-                  <td className="r num"><b>{baht(c.total)}</b></td>
-                  <td className="r">
+                  <td className="r num ar-tot" data-l="รวมค้าง"><b>{baht(c.total)}</b></td>
+                  <td className="r ar-ac">
                     <div className="row-acts">
                       <CopyButton className="ra ra-dup" text={reminder(c)} label={`คัดลอกข้อความทวงหนี้ ${c.name}`} done="คัดลอกข้อความทวงแล้ว — วางใน LINE ได้เลย">{Icons.copy}</CopyButton>
                       {c.id && <Link className="ra ra-view" href={`/admin/customers/${c.id}`} data-tip="ดูลูกค้า" aria-label={`ดูลูกค้า ${c.name}`}>{Icons.eye}</Link>}
