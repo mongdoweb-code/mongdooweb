@@ -3241,6 +3241,15 @@ html[data-adm-theme="dark"] .dl-note {
     border: 1px solid #49411F;
     color: #F1C755
 }
+html[data-adm-theme="dark"] .de-cust-note {
+    background: #1E1B0E;
+    border: 1px solid #49411F;
+    border-left: 4px solid #E5B800;
+    color: #F1D255
+}
+html[data-adm-theme="dark"] .de-cust-note strong {
+    color: #F1C855
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;
@@ -6238,6 +6247,25 @@ html[data-adm-theme="dark"] .de-qc {
 }
 html[data-adm-theme="dark"] .de-qc-head small {
     color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .cuf-note {
+    background: #1E1B0E;
+    border: 1px solid #49411F;
+    border-left: 4px solid #E5B800
+}
+html[data-adm-theme="dark"] .cuf-note label {
+    color: #F1C855
+}
+html[data-adm-theme="dark"] .cuf-note-tag {
+    background: #17150B;
+    color: #F1C755
+}
+html[data-adm-theme="dark"] .cuf-note textarea {
+    background: #282613;
+    border-color: #484022
+}
+html[data-adm-theme="dark"] .cuf-note small.cuf-hint {
+    color: #D9BF6E
 }
 /*  src/app/admin/(app)/expenses/expenses.css  */
 html[data-adm-theme="dark"] .xp-form .field input.bad,

@@ -99,7 +99,7 @@ export default async function DocEditPage({ params, searchParams }: PageProps<"/
       init={init}
       title={id === "new" ? `สร้าง${DOC_META[type].th.split(" /")[0]}` : sameNo && init.reopen ? `แก้ไข${DOC_META[type].th.split(" /")[0]} ${sameNo} (ออกใหม่เลขที่เดิม)` : sameNo ? `แก้ไข${DOC_META[type].th.split(" /")[0]} ${sameNo}` : `แก้ไข${DOC_META[type].th.split(" /")[0]} (ฉบับร่าง)`}
       back={id === "new" ? `/admin/docs/${type}` : `/admin/docs/${type}/${id}`}
-      customers={customers.map((c) => ({ id: c.id, snap: custSnapshot(c) }))}
+      customers={customers.map((c) => ({ id: c.id, snap: custSnapshot(c), note: c.note }))}
       // ราคาตั้งต้น = ราคาขายจริง (ราคาลดตามช่วงเวลา) + ราคาขายส่งตามจำนวน — แก้ได้ในตัวแก้ไข
       products={products.map((p) => {
         const tiers = parseTiers(p.tierPrices);

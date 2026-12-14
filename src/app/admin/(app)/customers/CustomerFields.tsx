@@ -10,12 +10,15 @@ export type CustomerFieldValues = {
   kind: "PERSON" | "COMPANY"; name: string; taxId: string; branchType: "hq" | "branch"; branchNo: string; contactName: string;
   phones: string[]; fax: string; email: string;
   addressLine: string; subdistrict: string; district: string; province: string; postalCode: string;
+  /** โน้ตภายในร้าน — แสดงเฉพาะหลังบ้าน ไม่พิมพ์ลงเอกสาร */
+  note: string;
 };
 
 export const EMPTY_CUSTOMER: CustomerFieldValues = {
   kind: "PERSON", name: "", taxId: "", branchType: "hq", branchNo: "", contactName: "", phones: [], fax: "", email: "",
-  addressLine: "", subdistrict: "", district: "", province: "", postalCode: "",
+  addressLine: "", subdistrict: "", district: "", province: "", postalCode: "", note: "",
 };
+export const NOTE_MAX = 1000;
 
 const KIND_LABEL = { mobile: "มือถือ", landline: "บ้าน/สำนักงาน", hotline: "เบอร์สั้น/ศูนย์บริการ", intl: "ต่างประเทศ" } as const;
 
@@ -108,6 +111,7 @@ export function CustomerFields({ v, bad, idp }: { v: CustomerFieldValues; bad: (
   const [tax, setTax] = useState(v.taxId);
   const [fax, setFax] = useState(v.fax);
   const [email, setEmail] = useState(v.email);
+  const [note, setNote] = useState(v.note);
   const id = (k: string) => (idp === "c-" ? `c-${k}` : `qc${k[0].toUpperCase()}${k.slice(1)}`);
   const taxDigits = tax.replace(/\D/g, "");
   const taxMsg = !taxDigits ? "" : taxDigits.length !== 13 ? `ต้องมี 13 หลัก (ตอนนี้ ${taxDigits.length})` : isValidThaiTaxId(taxDigits) ? "✓ เลขถูกต้อง" : "หลักสุดท้ายไม่ถูกต้อง — ตรวจเลขอีกครั้ง";
@@ -148,6 +152,15 @@ export function CustomerFields({ v, bad, idp }: { v: CustomerFieldValues; bad: (
           {isCo && branchType === "branch"
             ? inp("branchNo", "เลขที่สาขา (5 หลัก)", { inputMode: "numeric", maxLength: 5, placeholder: "00001" })
             : isCo ? <div className="field cuf-spacer" aria-hidden="true" /> : null}
+        </div>
+        <div className="field cuf-note" data-cu-note>
+          <label htmlFor={id("note")}>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+            โน้ตภายในร้าน <span className="cuf-note-tag">ลูกค้าไม่เห็น</span>
+          </label>
+          <textarea id={id("note")} name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={NOTE_MAX}
+            placeholder="เช่น ลูกค้าประจำ · ขอส่วนลด 5% · ต้องมีใบกำกับภาษีทุกครั้ง · โอนก่อนส่งเท่านั้น" className={cls("note")} />
+          <small className="cuf-hint">ใช้ในหลังบ้านเท่านั้น ไม่พิมพ์ลงใบเสนอราคา/ใบแจ้งหนี้/ใบเสร็จ<span className="cuf-note-n" aria-live="polite">{note.length}/{NOTE_MAX}</span></small>
         </div>
       </section>
 
