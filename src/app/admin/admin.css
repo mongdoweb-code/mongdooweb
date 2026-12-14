@@ -917,6 +917,17 @@ nav > span:first-of-type .nav-grp{margin-top:0}
 .sh-tbl .it-img{flex:0 0 12mm;width:12mm;height:12mm;border:.2mm solid #d4d4d4;border-radius:1.2mm;background:#fff;overflow:hidden;display:grid;place-items:center}
 .sh-tbl .it-img:empty{border-style:dashed;border-color:#e2e2e2}
 .sh-tbl .it-img img{width:100%;height:100%;object-fit:contain}
+/* ลิงก์รายการสินค้า (หน้าดูเอกสาร): ตัวอักษรปกติจนชี้แถว → แถวส้มอ่อน + เส้นประ + ↗ · ไม่เปลี่ยนขนาด/ระยะของแถว (การแบ่งหน้าเหมือนเดิม) */
+.sh-tbl .ln-a{color:inherit;text-decoration:none;border-radius:.6mm;outline-offset:.6mm}
+.sh-tbl .ln-ext{display:inline-block;margin-left:1.2mm;padding:0 1mm;border:.2mm solid #F5C3A8;border-radius:.8mm;background:#fff;color:#C2410C;font-size:6.8pt;line-height:1.5;font-weight:600;vertical-align:.25mm;visibility:hidden}
+.sh-tbl tr.ln-row td{transition:background-color .12s}
+.sh-tbl tr.ln-row:hover td,.sh-tbl tr.ln-row:focus-within td{background:#FFF6F0}
+.sh-tbl tr.ln-row:hover .ln-a,.sh-tbl .ln-a:focus-visible{color:#C2410C;text-decoration:underline dotted;text-decoration-thickness:.25mm;text-underline-offset:.8mm;cursor:pointer}
+.sh-tbl tr.ln-row:hover .ln-ext,.sh-tbl tr.ln-row:focus-within .ln-ext{visibility:visible}
+.sh-tbl .ln-a:focus-visible{outline:.4mm solid #F26B38}
+@media (hover:none){.sh-tbl .ln-a{text-decoration:underline dotted #C9C9C9;text-underline-offset:.8mm}}
+.si-cap.sheet .sh-tbl tr.ln-row td{background:none!important}.si-cap.sheet .sh-tbl .ln-a{color:inherit!important;text-decoration:none!important}.si-cap.sheet .sh-tbl .ln-ext{visibility:hidden!important}
+@media print{.sh-tbl tr.ln-row td{background:none!important}.sh-tbl .ln-a{color:inherit!important;text-decoration:none!important}.sh-tbl .ln-ext{display:none!important}}
 .sh-sign .sg-date{display:inline;font-weight:600;color:#161616}
 .sh-tbl .w-no{width:10mm}.sh-tbl .w-sku{width:33mm}.sh-tbl .w-unit{width:13mm}.sh-tbl .w-price{width:21mm}.sh-tbl .w-qty{width:15mm}.sh-tbl .w-disc{width:17mm}.sh-tbl .w-amt{width:24mm}
 .sh-tbl .w-chk{width:16mm}

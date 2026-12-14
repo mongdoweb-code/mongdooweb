@@ -29,7 +29,11 @@ export type CustSnap = {
 /** เอกสารที่พิมพ์รูปสินค้าหน้ารายการ — ใบเสนอราคาเท่านั้น (IV/RC/CN/DO = ตัวอักษรล้วนแบบเอกสารบัญชีสากล) */
 export const docShowsImages = (type: string) => type === "QUOTATION";
 /** img = ลิงก์รูปหน้ารายการ (ว่าง = ไม่แสดง) */
-export type DocLine = { sku: string; name: string; detail: string; unit: string; qtyMilli: number; priceSatang: number; discountSatang: number; img?: string };
+export type DocLine = {
+  sku: string; name: string; detail: string; unit: string; qtyMilli: number; priceSatang: number; discountSatang: number; img?: string;
+  /** สินค้าในระบบ: view = หน้าสินค้าบนเว็บ (ไม่มี = ปิดการขาย) · edit = หน้าแก้ไขหลังบ้าน · off = ปิดการขาย — ใช้เมื่อ DocView.links เท่านั้น */
+  link?: { view?: string; edit?: string; off?: boolean };
+};
 export type ShopHead = {
   name: string; address: string; phone: string; line: string; email: string; taxId: string; branch: string; logo: string;
   era: "AD" | "BE"; showSignature: boolean; banks: { code?: string; name: string; account: string; holder: string }[]; promptpayName: string;
@@ -75,6 +79,9 @@ export type DocView = {
   revision?: number; editing?: { reason: string } | null;
   /** แสดงสำเนาฉบับก่อนแก้ไขจากประวัติ (ลายน้ำ "ฉบับก่อนแก้ไข") */
   oldCopy?: { reason: string } | null;
+  /** คลิกรหัส/ชื่อสินค้าได้: admin = หน้าดูเอกสาร/ตัวอย่างในตัวแก้ไข (หน้าร้าน + Ctrl/⌘ = แก้ไขสินค้า) · public = ลูกค้าเปิดผ่านลิงก์ (หน้าร้านเท่านั้น)
+   *  ไม่ระบุ = ไม่มีลิงก์ (หน้าพิมพ์) */
+  links?: "admin" | "public";
 };
 
 /** รูปแบบกล่อง "ช่องทางชำระเงิน" (ตั้งค่าร้าน → เอกสารขาย): A กะทัดรัด · B บัญชีวางคู่กัน · C มินิมอลไม่มีกรอบ */
@@ -272,13 +279,36 @@ export function buildDocParts(d: DocView): DocParts {
   const thead = isDo
     ? `<thead><tr><th class="c w-no">ลำดับ</th><th class="w-sku">รหัสสินค้า</th><th>รายการสินค้า</th><th class="n w-qty">จำนวน</th><th class="w-unit">หน่วย</th><th class="c w-chk">ตรวจรับ</th></tr></thead>`
     : `<thead><tr><th class="c w-no">ลำดับ</th><th class="w-sku">รหัสสินค้า</th><th>รายการสินค้า</th><th class="w-unit">หน่วย</th><th class="n w-price">ราคาขาย/บาท</th><th class="n w-qty">จำนวน</th>${hasDisc ? '<th class="n w-disc">ส่วนลด</th>' : ""}<th class="n w-amt">ราคารวม/บาท</th></tr></thead>`;
-  const nameCell = (it: DocLine) => `<td class="nm"><div class="nm-row">${imgCell(it)}<div>${nl2br(it.name) || '<span class="ph-txt">(ไม่มีชื่อรายการ)</span>'}${it.detail && !plain ? `<small>${nl2br(it.detail)}</small>` : ""}</div></div></td>`;
+  // ลิงก์รายการ (แบบ A): หน้าดูเอกสาร → หน้าสินค้าบนเว็บในแท็บใหม่ · Ctrl/⌘+คลิก = แก้ไขสินค้า (หลังบ้าน) · ปิดการขาย = ไปหน้าแก้ไขเลย
+  // แสดงเป็นตัวอักษรปกติ เห็นเป็นลิงก์เมื่อชี้แถว — หน้าตาเอกสาร/ไฟล์ภาพเหมือนเดิม · หน้าพิมพ์ไม่ส่ง links = ไม่มีลิงก์
+  const linkOf = (it: DocLine) => {
+    const l = it.link;
+    if (!d.links || !l) return null;
+    if (d.links === "public") return l.view ? { href: l.view, edit: "", off: false } : null;
+    const href = l.view ?? l.edit;
+    return href ? { href, edit: l.view ? l.edit ?? "" : "", off: !!l.off } : null;
+  };
+  const tipOf = (k: NonNullable<ReturnType<typeof linkOf>>) =>
+    d.links === "public" ? "ดูสินค้านี้บนเว็บ (แท็บใหม่)" : k.off ? "สินค้าปิดการขาย — เปิดหน้าแก้ไขสินค้า (แท็บใหม่)" : `เปิดหน้าสินค้า (แท็บใหม่)${k.edit ? " · Ctrl+คลิก = แก้ไขสินค้า" : ""}`;
+  const aOpen = (k: NonNullable<ReturnType<typeof linkOf>>, cls: string) =>
+    `<a class="ln-a ${cls}" href="${esc(k.href)}" target="_blank" rel="noopener" title="${esc(tipOf(k))}"${k.edit ? ` data-edit="${esc(k.edit)}"` : ""}>`;
+  const skuCell = (it: DocLine) => {
+    const k = linkOf(it);
+    return `<td class="sku">${k && it.sku ? `${aOpen(k, "ln-sku")}${esc(it.sku)}</a>` : esc(it.sku)}</td>`;
+  };
+  const trOpen = (it: DocLine) => (linkOf(it) ? '<tr class="ln-row">' : "<tr>");
+  const nameCell = (it: DocLine) => {
+    const k = linkOf(it);
+    const nm = nl2br(it.name) || '<span class="ph-txt">(ไม่มีชื่อรายการ)</span>';
+    const main = k ? `${aOpen(k, "ln-nm")}${nm}<span class="ln-ext" aria-hidden="true">${k.off ? "ปิดการขาย" : "↗"}</span></a>` : nm;
+    return `<td class="nm"><div class="nm-row">${imgCell(it)}<div>${main}${it.detail && !plain ? `<small>${nl2br(it.detail)}</small>` : ""}</div></div></td>`;
+  };
   const rows = isDo
     ? d.items.length
-      ? d.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td class="sku">${esc(it.sku)}</td>${nameCell(it)}<td class="n">${qtyShow(it.qtyMilli)}</td><td>${esc(it.unit)}</td><td class="c"><span class="chk-box"></span></td></tr>`)
+      ? d.items.map((it, i) => `${trOpen(it)}<td class="c">${i + 1}</td>${skuCell(it)}${nameCell(it)}<td class="n">${qtyShow(it.qtyMilli)}</td><td>${esc(it.unit)}</td><td class="c"><span class="chk-box"></span></td></tr>`)
       : ['<tr class="empty-row"><td colspan="6">ยังไม่มีรายการสินค้า</td></tr>']
     : d.items.length
-    ? d.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td class="sku">${esc(it.sku)}</td>${nameCell(it)}<td>${esc(it.unit)}</td>
+    ? d.items.map((it, i) => `${trOpen(it)}<td class="c">${i + 1}</td>${skuCell(it)}${nameCell(it)}<td>${esc(it.unit)}</td>
       <td class="n">${money(it.priceSatang)}</td><td class="n">${qtyShow(it.qtyMilli)}</td>${hasDisc ? `<td class="n">${it.discountSatang ? money(it.discountSatang) : ""}</td>` : ""}<td class="n">${money(lineSatang(it))}</td></tr>`)
     : [`<tr class="empty-row"><td colspan="${hasDisc ? 8 : 7}">ยังไม่มีรายการสินค้า</td></tr>`];
 

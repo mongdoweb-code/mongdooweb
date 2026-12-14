@@ -22,6 +22,6 @@ export default async function CustomerReceiptPage({ params, searchParams }: Page
   const d = await getPublicReceipt(id, tokenOf(sp));
   if (!d) notFound();
   // ลูกค้าไม่เห็นลายน้ำ "กำลังแก้ไข" (ภายในร้าน) — เห็นฉบับเดิมจนกว่าร้านจะออกใหม่
-  const view = { ...(await toView(d, await getSettings())), editing: null };
+  const view = { ...(await toView(d, await getSettings())), editing: null, links: "public" as const };
   return <CustomerDoc view={view} voided={d.status === "VOID"} />;
 }
