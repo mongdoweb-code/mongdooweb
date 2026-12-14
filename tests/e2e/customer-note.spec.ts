@@ -66,3 +66,16 @@ test("ใบเสนอราคา: + ลูกค้าใหม่ มีช
   await expect(page.locator("[data-cust-note]" + V)).toContainText(NOTE1);
   await expect(page.locator(".sheet" + V).first()).not.toContainText(NOTE1);
 });
+
+test("รายชื่อลูกค้า: โน้ตใต้ชื่อ (1 บรรทัด + ข้อความเต็มใน title) · ค้นหาด้วยคำในโน้ตได้", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page);
+  await page.goto(`/admin/customers?q=${encodeURIComponent(`ขอใบกำกับทุกครั้ง ${TAG}`)}`);
+  const row = page.locator("tbody tr", { hasText: N1 });
+  await expect(row).toHaveCount(1);
+  const pill = row.locator("[data-cu-list-note]");
+  await expect(pill).toContainText(NOTE1);
+  await expect(pill).toHaveAttribute("title", new RegExp(NOTE1));
+  const h = await pill.evaluate((el) => el.getBoundingClientRect().height);
+  expect(h).toBeLessThan(24);
+});

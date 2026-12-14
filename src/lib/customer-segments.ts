@@ -104,7 +104,7 @@ function baseWhere(f: SegmentFilter): Prisma.CustomerWhereInput {
   if (f.q)
     and.push({
       OR: [
-        { name: { contains: f.q, mode: "insensitive" } }, { code: f.q }, { contactName: { contains: f.q, mode: "insensitive" } }, { email: { contains: f.q, mode: "insensitive" } },
+        { name: { contains: f.q, mode: "insensitive" } }, { code: f.q }, { contactName: { contains: f.q, mode: "insensitive" } }, { email: { contains: f.q, mode: "insensitive" } }, { note: { contains: f.q, mode: "insensitive" } },
         { tags: { has: f.q } }, ...(d.length >= 3 ? [{ phone: { contains: d } }, { taxId: { contains: d } }] : []), ...(d.length >= 9 ? [{ phones: { has: d } }] : []),
       ],
     });

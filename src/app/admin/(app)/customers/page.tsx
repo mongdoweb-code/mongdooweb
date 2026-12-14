@@ -121,7 +121,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
           <form className="search" action="/admin/customers" role="search">
             {Object.entries({ ...f, q: "" }).filter(([, v]) => v && v !== "code").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <label className="sr-only" htmlFor="cq">ค้นหาลูกค้า</label>
-            <input id="cq" name="q" type="search" defaultValue={f.q} placeholder="ชื่อ, รหัส, เบอร์โทร, เลขผู้เสียภาษี, แท็ก" />
+            <input id="cq" name="q" type="search" defaultValue={f.q} placeholder="ชื่อ, รหัส, เบอร์โทร, เลขผู้เสียภาษี, แท็ก, โน้ต" />
           </form>
         </div>
         <details className="seg-box" open={seg}>
@@ -176,6 +176,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
                       <div>
                         <Link className="row-link" href={`/admin/customers/${c.id}`}><b>{c.name}</b></Link>
                         <span className="sub"><span className="num cu-code">{c.code} · </span><span className={`cux-kind ${c.kind === "COMPANY" ? "co" : "pe"}`}>{c.kind === "COMPANY" ? "นิติบุคคล" : "บุคคล"}</span>{c.kind === "COMPANY" ? ` ${c.branch ?? "สำนักงานใหญ่"}` : ""}{c.taxId ? ` · ${c.taxId}` : ""}</span>
+                        {c.note && <span className="dl-note cux-note" data-cu-list-note title={`โน้ตภายในร้าน (ลูกค้าไม่เห็น): ${c.note}`}>📝 {c.note.replace(/\s+/g, " ")}</span>}
                         {c.marketingOptOut && <span className="dst dst-bad cu-optout" title="คัดค้านการตลาด (PDPA) — ไม่อยู่ในไฟล์บรอดแคสต์">ไม่รับข่าวสาร</span>}
                         {c.tags.length > 0 && <span className="cu-tags">{c.tags.map((t) => <span key={t} className="tag-chip sm">{t}</span>)}</span>}
                       </div>

@@ -93,3 +93,5 @@ a.cux-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,20,20,.
 .cux .seg-tags{margin-top:12px}
 @media (max-width:640px){.cux .cux-seg-form .seg-dates{grid-column:1/-1}}
 .cux-lastc{white-space:nowrap}
+/* โน้ตภายในร้านใต้ชื่อลูกค้า (1 บรรทัด, เต็มข้อความใน title) */
+.cux-note{max-width:min(420px,100%);margin-top:4px}
