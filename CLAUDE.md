@@ -276,4 +276,5 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 - Admin audit 2026-12-12: crawler over 400 admin pages + every type=button on editor pages found no broken page/link/console error; product "คำนวณ" (sale % calculator) now says why when price/% is missing (`[data-pct-msg]`).
 
 ## Customer internal note in section 1 (2026-12-14)
+- Customers list shows the note under the name (`.dl-note.cux-note[data-cu-list-note]`, one line, full text in title) and the list search `q` also matches `note` (`segmentCustomers`).
 - `Customer.note` (≤1000) moved from the old section 4 into `CustomerFields` section "1 ข้อมูลลูกค้า" under the tax ID: yellow box `.cuf-note[data-cu-note]` (lock icon, "ลูกค้าไม่เห็น" tag, counter `.cuf-note-n`), ids `#c-note` / `#qcNote`, so the doc editor "+ ลูกค้าใหม่" saves it too (`CustomerFieldValues.note`, `NOTE_MAX`). CustomerForm section 4 is now "ที่อยู่จัดส่ง". Doc editor shows the picked customer's note `.de-cust-note[data-cust-note]` (`Cust.note`, from the edit page + `CustomerState.created.note`); never in `custSnapshot`, so never printed. e2e `customer-note.spec.ts`.
