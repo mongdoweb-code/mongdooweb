@@ -19,6 +19,8 @@ const one = async <T = Record<string, unknown>>(sql: string, args: unknown[] = [
 const rid = () => randomBytes(4).toString("hex");
 const fakeIp = () => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 const TAG = rid();
+// คำค้นที่ "ไม่เจอ" ต้องไม่มีตัวเลข ≥ 8 ตัว — ระบบไม่บันทึกคำที่อาจเป็นเบอร์โทร (TAG ฐานสิบหกบางครั้งเป็นตัวเลขล้วน ≈2%)
+const ZQ = `zzq${TAG.replace(/\d/g, (d) => "ghijklmnop"[Number(d)])}`;
 const WORD = "ลูมิน่าเทสต์";
 const A = { id: `e2e-l10-a-${TAG}`, sku: `E2E-L10-REV-${TAG}`, slug: `e2e-l10-review-${TAG}`, name: `ไฟใต้น้ำ ${WORD} E2E ${TAG}` };
 const B = { id: `e2e-l10-b-${TAG}`, sku: `E2E-L10-OOS-${TAG}`, slug: `e2e-l10-oos-${TAG}`, name: `สปอตไลท์หมดสต็อก E2E ${TAG}` };
@@ -86,7 +88,7 @@ test.afterAll(async ({ browser }) => {
   await q(`DELETE FROM "Redirect" WHERE "fromPath" LIKE $1 OR "toPath" LIKE $1`, [`%${TAG}%`]);
   await q(`DELETE FROM "NotFoundLog" WHERE path LIKE $1`, [`%${TAG}%`]);
   await q(`DELETE FROM "SearchSynonym" WHERE $1 = ANY(words)`, [WORD]);
-  await q(`DELETE FROM "SearchLog" WHERE query LIKE $1`, [`%zzq${TAG}%`]);
+  await q(`DELETE FROM "SearchLog" WHERE query LIKE $1`, [`%${ZQ}%`]);
   if (lineRecipient) await q(`DELETE FROM "LineRecipient" WHERE id = $1`, [lineRecipient]);
   await q(`UPDATE "ShopSetting" SET "homeSections" = $1, trust = $2, "openingHours" = $3, "lineId" = $4, "reviewsOn" = $5 WHERE id = 'shop'`, [
     JSON.stringify(saved.homeSections ?? []),
@@ -400,7 +402,7 @@ test("U15/A11 ค้นหา: คำพ้องไทย/อังกฤษ + 
   await expect(page.locator("#suggest .sg-approx")).toBeVisible();
 
   // คำที่ไม่เจอ → บันทึก (ไม่เก็บเบอร์โทร)
-  const zq = `zzq${TAG}`;
+  const zq = ZQ;
   await page.goto(`/search?q=${zq}`);
   await expect(page.locator(".srch-empty-head")).toContainText("ไม่พบสินค้า");
   await page.goto(`/search?q=0812345678`);

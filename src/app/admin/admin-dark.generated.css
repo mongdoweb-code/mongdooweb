@@ -3584,6 +3584,17 @@ html[data-adm-theme="dark"] .ar-kpi.ar-d90p b {
 html[data-adm-theme="dark"] .ar-kpi.zero b {
     color: var(--c-muted)
 }
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] .ar-tbl td.ar-b::before,
+html[data-adm-theme="dark"] .ar-tbl td.ar-tot::before {
+        color: var(--c-muted,#AEABA4)
+    }
+}
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] .ar-tbl td.ar-tot {
+        border-top: 1px dashed var(--c-line)
+    }
+}
 html[data-adm-theme="dark"] .ar-inv summary {
     color: var(--c-muted)
 }

@@ -1389,6 +1389,14 @@ th.r .th-sort{justify-content:flex-end}
 .de-foot .de-same{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
 .de-foot .de-same small{font-size:11px;font-weight:500;opacity:.8}
 .de-foot .spacer{flex:1}
+/* มือถือ: ยอดสุทธิบรรทัดบน · ปุ่มบันทึกเรียงเต็มความกว้างบรรทัดเดียว (เดิมปุ่มหลักตกไปบรรทัดใหม่ชิดซ้าย) */
+@media (max-width:640px){
+  .de-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px 8px}
+  .de-foot .de-foot-sum{flex-basis:100%;order:-1;justify-content:flex-end}
+  .de-foot .spacer{display:none}
+  .de-foot .btn{flex:1 1 0;min-width:0;padding-inline:10px;white-space:normal;line-height:1.25;min-height:44px}
+  .de-foot .btn-ghost{flex:0 0 auto}
+}
 .de-sumgrid select{height:36px;border:1.5px solid var(--c-line);background:#fff;padding:0 8px;min-width:0;border-radius:0}
 .de-sumgrid{grid-template-columns:1fr minmax(140px,220px)}
 .de-pvtoggle-btn{display:none}

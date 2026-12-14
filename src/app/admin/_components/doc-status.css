@@ -96,6 +96,22 @@ html[data-adm-theme="dark"] .doc-tbl a.row-link:hover b{color:#FB923C}
   .doc-tbl tbody tr.pin-sep{display:block;border:0;background:transparent;box-shadow:none;padding:6px 0 0!important}
   .doc-tbl tbody tr.pin-sep td{display:block;padding:10px 4px 4px;background:transparent}
   .doc-tbl tbody tr.pin-sep td::before{content:none}
+  /* การ์ดมือถือ: เลขที่+วันที่ | ยอดรวม → ลูกค้า (เต็มแถว) → ยืนราคา/อ้างอิง → สถานะ → ปุ่ม (แถวล่าง ชิดขวา)
+     (เดิมช่องลูกค้าไปอยู่คอลัมน์ auto ทำให้เลขที่/วันที่ถูกบีบจนตัดทีละตัวอักษร) */
+  .doc-tbl tbody tr[class*="ds-"]{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"no tot" "cu cu" "c4 c4" "st st" "ac ac";gap:6px 12px;align-items:center}
+  .doc-tbl td.dc-no{grid-area:no;min-width:0}
+  .doc-tbl td.dc-tot{grid-area:tot;align-self:start;font-size:15px}
+  .doc-tbl td.dc-cu{grid-area:cu;min-width:0}
+  .doc-tbl td.dc-c4{grid-area:c4;min-width:0;color:var(--c-muted,#6B675F)}
+  .doc-tbl td.dc-c4:empty{display:none}
+  .doc-tbl td.dc-st{grid-area:st;min-width:0}
+  .doc-tbl td.dc-ac{grid-area:ac;justify-self:stretch;border-top:1px dashed color-mix(in srgb,var(--dsl,#ccc) 45%,transparent);padding-top:6px!important}
+  .doc-tbl td.dc-ac .row-acts{justify-content:flex-end}
+  .doc-tbl td.dc-no .sub,.doc-tbl td.dc-c4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-tbl .st-cell{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .doc-tbl .dl-cust{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc-tbl .dl-note{max-width:100%}
+  .doc-tbl .dc-ac .row-acts{gap:2px}
 }
 
 /* ---------- ความสูงแถวรายการเอกสาร (แบบ A — สมดุล, 2026-12-09) ----------
@@ -111,4 +127,15 @@ html[data-adm-theme="dark"] .doc-tbl a.row-link:hover b{color:#FB923C}
   .doc-tbl tbody tr[class*="ds-"] td:first-child{white-space:nowrap}
   .doc-tbl .dl-one,.doc-tbl .dl-one + .sub{display:block;white-space:nowrap}
   .doc-tbl .dl-cust{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;overflow-wrap:anywhere}
+  /* ช่องลูกค้ากินพื้นที่ที่เหลือ: ชื่อ/โน้ตยาวไม่ดันตารางเกินการ์ด (contain:inline-size = ไม่นับความยาวข้อความ) */
+  .doc-tbl td.dc-cu{width:100%;min-width:170px}
+  .doc-tbl td.dc-cu > .row-link{display:block;contain:inline-size}
+  .doc-tbl .ra{width:30px;height:30px}
+  .doc-tbl .ra svg{width:17px;height:17px}
+}
+/* จอแล็ปท็อป (เมนูข้างกินที่): สถานะงานขึ้นบรรทัดใต้สถานะเอกสาร เพื่อให้ชื่อลูกค้ามีที่พอ */
+@media (min-width:861px) and (max-width:1439px){
+  .doc-tbl .st-cell{flex-wrap:wrap;row-gap:4px}
+  .doc-tbl th,.doc-tbl tbody tr[class*="ds-"] td{padding-left:12px;padding-right:12px}
+  .doc-tbl th.c-pin,.doc-tbl td.c-pin{padding-left:2px;padding-right:2px}
 }
