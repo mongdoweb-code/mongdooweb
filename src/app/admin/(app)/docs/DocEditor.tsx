@@ -43,7 +43,8 @@ export type EditorInit = {
   /** ผู้ออกเอกสาร (null = ข้อมูลร้าน) */
   issuer: Issuer | null;
 };
-type Cust = { id: string; snap: CustSnap };
+/** note = โน้ตภายในร้านของลูกค้า (แสดงเฉพาะในตัวแก้ไข ไม่อยู่ใน snapshot/เอกสาร) */
+type Cust = { id: string; snap: CustSnap; note?: string | null };
 /** price = ราคาขายจริง 1 ชิ้น (รวมราคาลดตามช่วงเวลา) · tiers = ราคาขายส่งตามจำนวน */
 /** cat = หมวด · stock = คงเหลือเมื่อนับสต็อก (null = ไม่นับ) · out = หมด · cost = ต้นทุนต่อหน่วย (ส่งมาเฉพาะเจ้าของร้าน) */
 type Prod = { id: string; sku: string; name: string; unit: string; price: number; service: boolean; off: boolean; tiers?: Tier[]; imgs?: string[]; cat?: string; stock?: number | null; out?: boolean; cost?: number };
@@ -726,6 +727,7 @@ function CustomerPicker({ customers, value, snap, bad, vatInvoice, onPick, onCre
   const list = s
     ? customers.filter((c) => (c.snap.name ?? "").toLowerCase().includes(s) || c.snap.code === s || (digits.length >= 3 && (snapPhones(c.snap).some((p) => p.replace(/\D/g, "").includes(digits)) || (c.snap.taxId ?? "").includes(digits)))).slice(0, 8)
     : customers.slice(0, 8);
+  const custNote = value ? customers.find((c) => c.id === value)?.note ?? "" : "";
   if (adding) return <QuickCustomer onCancel={() => setAdding(false)} onCreated={(c) => { setAdding(false); onCreated(c); }} initialName={q} />;
   if (value && snap)
     return (
@@ -735,6 +737,7 @@ function CustomerPicker({ customers, value, snap, bad, vatInvoice, onPick, onCre
           <span className="sub">รหัส {snap.code}{snap.kind === "COMPANY" ? ` · นิติบุคคล (${snap.branch || "สำนักงานใหญ่"})` : ""}{snap.taxId ? ` · เลขผู้เสียภาษี ${snap.taxId}` : ""}</span>
           <span className="sub">{[snap.address?.line, snap.address?.sub, snap.address?.dist, snap.address?.prov, snap.address?.zip].filter(Boolean).join(" ") || "ไม่มีที่อยู่"}</span>
           {snapContact(snap) && <span className="sub">{snapContact(snap)}</span>}
+          {custNote && <span className="de-cust-note" data-cust-note title="โน้ตภายในร้าน — ลูกค้าไม่เห็น ไม่พิมพ์ลงเอกสาร"><strong>โน้ตภายในร้าน:</strong> {custNote}</span>}
           {vatInvoice && snap.kind === "COMPANY" && !isValidThaiTaxId(snap.taxId ?? "") && <span className="err-msg">ใบกำกับภาษีของนิติบุคคลต้องมีเลขผู้เสียภาษี — แก้ไขข้อมูลลูกค้าก่อน</span>}
         </div>
         <div className="de-cust-acts">

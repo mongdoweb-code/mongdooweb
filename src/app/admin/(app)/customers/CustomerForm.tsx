@@ -1,13 +1,13 @@
 "use client";
 // ฟอร์มลูกค้า (หน้า /admin/customers/:id): ช่องหลักใช้ CustomerFields ร่วมกับ "+ ลูกค้าใหม่" ในตัวแก้ไขเอกสาร
-// + ที่อยู่จัดส่งแยก (ใบปะหน้า) และโน้ตภายในร้าน
+// + ที่อยู่จัดส่งแยก (ใบปะหน้า) · โน้ตภายในร้านอยู่ในส่วนที่ 1 (CustomerFields)
 import { useState } from "react";
 import { useFormAction } from "../../_components/useFormAction";
 import { saveCustomer, type CustomerState } from "./actions";
 import { CustomerFields, type CustomerFieldValues } from "./CustomerFields";
 
 export type CustomerValues = CustomerFieldValues & {
-  id: string; note: string;
+  id: string;
   shipName: string; shipPhone: string; shipLine: string; shipSub: string; shipDist: string; shipProv: string; shipZip: string;
 };
 
@@ -25,7 +25,7 @@ export function CustomerForm({ v, saved }: { v: CustomerValues; saved: boolean }
       {state.ok && <div className="login-info" role="status">{state.ok}</div>}
       <CustomerFields v={v} bad={bad} idp="c-" />
       <section className="cuf-sec">
-        <h3><span className="cuf-n">4</span>การจัดส่งและโน้ต</h3>
+        <h3><span className="cuf-n">4</span>ที่อยู่จัดส่ง</h3>
         <label className="chk-row"><input type="checkbox" checked={ship} onChange={(e) => setShip(e.target.checked)} /> ที่อยู่จัดส่งต่างจากที่อยู่ออกเอกสาร</label>
         {ship && (
           <fieldset className="cu-addr">
@@ -35,7 +35,6 @@ export function CustomerForm({ v, saved }: { v: CustomerValues; saved: boolean }
             <div className="four">{f("shipSub", "ตำบล/แขวง", { maxLength: 80 })}{f("shipDist", "อำเภอ/เขต", { maxLength: 80 })}{f("shipProv", "จังหวัด", { maxLength: 80 })}{f("shipZip", "รหัสไปรษณีย์", { inputMode: "numeric", maxLength: 5 })}</div>
           </fieldset>
         )}
-        <div className="field"><label htmlFor="c-note">โน้ตภายในร้าน (ลูกค้าไม่เห็น)</label><textarea id="c-note" name="note" defaultValue={v.note} rows={2} maxLength={1000} /></div>
       </section>
       <div className="act-row"><button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "กำลังบันทึก…" : "บันทึกข้อมูลลูกค้า"}</button></div>
     </form>

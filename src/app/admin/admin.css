@@ -2514,3 +2514,6 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .stnote-add small { font-size: 12px; font-weight: 400; color: #9A8030; }
 .stnote-add:hover, .stnote-add:focus-visible { background: #FFF4B8; border-color: #D9B93A; }
 .dl-note { display: block; max-width: 100%; margin-top: 2px; padding: 0 8px; line-height: 16px; width: fit-content; border-radius: 999px; background: #FFF4B8; border: 1px solid #F0D560; color: #6B4E00; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* โน้ตภายในร้านของลูกค้า ในตัวแก้ไขเอกสาร (ไม่พิมพ์) */
+.de-cust-note{display:block;margin-top:6px;padding:6px 10px;background:#FFF8D6;border:1px solid #F0D560;border-left:4px solid #E5B800;border-radius:6px;color:#4A3B00;font-size:13px;white-space:pre-line}
+.de-cust-note strong{color:#5E4500}

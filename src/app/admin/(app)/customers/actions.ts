@@ -11,7 +11,7 @@ import { isValidThaiTaxId, phoneDigits } from "@/lib/format";
 import { customerPhones, parsePhoneList, phoneMain, PHONES_MAX } from "@/lib/phones";
 import { prisma } from "@/lib/prisma";
 
-export type CustomerState = { error?: string; fields?: string[]; ok?: string; created?: { id: string; snap: CustSnap } };
+export type CustomerState = { error?: string; fields?: string[]; ok?: string; created?: { id: string; snap: CustSnap; note?: string | null } };
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 
 export async function saveCustomer(_prev: CustomerState, f: FormData): Promise<CustomerState> {
@@ -68,7 +68,7 @@ export async function saveCustomer(_prev: CustomerState, f: FormData): Promise<C
     }
   }
   await logAdmin(admin.id, "CUSTOMER", `${id ? "แก้ไข" : "เพิ่ม"}ลูกค้า ${saved.code} ${saved.name}`);
-  if (inline) return { ok: `เพิ่มลูกค้า ${saved.code} แล้ว`, created: { id: saved.id, snap: custSnapshot(saved) } };
+  if (inline) return { ok: `เพิ่มลูกค้า ${saved.code} แล้ว`, created: { id: saved.id, snap: custSnapshot(saved), note: saved.note } };
   if (!id) redirect(`/admin/customers/${saved.id}?saved=1`);
   refresh();
   return { ok: "บันทึกข้อมูลลูกค้าแล้ว — เอกสารที่ออกไปแล้วยังใช้ข้อมูล ณ วันที่ออก" };
