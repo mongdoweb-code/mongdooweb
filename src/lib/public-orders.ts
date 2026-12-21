@@ -10,7 +10,7 @@ export async function getPublicOrder(orderNo: string, token: string | undefined)
   if (!token || !TOKEN_RE.test(token) || orderNo.length > 40) return null;
   const o = await prisma.order.findUnique({
     where: { orderNo: orderNo.toUpperCase() },
-    include: { items: { orderBy: { id: "asc" }, include: { product: { select: { sku: true, unit: true } } } } },
+    include: { items: { orderBy: { id: "asc" }, include: { product: { select: { sku: true, unit: true, slug: true, isActive: true, isService: true, category: { select: { isActive: true } } } } } } },
   });
   if (!o?.publicToken) return null;
   const a = Buffer.from(o.publicToken), b = Buffer.from(token);

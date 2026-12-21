@@ -153,7 +153,7 @@ export function TrackForm() {
               {o.items.map((i, k) => (
                 <div className="row" key={k}>
                   <span>
-                    {i.name} × {i.qty}
+                    {i.href ? <a className="trk-pl" href={i.href} target="_blank" rel="noopener" data-item-link>{i.name}</a> : i.name} × {i.qty}
                   </span>
                   <span>{baht(i.lineBaht)}</span>
                 </div>

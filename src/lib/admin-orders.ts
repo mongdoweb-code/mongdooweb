@@ -274,11 +274,14 @@ export async function orderStats() {
 
 // ---------- รายละเอียด ----------
 
+/** ข้อมูลสินค้าที่ใช้ทำลิงก์/รูป/รหัสในรายการสินค้าของคำสั่งซื้อ (ชื่อยังใช้ nameSnapshot ณ ตอนสั่ง) */
+const ITEM_PRODUCT = { id: true, slug: true, sku: true, unit: true, images: true, isActive: true, isService: true, category: { select: { isActive: true } } } as const;
+
 export async function getOrderDetail(orderNo: string) {
   const o = await prisma.order.findUnique({
     where: { orderNo },
     include: {
-      items: { orderBy: { id: "asc" } },
+      items: { orderBy: { id: "asc" }, include: { product: { select: ITEM_PRODUCT } } },
       slips: { orderBy: { uploadedAt: "asc" } },
       events: { orderBy: { createdAt: "asc" }, include: { admin: { select: { displayName: true } } } },
       documents: { orderBy: { createdAt: "asc" }, select: { id: true, type: true, docNo: true, status: true } },
