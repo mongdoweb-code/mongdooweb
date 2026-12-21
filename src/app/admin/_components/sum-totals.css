@@ -90,7 +90,7 @@ html[data-adm-theme="dark"] .dsum-row-cmp.cmp-same{background:rgba(255,255,255,.
    — ตัวเลขเล็กลง ระยะขอบแคบลง · การ์ดยอดรวมเรียงสถิติเป็นแถวเดียว (ป้าย+ค่าในบรรทัดเดียว) */
 .main .kpis.has-sum{gap:10px}
 .main .kpis.has-sum .kpi{padding:11px 16px}
-.main .kpis.has-sum .kpi span{font-size:12.5px}
+.main .kpis.has-sum .kpi span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .main .kpis.has-sum .kpi b{font-size:22px;line-height:1.2;margin:2px 0 1px}
 .main .kpis.has-sum .kpi small{font-size:11.5px;line-height:1.35}
 .main .kpis.has-sum .kpi.dsum{padding:10px 16px;gap:0}
