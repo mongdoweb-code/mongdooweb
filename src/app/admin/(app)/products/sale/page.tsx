@@ -42,7 +42,7 @@ export default async function SalePage() {
       </div>
       <CategorySaleForm categories={cats.map((c) => ({ id: c.id, name: c.nameTh, count: count.get(c.id) ?? 0 }))} />
       <section className="panel" style={{ marginTop: 16 }}>
-        <div className="toolbar"><b>สินค้าที่ตั้งราคาลด ({rows.length})</b></div>
+        <div className="panel-head"><h2>สินค้าที่ตั้งราคาลด ({rows.length})</h2></div>
         {rows.length ? (
           <table className="tbl" id="saleTable">
             <thead>

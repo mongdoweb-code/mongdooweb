@@ -88,7 +88,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
     const n = allCounts.get(c.id) ?? 0;
     return (
       <tr key={c.id} data-id={c.id} className={`${c.id === edit ? "sel" : ""} ${c.isActive ? "" : "row-off"}`}>
-        <td>
+        <td className="cg-ord">
           {byOrder ? (
             <div className="mv">
               <DragHandle label={c.nameTh} />
@@ -104,7 +104,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
             <span className="mv-no num" title="ลำดับหน้าร้านปัจจุบัน">#{cats.indexOf(c) + 1}</span>
           )}
         </td>
-        <td className="p-name">
+        <td className="p-name cg-name">
           <Link className="row-link cat-cell" href={`/admin/categories?edit=${c.id}`}>
             <Ico k={c.icon} img={mediaUrl(c.iconKey)} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -121,9 +121,9 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
             </span>
           </div>
         </td>
-        <td className="sub" style={{ fontSize: 13 }}>{GROUP[c.group]}</td>
-        <td className="r num">{c._count.products}{c._count.extraProducts > 0 && <small className="sub" style={{ display: "block", fontWeight: 400 }} title="สินค้าที่หมวดหลักอยู่ที่อื่น แต่ตั้งหมวดนี้เป็นหมวดเพิ่มเติม">+{c._count.extraProducts} เพิ่มเติม</small>}</td>
-        <td>
+        <td className="sub cg-grp" style={{ fontSize: 13 }}>{GROUP[c.group]}</td>
+        <td className="r num cg-n">{c._count.products}{c._count.extraProducts > 0 && <small className="sub" style={{ display: "block", fontWeight: 400 }} title="สินค้าที่หมวดหลักอยู่ที่อื่น แต่ตั้งหมวดนี้เป็นหมวดเพิ่มเติม">+{c._count.extraProducts} เพิ่มเติม</small>}</td>
+        <td className="cg-sw">
           {/* สวิตช์กดได้ทันที: เปิดหมวด / แสดงหน้าแรก / แสดงคำอธิบายบนหน้าหมวด */}
           <div className="sw-stack">
             {flag(c, "isActive", "เปิดหมวด", c.isActive)}
@@ -131,7 +131,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
             {c.description ? flag(c, "descOn", "คำอธิบาย", c.descOn) : <Link className="sw-add" href={`/admin/categories?edit=${c.id}#catDesc`} data-desc-add>+ คำอธิบาย</Link>}
           </div>
         </td>
-        <td className="r">
+        <td className="r cg-ac">
           <RowActions
             name={c.nameTh}
             viewHref={`/category/${c.slug}`}
@@ -194,7 +194,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
       <div className={v ? "pform-grid" : ""}>
         <section className="panel">
           <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl" id="catTbl">
             <thead>
               <tr>
                 {head("order", "ลำดับ", "col-order")}

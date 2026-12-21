@@ -34,7 +34,7 @@ export default async function VariantsPage({ searchParams }: PageProps<"/admin/p
       {sp.deleted === "1" && <div className="login-info" role="status" style={{ marginBottom: 12 }}>ยกเลิกกลุ่มแล้ว — สินค้ายังอยู่ครบ</div>}
 
       <section className="panel">
-        <div className="toolbar"><b>กลุ่มทั้งหมด ({groups.length})</b></div>
+        <div className="panel-head"><h2>กลุ่มทั้งหมด ({groups.length})</h2></div>
         {groups.length ? (
           <table className="tbl" id="groupTable">
             <thead>

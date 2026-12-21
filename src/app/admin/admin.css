@@ -2641,3 +2641,56 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
   #claimTable .cl-ac{grid-area:ac;border-top:1px dashed var(--c-line)!important;padding-top:8px!important;margin-top:4px}#claimTable .cl-ac .row-acts{justify-content:flex-end}
   .tbl .dsum-row td.dsum-row-stats{grid-column:1/-1;margin-top:10px;padding-top:10px!important;border-top:1px dashed var(--tb)!important}
 }
+
+/* ===== รอบตรวจหน้าสินค้า (2026-12-21) ===== */
+/* .two = 2 คอลัมน์เป็นค่าเริ่มต้น (หน้าที่กำหนดเองยังชนะ เพราะ :where ไม่มีน้ำหนัก) — เดิมหลายฟอร์มเรียงช่องติดกันเป็นคอลัมน์เดียว */
+:where(.main .two){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:640px){:where(.main .two){grid-template-columns:minmax(0,1fr)}}
+/* ช่องติ๊กใน .field ไม่ถูกยืดเป็นช่องกรอก 100% × 42px */
+.field input:is([type=checkbox],[type=radio]):not([class]){width:18px;height:18px;padding:0;flex:none;accent-color:var(--c-orange)}
+/* หมวดหมู่สินค้าบนมือถือ = การ์ด: ชื่อ → ลำดับ/จำนวนสินค้า → กลุ่ม → สวิตช์ + ปุ่ม (เดิมชื่อทับปุ่มเลื่อน และกลุ่มเรียงทีละตัวอักษร) */
+@media (max-width:860px){
+  #catTbl tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "ord n" "grp grp" "sw ac";gap:8px 12px;padding:14px 16px}
+  #catTbl td{width:auto}
+  #catTbl .cg-name{grid-area:name}#catTbl .cg-ord{grid-area:ord}#catTbl .cg-n{grid-area:n;text-align:right;align-self:center}
+  #catTbl .cg-n::before{content:"สินค้า ";font-weight:400;color:var(--c-muted);font-size:13px}
+  #catTbl .cg-grp{grid-area:grp}#catTbl .cg-grp:empty{display:none}
+  #catTbl .cg-sw{grid-area:sw;align-self:center}#catTbl .cg-sw .sw-stack{display:flex;flex-wrap:wrap;gap:6px 14px}
+  #catTbl .cg-ac{grid-area:ac;align-self:center}
+  #catTbl .cg-sw,#catTbl .cg-ac{border-top:1px dashed var(--c-line)!important;padding-top:10px!important}
+  #catTbl .cat-quick{padding-left:0}
+}
+/* ตารางสินค้า/สต็อกบนโน้ตบุ๊ก 1280: เดิมล้นกรอบ 8–21px (คอลัมน์ "การดำเนินการ" โดนตัด) — ให้ชื่อหมวดตัดบรรทัดได้ ชื่อสินค้าแคบลงนิด */
+@media (min-width:861px) and (max-width:1439px){
+  .prod-tbl td.p-name{min-width:180px}
+  .prod-tbl td.p-cat{white-space:normal;min-width:84px}
+  .prod-tbl th,.prod-tbl td{padding-left:8px;padding-right:8px}
+}
+/* ฟอร์มที่กล่องเป็น block (ไม่มี gap): ช่องกรอกที่เรียงต่อกันมีระยะ 12px — เดิมหัวข้อช่องติดขอบช่องด้านบน */
+:is(.spec-form,#groupForm,#groupPriceForm,.sugg-list > fieldset,#catSaleForm,.wy-cap,.tpl-box,.ft-form > .box,.lp-form > .box) > :is(.field,.two,.chk-row,.chk-wrap,.act-row,.sub,.mem-wrap,table,.wy-g2,summary) + :is(.field,.two,.act-row,.chk-row,.chk-wrap){margin-top:12px}
+#presetBtn{white-space:normal;text-align:left;max-width:100%;height:auto;min-height:36px;padding:8px 12px;line-height:1.45}
+/* รายการสินค้า/สต็อกบนมือถือ (มุมมองตาราง) = การ์ดจัดช่อง: เลือก+รูป+ชื่อ → หมวด → ราคา | สต็อก → สวิตช์ | ปุ่ม (เดิมช่องสับสนและปุ่มลบล้นขอบ) */
+@media (max-width:860px){
+  :is(#prodTbl,#stockTbl) tr{grid-template-columns:22px 64px minmax(0,1fr) auto;grid-template-areas:"sel img name name" "pin img cat drag" "pr pr pr stk" "val val mv mv" "st st ac ac";gap:6px 12px;padding:14px 16px;align-items:start}
+  #prodTbl tr{grid-template-areas:"sel img name name" "pin img cat drag" "pr pr pr stk" "st st ac ac"}
+  #stockTbl tr{grid-template-areas:"sel img name name" ". img cat cat" "pr pr pr stk" "val val mv mv" "st st ac ac"}
+  :is(#prodTbl,#stockTbl) td{width:auto;min-width:0!important;text-align:left}
+  :is(#prodTbl,#stockTbl) td.pc-sel{grid-area:sel;position:static;padding-top:2px}
+  :is(#prodTbl,#stockTbl) td.pc-img{grid-area:img}:is(#prodTbl,#stockTbl) .pthumb{width:64px;height:64px}
+  :is(#prodTbl,#stockTbl) td.p-name{grid-area:name}
+  :is(#prodTbl,#stockTbl) td.p-cat{grid-area:cat;white-space:normal}
+  #prodTbl td.col-pin{grid-area:pin;padding-top:2px}
+  #prodTbl td.col-drag{grid-area:drag;justify-self:end}
+  :is(#prodTbl,#stockTbl) td.pc-price{grid-area:pr;padding-top:8px!important;border-top:1px dashed var(--c-line)!important}
+  :is(#prodTbl,#stockTbl) td.pc-stock{grid-area:stk;text-align:right;padding-top:8px!important;border-top:1px dashed var(--c-line)!important}
+  :is(#prodTbl,#stockTbl) td.pc-val{grid-area:val}
+  :is(#prodTbl,#stockTbl) td.pc-move{grid-area:mv;text-align:right}
+  :is(#prodTbl,#stockTbl) :is(td.pc-price,td.pc-stock,td.pc-val)::before{display:block;font-size:11.5px;font-weight:400;color:var(--c-muted);margin-bottom:2px}
+  :is(#prodTbl,#stockTbl) td.pc-price::before{content:"ราคาขาย"}
+  #prodTbl td.pc-stock::before{content:"สต็อก"}#stockTbl td.pc-stock::before{content:"คงเหลือ"}
+  :is(#prodTbl,#stockTbl) td.pc-val::before{content:"มูลค่า"}
+  :is(#prodTbl,#stockTbl) td.pc-st{grid-area:st;align-self:center}
+  :is(#prodTbl,#stockTbl) td.pc-ac{grid-area:ac;align-self:center;justify-self:end}
+  :is(#prodTbl,#stockTbl) td.pc-ac .row-acts{justify-content:flex-end;flex-wrap:nowrap}
+}
+@media (max-width:860px) and (hover:hover){:is(#prodTbl,#stockTbl,#catTbl) .rq-links{display:none}:is(#prodTbl,#stockTbl,#catTbl) .row-quick{min-height:0}}

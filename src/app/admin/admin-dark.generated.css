@@ -3382,6 +3382,37 @@ html[data-adm-theme="dark"] .search:not(:has(> svg)) input[type=search] {
         border-top: 1px dashed var(--tb) !important
     }
 }
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] #catTbl .cg-n::before {
+        color: var(--c-muted)
+    }
+}
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] #catTbl .cg-sw,
+html[data-adm-theme="dark"] #catTbl .cg-ac {
+        border-top: 1px dashed var(--c-line) !important
+    }
+}
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] :is(#prodTbl,
+html[data-adm-theme="dark"] #stockTbl) td.pc-price {
+        border-top: 1px dashed var(--c-line) !important
+    }
+}
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] :is(#prodTbl,
+html[data-adm-theme="dark"] #stockTbl) td.pc-stock {
+        border-top: 1px dashed var(--c-line) !important
+    }
+}
+@media (max-width:860px) {
+    html[data-adm-theme="dark"] :is(#prodTbl,
+html[data-adm-theme="dark"] #stockTbl) :is(td.pc-price,
+html[data-adm-theme="dark"] td.pc-stock,
+html[data-adm-theme="dark"] td.pc-val)::before {
+        color: var(--c-muted)
+    }
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

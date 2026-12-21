@@ -104,6 +104,7 @@ a.add-btn{display:inline-flex;align-items:center;justify-content:center}
 .pdp-qty input{width:56px;border:0;text-align:center;font:inherit;font-size:16px;-moz-appearance:textfield}
 .pdp-qty input::-webkit-inner-spin-button{appearance:none}
 .prose-desc{margin-top:40px;padding-top:28px;border-top:1px solid var(--c-line);max-width:860px}
+:is(.prose-desc,.pdp-short,.cat-intro){overflow-wrap:anywhere} /* ข้อความยาวติดกัน (****, ลิงก์ยาว) ไม่ดันจอมือถือให้เลื่อนข้าง */
 /* ข้อความจากตัวแก้ไขหลังบ้าน (คำอธิบายย่อข้างราคา + รายละเอียดสินค้า) — หน้าตาเดียวกับในตัวแก้ไข
    ต้องคืนค่า list-style เพราะ shop.css รีเซ็ต ul{list-style:none} ทั้งเว็บ */
 :is(.prose-desc,.pdp-short) h2{font-size:22px;margin:24px 0 10px}:is(.prose-desc,.pdp-short) h3{font-size:18px;margin:20px 0 8px}:is(.prose-desc,.pdp-short) h4{font-size:16px;margin:16px 0 6px}
