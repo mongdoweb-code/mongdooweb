@@ -10,6 +10,7 @@ import { getPublicOrder } from "@/lib/public-orders";
 import { bankLabel, getSettings, parseBankAccounts } from "@/lib/settings";
 import { bankLogoSvg, BANK_ICON_SVG } from "@/lib/bank-logos";
 import { PrintBar } from "./PrintBar";
+import { shopProductHref } from "@/lib/order-item-link";
 import "./order-sheet.css";
 
 /** 4982105000 → 498-2-10500-0 (เลขบัญชี 10 หลักแบบธนาคารไทย) */
@@ -105,7 +106,7 @@ export default async function PublicOrderPage({ params, searchParams }: PageProp
                 {o.items.map((i, k) => (
                   <tr key={i.id}>
                     <td>{k + 1}</td>
-                    <td>{i.nameSnapshot}{i.product?.sku ? <small> ({i.product.sku})</small> : null}</td>
+                    <td>{shopProductHref(i.product) ? <a className="os-pl" href={shopProductHref(i.product)!} target="_blank" rel="noopener" data-item-link>{i.nameSnapshot}</a> : i.nameSnapshot}{i.product?.sku ? <small> ({i.product.sku})</small> : null}</td>
                     <td className="r">{i.qty} {i.product?.unit ?? "ชิ้น"}</td>
                     <td className="r">{money(i.priceSatang)}</td>
                     <td className="r">{money(i.priceSatang * i.qty)}</td>

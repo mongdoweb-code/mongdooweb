@@ -129,3 +129,6 @@
 .trk-no{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .trk-no:hover{color:var(--c-brand,#ea580c)}
 .trk-ship-acts{display:flex;flex-wrap:wrap;gap:8px}
+/* /track: ชื่อสินค้าในรายการ = ลิงก์ไปหน้าสินค้า */
+.trk-pl{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.trk-pl:hover,.trk-pl:focus-visible{color:var(--c-orange,#F26B1D);text-decoration-color:currentColor}

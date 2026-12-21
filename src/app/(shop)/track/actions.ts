@@ -2,6 +2,7 @@
 // ค้นหาคำสั่งซื้อด้วย "เลขที่คำสั่งซื้อ + เบอร์โทร" (ยังไม่มีระบบสมาชิก)
 // ต้องตรงทั้งสองค่าจึงแสดงผล และจำกัดจำนวนครั้งต่อ IP กันการสุ่มเดาเลขที่
 import { PAID_STATES } from "@/lib/order-status";
+import { shopProductHref } from "@/lib/order-item-link";
 import { after } from "next/server";
 import { trackUrlOf } from "@/lib/carriers-db";
 import { claimsOfOrder } from "@/lib/claims";
@@ -17,7 +18,7 @@ export type TrackedOrder = {
   orderNo: string;
   status: string;
   createdAt: string;
-  items: { name: string; qty: number; lineBaht: number }[];
+  items: { name: string; qty: number; lineBaht: number; href?: string | null }[];
   shippingName: string;
   shippingBaht: number;
   totalBaht: number;
@@ -64,7 +65,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
   const order = await prisma.order.findUnique({
     where: { orderNo },
     include: {
-      items: { orderBy: { id: "asc" } },
+      items: { orderBy: { id: "asc" }, include: { product: { select: { slug: true, isActive: true, isService: true, category: { select: { isActive: true } } } } } },
       slips: { select: { declaredAmountSatang: true, status: true } },
       events: { orderBy: { createdAt: "asc" }, select: { type: true, createdAt: true } },
     },
@@ -81,7 +82,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
       orderNo: order.orderNo,
       status: order.status,
       createdAt: order.createdAt.toISOString(),
-      items: order.items.map((i) => ({ name: i.nameSnapshot, qty: i.qty, lineBaht: (i.priceSatang * i.qty) / 100 })),
+      items: order.items.map((i) => ({ name: i.nameSnapshot, qty: i.qty, lineBaht: (i.priceSatang * i.qty) / 100, href: shopProductHref(i.product) })),
       shippingName: order.shippingName,
       shippingBaht: order.shippingSatang / 100,
       totalBaht: order.totalSatang / 100,

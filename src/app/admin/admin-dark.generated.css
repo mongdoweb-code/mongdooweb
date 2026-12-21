@@ -570,6 +570,41 @@ html[data-adm-theme="dark"] .items .it:last-child {
 html[data-adm-theme="dark"] .items .q {
     color: var(--c-muted)
 }
+html[data-adm-theme="dark"] .it-img {
+    border: 1px solid var(--c-line);
+    background: #181A1F
+}
+html[data-adm-theme="dark"] .it-noimg {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .it-nm {
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] a.it-nm:hover,
+html[data-adm-theme="dark"] a.it-nm:focus-visible {
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .it-ext {
+    fill: none;
+    stroke: currentColor
+}
+html[data-adm-theme="dark"] .it-main .sub {
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .it-tag {
+    background: #131418;
+    color: #BEBBB5
+}
+html[data-adm-theme="dark"] .it-edit {
+    color: var(--c-muted);
+    border: 1px solid transparent
+}
+html[data-adm-theme="dark"] a.it-edit:hover,
+html[data-adm-theme="dark"] a.it-edit:focus-visible {
+    color: var(--c-orange);
+    border-color: var(--c-line);
+    background: #1E2127
+}
 html[data-adm-theme="dark"] .totals {
     border-top: 1px solid var(--c-line)
 }
@@ -2481,12 +2516,42 @@ html[data-adm-theme="dark"] .pp-tools input[type=search] {
 html[data-adm-theme="dark"] .pp-tools input[type=search]:focus {
     border-color: var(--c-ink)
 }
-html[data-adm-theme="dark"] .pp-cats button {
+html[data-adm-theme="dark"] .pp-sort {
     border: 1px solid var(--c-line);
     background: #1E2127
 }
-html[data-adm-theme="dark"] .pp-cats button span {
+html[data-adm-theme="dark"] .pp-sort button {
+    border: 0;
+    background: none;
     color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pp-sort button:hover {
+    color: var(--c-ink);
+    background: #17191D
+}
+html[data-adm-theme="dark"] .pp-sort button[aria-pressed="true"] {
+    background: #3A404B;
+    color: #fff
+}
+html[data-adm-theme="dark"] .pp-cats button {
+    border: 1px solid var(--c-line);
+    background: #1E2127;
+    color: var(--c-ink)
+}
+html[data-adm-theme="dark"] .pp-cats button span {
+    background: #15161A;
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pp-cats button:hover {
+    border-color: #4D3221;
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pp-cats button:hover span {
+    background: #20160F;
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pp-cats button:focus-visible {
+    outline: 2px solid var(--c-orange)
 }
 html[data-adm-theme="dark"] .pp-cats button[aria-pressed="true"] {
     background: var(--c-orange);
@@ -2494,7 +2559,36 @@ html[data-adm-theme="dark"] .pp-cats button[aria-pressed="true"] {
     color: #fff
 }
 html[data-adm-theme="dark"] .pp-cats button[aria-pressed="true"] span {
+    background: rgba(255,255,255,.25);
     color: #fff
+}
+html[data-adm-theme="dark"] .pp-more {
+    border: 0;
+    background: none;
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pp-more svg {
+    fill: none;
+    stroke: currentColor
+}
+html[data-adm-theme="dark"] .pp-tray {
+    border-top: 1px dashed var(--c-line);
+    background: #2B2015
+}
+html[data-adm-theme="dark"] .pp-chip {
+    border: 1px solid #503423;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .pp-chip b {
+    color: var(--c-orange)
+}
+html[data-adm-theme="dark"] .pp-chip button {
+    border: 0;
+    background: none;
+    color: var(--c-muted)
+}
+html[data-adm-theme="dark"] .pp-chip button:hover {
+    color: var(--c-err)
 }
 html[data-adm-theme="dark"] .pp-list {
     border-top: 1px solid var(--c-line)

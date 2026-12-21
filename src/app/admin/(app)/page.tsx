@@ -55,6 +55,7 @@ import { DateRangeFilter } from "../_components/DateRangeFilter";
 import { prisma } from "@/lib/prisma";
 import { mediaUrl } from "@/lib/media";
 import { shipImgUrl } from "@/lib/doc-ship-img";
+import { shopProductHref } from "@/lib/order-item-link";
 
 type Mode = "reject" | "edit" | "pay" | "cancel" | "refund" | "ship" | null;
 const MODES = ["reject", "edit", "pay", "cancel", "refund", "ship"] as const;
@@ -942,13 +943,43 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                 รายการสินค้า <span className="sub">{itemCount} ชิ้น</span>
               </h3>
               <div className="items">
-                {o.items.map((i) => (
-                  <div className="it" key={i.id}>
-                    <span>{i.nameSnapshot}</span>
-                    <span className="q">× {i.qty}</span>
-                    <b className="num">{baht(i.priceSatang * i.qty)}</b>
-                  </div>
-                ))}
+                {o.items.map((i) => {
+                  // ชื่อ = ชื่อ ณ ตอนสั่ง · คลิกชื่อ/รูป = เปิดหน้าสินค้าหน้าร้านในแท็บใหม่ · ไอคอนดินสอ = แก้ไขสินค้าในหลังร้าน
+                  const p = i.product;
+                  const view = shopProductHref(p);
+                  const edit = p ? `/admin/products/${p.id}` : null;
+                  const img = mediaUrl(p?.images[0], "sm");
+                  const href = view ?? edit;
+                  const ext = view ? { target: "_blank", rel: "noopener" } : {};
+                  // eslint-disable-next-line @next/next/no-img-element
+                  const pic = img ? <img src={img} alt="" loading="lazy" /> : <span className="it-noimg" aria-hidden="true">—</span>;
+                  return (
+                    <div className="it it-x" key={i.id} data-order-item={p?.id ?? ""}>
+                      {href ? <a className="it-img" href={href} {...ext} tabIndex={-1} aria-hidden="true">{pic}</a> : <span className="it-img">{pic}</span>}
+                      <span className="it-main">
+                        {href ? (
+                          <a className="it-nm" href={href} {...ext} data-item-link={view ? "view" : "edit"} title={view ? "เปิดหน้าสินค้า (แท็บใหม่)" : "สินค้านี้ปิดการขาย — เปิดหน้าแก้ไขสินค้า"}>
+                            {i.nameSnapshot}
+                            {view && <svg className="it-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>}
+                          </a>
+                        ) : (
+                          <span className="it-nm">{i.nameSnapshot}</span>
+                        )}
+                        <span className="sub">
+                          {p?.sku ? <span className="it-sku">{p.sku}</span> : null}
+                          <span className="num">{baht(i.priceSatang)}/{p?.unit ?? "ชิ้น"}</span>
+                          {!p && <i className="it-tag" data-item-gone>ลบสินค้าแล้ว</i>}
+                          {p && !view && !p.isService && <i className="it-tag" data-item-off>ปิดการขาย</i>}
+                        </span>
+                      </span>
+                      <span className="q">× {i.qty}</span>
+                      <b className="num">{baht(i.priceSatang * i.qty)}</b>
+                      {edit ? (
+                        <a className="it-edit" href={edit} data-tip="แก้ไขสินค้า" aria-label={`แก้ไขสินค้า ${i.nameSnapshot}`} data-item-edit>{Icons.edit}</a>
+                      ) : <span className="it-edit" aria-hidden="true" />}
+                    </div>
+                  );
+                })}
               </div>
               <div className="totals">
                 <div><span>ค่าสินค้า</span><b className="num">{baht(o.subtotalSatang)}</b></div>

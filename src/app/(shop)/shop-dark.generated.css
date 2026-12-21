@@ -2095,6 +2095,15 @@ html[data-theme="dark"] .trk-no {
 html[data-theme="dark"] .trk-no:hover {
     color: var(--c-brand,#F18B55)
 }
+html[data-theme="dark"] .trk-pl {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb,currentColor 35%,transparent)
+}
+html[data-theme="dark"] .trk-pl:hover,
+html[data-theme="dark"] .trk-pl:focus-visible {
+    color: var(--c-orange,#F18E55);
+    text-decoration-color: currentColor
+}
 /*  src/app/(shop)/lot9.css  */
 html[data-theme="dark"] .prod-opts {
     color: #F1CD55
