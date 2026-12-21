@@ -204,8 +204,8 @@ async function ProductList({ where, tab, page, per, T, qs, owner, sortKey, desc,
                 const out = p.trackStock ? p.stock <= 0 : !p.inStock;
                 return (
                   <tr key={p.id} data-id={p.id} className={p.isActive ? "" : "row-off"}>
-                    <td><input type="checkbox" name="ids" value={p.id} form="bulkForm" aria-label={`เลือก ${p.sku}`} /></td>
-                    <td>
+                    <td className="pc-sel"><input type="checkbox" name="ids" value={p.id} form="bulkForm" aria-label={`เลือก ${p.sku}`} /></td>
+                    <td className="pc-img">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {img ? <img className="pthumb" src={img} alt="" loading="lazy" /> : <span className="pthumb" />}
                     </td>
@@ -221,14 +221,14 @@ async function ProductList({ where, tab, page, per, T, qs, owner, sortKey, desc,
                       </div>
                     </td>
                     <td className="sub p-cat" style={{ fontSize: 13 }}>{p.category.nameTh}{p.extraCats.length > 0 && <span className="pr-xcats" title={p.extraCats.map((c) => c.nameTh).join(", ")}>+ {p.extraCats.map((c) => c.nameTh).join(", ")}</span>}</td>
-                    <td className="r num">
+                    <td className="r num pc-price">
                       <InlineCell
                         id={p.id} field="price" action={quickField} label={`ราคาขาย ${p.sku}`} value={p.priceSatang ? String(p.priceSatang / 100) : ""} placeholder="0 = สอบถามราคา"
                         display={p.priceSatang ? bahtText(p.priceSatang) : <span className="chip warn">สอบถามราคา</span>}
                       />
                       {p.compareAtSatang ? <span className="sub"><s>{bahtText(p.compareAtSatang)}</s></span> : null}
                     </td>
-                    <td className="r num" data-l="คงเหลือ">
+                    <td className="r num pc-stock" data-l="คงเหลือ">
                       {p.trackStock ? (
                         <>
                           <InlineCell id={p.id} field="stock" action={quickField} label={`สต็อก ${p.sku}`} value={String(p.stock)} inputMode="numeric" className={p.stock <= 0 ? "l3-neg" : p.stock <= T ? "ic-warn" : ""} display={<b>{p.stock}</b>} hint="Enter = บันทึก (มีประวัติ)" />
@@ -239,15 +239,15 @@ async function ProductList({ where, tab, page, per, T, qs, owner, sortKey, desc,
                       )}
                     </td>
                     {!untracked && (
-                      <td className="r num sub">
+                      <td className="r num sub pc-val">
                         {p.trackStock && p.stock > 0 ? bahtText(p.stock * p.priceSatang) : "—"}
                         {owner && p.trackStock && p.stock > 0 && p.costSatang ? <span className="sub" style={{ display: "block", fontSize: 11.5 }}>ทุน {bahtText(p.stock * p.costSatang)}</span> : null}
                       </td>
                     )}
-                    <td className="sub" style={{ fontSize: 13 }}>
+                    <td className="sub pc-move" style={{ fontSize: 13 }}>
                       {m ? <>{STOCK_REASONS[m.reason as keyof typeof STOCK_REASONS] ?? m.reason} <b className={m.change < 0 ? "l3-neg" : "stk-pos"}>{m.change > 0 ? "+" : ""}{m.change}</b><span style={{ display: "block" }}>{fmt(m.createdAt)}</span></> : "—"}
                     </td>
-                    <td>
+                    <td className="pc-st">
                       <div className="st-cell">
                         <form action={toggleProduct}>
                           <input type="hidden" name="id" value={p.id} />
@@ -259,7 +259,7 @@ async function ProductList({ where, tab, page, per, T, qs, owner, sortKey, desc,
                         {out && !p.trackStock && <span className="chip bad">หมด</span>}
                       </div>
                     </td>
-                    <td className="r">
+                    <td className="r pc-ac">
                       <RowActions
                         name={p.sku}
                         before={<Link className="ra ra-dup" href={`/admin/stock/${p.id}`} data-tip={p.trackStock ? "รับเข้า / นับ / ปรับสต็อก" : "เริ่มนับสต็อก"} aria-label={`ปรับสต็อก ${p.sku}`}>{Icons.stock}</Link>}

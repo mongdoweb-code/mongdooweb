@@ -37,6 +37,7 @@
 .l10-hours-ed{display:grid;gap:6px}
 .l10-hours-ed>div{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center;font-size:14px}
 .l10-hours-ed label{display:flex;gap:6px;align-items:center}
+.l10-hours-ed input:is([type=checkbox]){width:18px;height:18px;padding:0;flex:none;accent-color:var(--c-orange)}
 .l10-bar{display:inline-block;height:6px;background:var(--c-orange);vertical-align:middle;margin-right:6px}
 .l10-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
 .l10-err{background:#FBF0EE;padding:10px 14px;color:var(--c-err);font-size:13.5px;margin-bottom:12px}

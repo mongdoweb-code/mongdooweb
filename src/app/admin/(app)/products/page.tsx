@@ -136,7 +136,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
     const out = p.trackStock ? p.stock <= 0 : !p.inStock;
     return (
       <tr key={p.id} data-id={p.id} className={`${p.isActive ? "" : "row-off"}${p.isPinned ? " row-pin" : ""}`}>
-        <td><input type="checkbox" name="ids" value={p.id} form="bulkForm" aria-label={`เลือก ${p.sku}`} /></td>
+        <td className="pc-sel"><input type="checkbox" name="ids" value={p.id} form="bulkForm" aria-label={`เลือก ${p.sku}`} /></td>
         {byOrder && (
           <td className="col-drag">
             <div className="drag-cell">
@@ -154,7 +154,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
             </button>
           </form>
         </td>
-        <td>
+        <td className="pc-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {img ? <img className="pthumb" src={img} alt="" loading="lazy" /> : <span className="pthumb" />}
         </td>
@@ -174,7 +174,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
           </div>
         </td>
         <td className="sub p-cat" style={{ fontSize: 13 }}>{p.category.nameTh}{p.extraCats.length > 0 && <span className="pr-xcats" title={p.extraCats.map((c) => c.nameTh).join(", ")} data-xcats>+ {p.extraCats.length > 2 ? `${p.extraCats.slice(0, 2).map((c) => c.nameTh).join(", ")} +${p.extraCats.length - 2}` : p.extraCats.map((c) => c.nameTh).join(", ")}</span>}</td>
-        <td className="r num">
+        <td className="r num pc-price">
           <InlineCell
             id={p.id} field="price" action={quickField} label={`ราคาขาย ${p.sku}`} value={p.priceSatang ? String(p.priceSatang / 100) : ""} placeholder="0 = สอบถามราคา"
             display={p.priceSatang ? bahtText(p.priceSatang) : <span className="chip warn">สอบถามราคา</span>}
@@ -186,14 +186,14 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
             </span>
           ) : null}
         </td>
-        <td className="r num">
+        <td className="r num pc-stock">
           {p.trackStock ? (
             <InlineCell id={p.id} field="stock" action={quickField} label={`สต็อก ${p.sku}`} value={String(p.stock)} inputMode="numeric" className={p.stock <= T ? "ic-warn" : ""} display={p.stock} />
           ) : (
             <InlineCell id={p.id} field="stock" action={quickField} label={`สต็อก ${p.sku}`} value="" inputMode="numeric" placeholder="จำนวน" hint="ใส่ตัวเลข = เริ่มนับสต็อก" display={<span className="sub">ไม่นับ</span>} />
           )}
         </td>
-        <td>
+        <td className="pc-st">
           <div className="st-cell">
             {/* สวิตช์เปิด/ปิดขาย — กดแล้วบันทึกทันที */}
             <form action={toggleProduct}>
@@ -206,7 +206,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
             {out && <span className="chip bad">หมด</span>}
           </div>
         </td>
-        <td className="r">
+        <td className="r pc-ac">
           <RowActions
             name={p.sku}
             dup={{ action: duplicateProduct, id: p.id, tip: "ทำสำเนาสินค้า" }}
@@ -390,7 +390,7 @@ export default async function ProductsAdminPage({ searchParams }: PageProps<"/ad
           <div className={`pcards pcards-${view}`}>{cardList}</div>
         ) : (
         <div className="tbl-wrap">
-          <table className="tbl prod-tbl">
+          <table className="tbl prod-tbl" id="prodTbl">
             <thead>
               <tr>
                 <th style={{ width: 36 }}><input type="checkbox" id="bulkAll" aria-label="เลือกทั้งหมดในหน้านี้" /></th>
