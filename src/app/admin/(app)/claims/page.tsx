@@ -61,16 +61,16 @@ export default async function ClaimsPage({ searchParams }: PageProps<"/admin/cla
           <tbody>
             {pg.rows.map((c) => (
               <tr key={c.id}>
-                <td><Link className="link num" href={`/admin/claims/${c.id}`}><b>{c.claimNo}</b></Link><span className="sub">{fmt(c.createdAt)}{c.order ? ` · ${c.order.orderNo}` : ""}</span></td>
-                <td>{c.name}<span className="sub">{formatPhone(c.phone)}</span></td>
-                <td>{CLAIM_KIND[c.kind]}</td>
-                <td className="sub">{parseClaimItems(c.items).map((i) => `${i.name} × ${i.qty}`).join(", ")}</td>
-                <td>{c.inWarranty == null ? "—" : c.inWarranty ? <span className="chip ok">{c.kind === "RETURN" ? "ใน 7 วัน" : "ในประกัน"}</span> : <span className="chip bad">{c.kind === "RETURN" ? "เลย 7 วัน" : "หมดประกัน"}</span>}</td>
-                <td><span className={`chip ${CLAIM_STATUS_CLS[c.status]}`}>{CLAIM_STATUS[c.status]}</span></td>
-                <td className="r">
+                <td className="cl-no"><Link className="link num" href={`/admin/claims/${c.id}`}><b>{c.claimNo}</b></Link><span className="sub">{fmt(c.createdAt)}{c.order ? ` · ${c.order.orderNo}` : ""}</span></td>
+                <td className="cl-cu">{c.name}<span className="sub">{formatPhone(c.phone)}</span></td>
+                <td className="cl-kind">{CLAIM_KIND[c.kind]}</td>
+                <td className="sub cl-items">{parseClaimItems(c.items).map((i) => `${i.name} × ${i.qty}`).join(", ") || "—"}</td>
+                <td className="cl-war">{c.inWarranty == null ? "—" : c.inWarranty ? <span className="chip ok">{c.kind === "RETURN" ? "ใน 7 วัน" : "ในประกัน"}</span> : <span className="chip bad">{c.kind === "RETURN" ? "เลย 7 วัน" : "หมดประกัน"}</span>}</td>
+                <td className="cl-st"><span className={`chip ${CLAIM_STATUS_CLS[c.status]}`}>{CLAIM_STATUS[c.status]}</span></td>
+                <td className="r cl-ac">
                   <RowActions
                     name={c.claimNo}
-                    before={c.order ? <Link className="ra ra-dup" href={`/admin?tab=ALL&open=${c.order.orderNo}`} data-tip="ดูคำสั่งซื้อ" aria-label={`ดูคำสั่งซื้อ ${c.order.orderNo}`}>{Icons.plusDoc}</Link> : undefined}
+                    before={c.order ? <Link className="ra ra-dup" href={`/admin?tab=ALL&open=${c.order.orderNo}`} data-tip="ดูคำสั่งซื้อ" aria-label={`ดูคำสั่งซื้อ ${c.order.orderNo}`}>{Icons.order}</Link> : undefined}
                     viewHref={`/admin/claims/${c.id}`}
                     viewNewTab={false}
                     viewTip="ดู / ดำเนินการ"

@@ -188,10 +188,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
           <b className="num">{count("PAID") + count("PROCESSING")}</b>
           <small>{count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ"}{count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : ""}</small>
         </a>
-        <div className="kpi" title={`${stats.todayOrders} คำสั่งซื้อวันนี้`}>
-          <span>ยอดขายวันนี้ (ยืนยันแล้ว)</span>
+        <div className="kpi" title={`ยอดขายวันนี้ที่ยืนยันการชำระแล้ว · ${stats.todayOrders} คำสั่งซื้อ`}>
+          <span>ยอดขายวันนี้</span>
           <b className="num">{baht(stats.todaySalesSatang)}</b>
-          <small>{stats.todayOrders} คำสั่งซื้อวันนี้</small>
+          <small>ยืนยันแล้ว · {stats.todayOrders} คำสั่งซื้อ</small>
         </div>
         <a className="kpi" href={href({ tab: "SHIPPED", page: 1 })} title="คำสั่งซื้อที่จัดส่งแล้วทั้งหมด">
           <span>จัดส่งแล้ว</span>
@@ -245,7 +245,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
           </div>
         )}
 
-        <table className="tbl">
+        <table className="tbl" id="ordersTbl">
           <thead>
             <tr>
               {bulk && list.rows.length > 0 && (
@@ -280,7 +280,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                     </a>
                   </td>
                   <td className="c-cust">
-                    <a className="row-link" href={rowHref} tabIndex={-1}>
+                    <a className="row-link" href={rowHref} tabIndex={-1} title={o.customerName}>
                       {o.customerName}
                       <span className="sub">
                         {formatPhone(o.phone)} · {o.province}
@@ -492,7 +492,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
             </h2>
             <span className="sub">
               <StatusMenu variant="pill" orderNo={o.orderNo} status={o.status} label={statusText(o.status, !!o.refundedAt)} openHref={here()}
-                options={statusOptions({ status: o.status, paymentMethod: o.paymentMethod, shippingMethod: o.shippingMethod, codSettled: !!o.codSettledAt }, owner)} /> · {fmt(o.createdAt)}
+                options={statusOptions({ status: o.status, paymentMethod: o.paymentMethod, shippingMethod: o.shippingMethod, codSettled: !!o.codSettledAt }, owner)} /> <span className="d-when">· {fmt(o.createdAt)}</span>
               {o.channel === "ADMIN" && " · สร้างจากหลังร้าน"}
               {o.paymentMethod === "COD" && <> · <span className="chip warn" id="codChip">เก็บเงินปลายทาง</span></>}
               {o.shippingMethod === "pickup" && <> · <span className="chip gray">รับที่ร้าน</span></>}
@@ -915,7 +915,7 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                       <form action={docFromOrder}>
                         <input type="hidden" name="orderNo" value={o.orderNo} />
                         <input type="hidden" name="type" value="INVOICE" />
-                        <button className="btn btn-ghost" type="submit">สร้างใบแจ้งหนี้ (ฉบับร่าง)</button>
+                        <button className="btn btn-outline" type="submit">สร้างใบแจ้งหนี้ (ฉบับร่าง)</button>
                       </form>
                     )}
                   </div>
@@ -926,8 +926,9 @@ async function OrderDrawer({ f, orderNo, mode, done, err, owner, flash }: {
                     <form action={docFromOrder}>
                       <input type="hidden" name="orderNo" value={o.orderNo} />
                       <input type="hidden" name="type" value="INVOICE" />
-                      <button className="btn btn-ghost" type="submit" id="ivFromOrder">สร้างใบแจ้งหนี้ (ฉบับร่าง)</button>
+                      <button className="btn btn-outline" type="submit" id="ivFromOrder">สร้างใบแจ้งหนี้ (ฉบับร่าง)</button>
                     </form>
+                    <span className="sub act-hint">สำหรับลูกค้าที่ต้องการใบแจ้งหนี้ก่อนโอน — รับชำระครบแล้วคำสั่งซื้อเปลี่ยนเป็น &quot;ชำระแล้ว&quot; เอง</span>
                   </div>
                 )}
                 {o.status !== "CANCELLED" && o.shippingMethod !== "pickup" && (isPaidState(o.status) || o.documents.length > 0) && (

@@ -147,7 +147,7 @@ button.kpi:hover{border-top-color:var(--c-line)}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--c-line);flex-wrap:wrap}
 .toolbar2{display:flex;align-items:center;gap:10px 14px;padding:10px 16px;border-bottom:1px solid var(--c-line);flex-wrap:wrap;background:#FCFBF9}
 .toolbar2 .lbl{font-size:13px;color:var(--c-muted);font-weight:600}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;min-width:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:14px 12px;font-weight:600;font-size:14px;color:var(--c-muted);border-bottom:3px solid transparent;white-space:nowrap}
 .tab.on{color:var(--c-ink);border-color:var(--c-orange)}
@@ -2601,3 +2601,43 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 /* โน้ตภายในร้านของลูกค้า ในตัวแก้ไขเอกสาร (ไม่พิมพ์) */
 .de-cust-note{display:block;margin-top:6px;padding:6px 10px;background:#FFF8D6;border:1px solid #F0D560;border-left:4px solid #E5B800;border-radius:6px;color:#4A3B00;font-size:13px;white-space:pre-line}
 .de-cust-note strong{color:#5E4500}
+
+/* ---------- รอบตรวจหน้าคำสั่งซื้อ (2026-12-21) ---------- */
+#codKpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.d-head .d-when{white-space:nowrap}
+.search input[type=search]{width:300px}
+/* รายการคำสั่งซื้อบนจอคอม: แถวละ ~2 บรรทัด — เลขที่/วันที่/ยอด/สถานะไม่ตัดบรรทัด ชื่อลูกค้ายาวตัดด้วย … (ชี้ดูชื่อเต็มได้) */
+@media (min-width:861px){
+  #ordersTbl td.c-id,#ordersTbl td.c-items,#ordersTbl td.c-total,#ordersTbl td.c-st,#ordersTbl td.c-flags{white-space:nowrap}
+  #ordersTbl td.c-cust{width:100%;min-width:180px}
+  #ordersTbl td.c-cust > .row-link{contain:inline-size;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ordersTbl td.c-cust > .row-link .sub{overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:861px) and (max-width:1439px){
+  #ordersTbl th,#ordersTbl td{padding-left:12px;padding-right:12px}
+  #ordersTbl td.c-sel,#ordersTbl th.c-sel{padding-right:0}
+}
+@media (max-width:860px){.slip-img{max-height:min(420px,55vh)}}
+@media (max-width:860px){#codKpis{grid-template-columns:1fr 1fr}#codKpis > :last-child{grid-column:1/-1}}
+/* ช่องค้นหาที่ไม่มีไอคอนในโค้ด: ใส่แว่นขยายด้วย CSS ให้ทุกหน้าหน้าตาเหมือนกัน */
+.search:not(:has(> svg)) input[type=search]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A857C' stroke-width='1.8'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:11px center;background-size:16px 16px;padding-left:36px}
+.act-row .act-hint{flex:1 1 220px;font-size:12px;line-height:1.5;align-self:center}
+@media (max-width:860px){
+  /* แท็บสถานะ = ชิปขึ้นบรรทัดใหม่ ไม่ต้องเลื่อนซ้ายขวา */
+  .toolbar .tabs{gap:6px;padding:12px 0 4px}
+  .tabs .tab{padding:6px 12px;border:1px solid var(--c-line);border-radius:999px;background:#fff;font-size:13px}
+  .tabs .tab.on{border-color:var(--c-orange);background:#FFF3EC;color:var(--c-ink)}
+  /* แถวยอดรวมท้ายตาราง (การ์ดมือถือ) */
+  .tbl .dsum-foot tr{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 16px!important}
+  .tbl .dsum-foot td{padding:0!important}
+  .tbl .dsum-foot td:empty{display:none}
+  .tbl .dsum-row{background:var(--tl);border-top:2px solid var(--t1);box-shadow:inset 4px 0 0 var(--t1)}
+  .tbl .dsum-row td{background:none!important;border-top:0!important;box-shadow:none!important}
+  .tbl .dsum-row td.dsum-row-amt{align-self:center;text-align:right}
+  /* เคลม: เลขที่|สถานะ → ลูกค้า|สิทธิ์ → ประเภท · สินค้า → ปุ่ม */
+  #claimTable tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no st" "cu war" "kind kind" "items items" "ac ac"}
+  #claimTable .cl-no{grid-area:no}#claimTable .cl-st{grid-area:st;text-align:right}#claimTable .cl-cu{grid-area:cu}#claimTable .cl-war{grid-area:war;text-align:right}
+  #claimTable .cl-kind{grid-area:kind;font-size:13px}#claimTable .cl-items{grid-area:items}#claimTable .cl-items:empty{display:none}
+  #claimTable .cl-ac{grid-area:ac;border-top:1px dashed var(--c-line)!important;padding-top:8px!important;margin-top:4px}#claimTable .cl-ac .row-acts{justify-content:flex-end}
+  .tbl .dsum-row td.dsum-row-stats{grid-column:1/-1;margin-top:10px;padding-top:10px!important;border-top:1px dashed var(--tb)!important}
+}
