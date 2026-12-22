@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import {
-  MEGA_DEFAULT, MEGA_LIMITS as L, MEGA_STYLES, megaBestFor, safeMegaHref,
-  type MegaFinderStyle, type MegaPromo,
+  MEGA_DEFAULT, MEGA_GROUP_DEFAULT, MEGA_GROUP_KEYS, MEGA_LIMITS as L, MEGA_STYLES, megaBestFor, megaFootText, safeMegaHref,
+  type MegaFinderStyle, type MegaGroupKey, type MegaPromo,
 } from "@/lib/mega-promo";
 import { notifySave } from "../../../_components/save-notify";
 
@@ -14,7 +14,7 @@ type Res = { ok?: string; error?: string; field?: string };
 const baht = (n: number) => "฿" + n.toLocaleString("th-TH", { maximumFractionDigits: 2 });
 const norm = (s: string) => s.toLowerCase().normalize("NFC").replace(/\s+/g, " ").trim();
 
-export function MegaEditor({ initial, custom, products, action }: { initial: MegaPromo; custom: boolean; products: MegaProduct[]; action: (f: FormData) => Promise<Res> }) {
+export function MegaEditor({ initial, custom, products, catCount, groupCounts, action }: { initial: MegaPromo; custom: boolean; products: MegaProduct[]; catCount: number; groupCounts: Record<MegaGroupKey, number>; action: (f: FormData) => Promise<Res> }) {
   const router = useRouter();
   const [m, setM] = useState(initial);
   const [res, setRes] = useState<Res>({});
@@ -23,6 +23,8 @@ export function MegaEditor({ initial, custom, products, action }: { initial: Meg
   const [pending, start] = useTransition();
   const putF = (p: Partial<MegaPromo["finder"]>) => { setM((x) => ({ ...x, finder: { ...x.finder, ...p } })); setDirty(true); };
   const putB = (p: Partial<MegaPromo["best"]>) => { setM((x) => ({ ...x, best: { ...x.best, ...p } })); setDirty(true); };
+  const putG = (k: MegaGroupKey, v: string) => { setM((x) => ({ ...x, groups: { ...x.groups, [k]: v } })); setDirty(true); };
+  const putFt = (p: Partial<MegaPromo["foot"]>) => { setM((x) => ({ ...x, foot: { ...x.foot, ...p } })); setDirty(true); };
   const bad = (k: string) => (res.field === k ? " bad" : "");
 
   const picked = products.find((p) => p.id === m.best.pick);
@@ -76,6 +78,31 @@ export function MegaEditor({ initial, custom, products, action }: { initial: Meg
           )}
           {b.show && !shown.item && <p className="mg-pv-empty">ยังไม่มีสินค้าที่สั่งซื้อได้ — กล่องสินค้าแนะนำจะไม่แสดง</p>}
         </div>
+      </section>
+
+      <section className="box" aria-labelledby="mgGH" id="mgGroups">
+        <h3 id="mgGH">หัวคอลัมน์และแถบล่างของเมนู</h3>
+        <p className="sub">ชื่อกลุ่มใช้ทั้งในเมนูหมวดสินค้า ลิ้นชักเมนูบนมือถือ หน้า “หมวดสินค้าทั้งหมด” และช่อง “กลุ่มในเมนู” ของหน้าหมวดสินค้าหลังบ้าน · ย้ายหมวดไปกลุ่มอื่นได้ที่หน้าหมวดสินค้า</p>
+        <div className="mg-cols-pv" aria-hidden="true">
+          {MEGA_GROUP_KEYS.map((k) => <span key={k} className="mega-gh">{m.groups[k] || MEGA_GROUP_DEFAULT[k]}</span>)}
+        </div>
+        <div className="mg-grid">
+          {MEGA_GROUP_KEYS.map((k, i) => (
+            <div className="field" key={k}>
+              <label htmlFor={`mgGroup-${k}`}>คอลัมน์ {i + 1} <small className="sub">({groupCounts[k]} หมวด · เดิม “{MEGA_GROUP_DEFAULT[k]}”)</small></label>
+              <input id={`mgGroup-${k}`} className={bad(`group-${k}`)} value={m.groups[k]} maxLength={L.group} placeholder={MEGA_GROUP_DEFAULT[k]} onChange={(e) => putG(k, e.target.value)} data-mg-group={k} />
+            </div>
+          ))}
+          <div className="field">
+            <label htmlFor="mgFootText">ข้อความแถบล่างซ้าย <small className="sub">({"{n}"} = จำนวนหมวด · เว้นว่าง = ไม่แสดง)</small></label>
+            <input id="mgFootText" value={m.foot.text} maxLength={L.footText} onChange={(e) => putFt({ text: e.target.value })} data-mg-foot-text />
+            <div className="mg-quick">
+              {["{n} หมวดสินค้า · ส่งไว 2–3 วัน", "{n} หมวดสินค้า · ส่งฟรีเมื่อซื้อครบ ฿5,000", "{n} หมวดสินค้า"].map((t) => <button key={t} type="button" className={m.foot.text === t ? "on" : ""} onClick={() => putFt({ text: t })}>{megaFootText(t, catCount)}</button>)}
+            </div>
+          </div>
+          <div className="field"><label htmlFor="mgFootLink">ข้อความลิงก์แถบล่างขวา (ไปหน้าหมวดสินค้าทั้งหมด)</label><input id="mgFootLink" className={bad("foot-link")} value={m.foot.link} maxLength={L.footLink} onChange={(e) => putFt({ link: e.target.value })} data-mg-foot-link /></div>
+        </div>
+        <div className="mg-foot-pv" aria-hidden="true"><span>{megaFootText(m.foot.text, catCount)}</span><b>{m.foot.link || MEGA_DEFAULT.foot.link} →</b></div>
       </section>
 
       <section className={`box${f.show ? "" : " mg-off"}`} aria-labelledby="mgFH">

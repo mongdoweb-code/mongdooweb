@@ -6,7 +6,14 @@ import { isProductSlug } from "./slug";
 export type MegaFinderStyle = "dark" | "orange" | "cream";
 export type MegaBestMode = "auto" | "pick";
 
+export type MegaGroupKey = "water" | "outdoor" | "building" | "deco";
+export const MEGA_GROUP_KEYS: MegaGroupKey[] = ["water", "outdoor", "building", "deco"];
+
 export type MegaPromo = {
+  /** หัวคอลัมน์ (กลุ่มหมวด) — ใช้ทั้งเมนูหมวดสินค้า ลิ้นชักมือถือ หน้าหมวดสินค้าทั้งหมด และหลังบ้าน */
+  groups: Record<MegaGroupKey, string>;
+  /** แถบล่างของเมนู: ข้อความซ้าย ({n} = จำนวนหมวด, ว่าง = ไม่แสดง) + ข้อความลิงก์ขวา */
+  foot: { text: string; link: string };
   /** กล่องตัวช่วยเลือกไฟ */
   finder: { show: boolean; eyebrow: string; title: string; text: string; cta: string; href: string; style: MegaFinderStyle };
   /** กล่องสินค้าแนะนำ: auto = สินค้าขายดีตัวแรกที่สั่งซื้อได้ (แบบเดิม) · pick = สินค้าที่เลือก (หมด/ปิดขาย → กลับไปใช้แบบอัตโนมัติ) */
@@ -14,9 +21,13 @@ export type MegaPromo = {
 };
 
 export const MEGA_STYLES: Record<MegaFinderStyle, string> = { dark: "ดำ (เดิม)", orange: "ส้มแบรนด์", cream: "ครีมอ่อน" };
-export const MEGA_LIMITS = { eyebrow: 40, title: 80, text: 160, cta: 40, href: 300, label: 40, button: 20 } as const;
+export const MEGA_LIMITS = { group: 30, footText: 80, footLink: 40, eyebrow: 40, title: 80, text: 160, cta: 40, href: 300, label: 40, button: 20 } as const;
+
+export const MEGA_GROUP_DEFAULT: Record<MegaGroupKey, string> = { water: "งานน้ำ", outdoor: "สวนและภายนอก", building: "อาคารและภายใน", deco: "อุปกรณ์และตกแต่ง" };
 
 export const MEGA_DEFAULT: MegaPromo = {
+  groups: { ...MEGA_GROUP_DEFAULT },
+  foot: { text: "{n} หมวดสินค้า · ส่งไว 2–3 วัน", link: "ดูหมวดสินค้าทั้งหมด" },
   finder: {
     show: true,
     eyebrow: "ตัวช่วยเลือกไฟ",
@@ -49,7 +60,11 @@ export function parseMegaPromo(raw: unknown): MegaPromo {
   const r = obj(raw), f = obj(r.finder), b = obj(r.best), D = MEGA_DEFAULT;
   const style = typeof f.style === "string" && f.style in MEGA_STYLES ? (f.style as MegaFinderStyle) : D.finder.style;
   const pick = typeof b.pick === "string" && isProductSlug(b.pick.normalize("NFC").trim()) ? b.pick.normalize("NFC").trim() : "";
+  const g = obj(r.groups), ft = obj(r.foot);
+  const groups = Object.fromEntries(MEGA_GROUP_KEYS.map((k) => [k, clean(g[k], MEGA_LIMITS.group) || D.groups[k]])) as Record<MegaGroupKey, string>;
   return {
+    groups,
+    foot: { text: clean(ft.text, MEGA_LIMITS.footText) ?? D.foot.text, link: clean(ft.link, MEGA_LIMITS.footLink) || D.foot.link },
     finder: {
       show: bool(f.show, D.finder.show),
       eyebrow: clean(f.eyebrow, MEGA_LIMITS.eyebrow) ?? D.finder.eyebrow,
@@ -69,9 +84,19 @@ export function parseMegaPromo(raw: unknown): MegaPromo {
   };
 }
 
+/** ข้อความแถบล่าง: {n} → จำนวนหมวด */
+export const megaFootText = (t: string, n: number) => t.replace(/\{n\}/g, String(n));
+/** ชื่อกลุ่มที่ใช้แสดง (คีย์ตัวพิมพ์ใหญ่ WATER… จากฐานข้อมูลก็ได้) */
+export const megaGroupLabel = (m: Pick<MegaPromo, "groups">, key: string) => {
+  const k = key.toLowerCase() as MegaGroupKey;
+  return m.groups[k] ?? MEGA_GROUP_DEFAULT[k] ?? key;
+};
+
 /** ตรวจก่อนบันทึก — คืนข้อความแรกที่ผิด (field = ช่องที่ต้องแก้) */
 export function megaError(raw: unknown): { field: string; msg: string } | null {
-  const r = obj(raw), f = obj(r.finder), b = obj(r.best);
+  const r = obj(raw), f = obj(r.finder), b = obj(r.best), g = obj(r.groups);
+  for (const k of MEGA_GROUP_KEYS) if (k in g && !clean(g[k], 999)) return { field: `group-${k}`, msg: "กรอกหัวคอลัมน์ให้ครบทั้ง 4 กลุ่ม" };
+  if (!clean(obj(r.foot).link, 999) && "foot" in r) return { field: "foot-link", msg: "กรอกข้อความลิงก์ \"ดูหมวดสินค้าทั้งหมด\"" };
   const finderOn = f.show !== false, bestOn = b.show !== false;
   if (finderOn) {
     if (!clean(f.title, 999)) return { field: "finder-title", msg: "กรอกหัวข้อของกล่องตัวช่วยเลือกไฟ" };

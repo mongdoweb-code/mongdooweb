@@ -7,9 +7,8 @@ import type { CatState } from "./actions";
 import { notifySave } from "../../_components/save-notify";
 
 export type QuickCategory = { kind: "category"; id: string; nameTh: string; nameEn: string; slug: string; group: string; popular: string; showOnHome: boolean; isActive: boolean; count: number };
-const GROUPS = [["WATER", "งานน้ำ"], ["OUTDOOR", "สวนและภายนอก"], ["BUILDING", "อาคารและภายใน"], ["DECO", "อุปกรณ์และตกแต่ง"]] as const;
 
-export function QuickEditCategory({ action }: { action: (f: FormData) => Promise<CatState> }) {
+export function QuickEditCategory({ action, groups }: { action: (f: FormData) => Promise<CatState>; groups: [string, string][] }) {
   const router = useRouter();
   const [c, setC] = useState<QuickCategory | null>(null);
   const [res, setRes] = useState<CatState>({});
@@ -60,7 +59,7 @@ export function QuickEditCategory({ action }: { action: (f: FormData) => Promise
             <div className="field">
               <label htmlFor="qcGroup">กลุ่มในเมนู</label>
               <select id="qcGroup" name="group" defaultValue={c.group}>
-                {GROUPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                {groups.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
             <div className="field"><label htmlFor="qcPop">คำยอดนิยมบนการ์ดหมวด (สูงสุด 4, คั่นด้วย ,)</label><input id="qcPop" name="popular" defaultValue={c.popular} placeholder="เช่น แสงขาว, RGB เปลี่ยนสี" /></div>

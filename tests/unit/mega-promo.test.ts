@@ -1,6 +1,6 @@
 // กล่องแนะนำในเมนูหมวดสินค้า (src/lib/mega-promo.ts): ค่าเริ่มต้น · ลิงก์ปลอดภัย · ตรวจก่อนบันทึก · เลือกสินค้าเอง/ตกกลับอัตโนมัติ
 import assert from "node:assert/strict";
-import { MEGA_DEFAULT, isMegaDefault, megaAutoPick, megaBestFor, megaError, parseMegaPromo, safeMegaHref } from "../../src/lib/mega-promo";
+import { MEGA_DEFAULT, MEGA_GROUP_DEFAULT, isMegaDefault, megaFootText, megaGroupLabel, megaAutoPick, megaBestFor, megaError, parseMegaPromo, safeMegaHref } from "../../src/lib/mega-promo";
 
 let n = 0;
 const eq = (a: unknown, b: unknown, m: string) => { assert.deepEqual(a, b, m); n++; };
@@ -40,5 +40,18 @@ const pick = (id: string) => megaBestFor(parseMegaPromo({ best: { mode: "pick", 
 eq([pick("e").item?.id, pick("e").fallback], ["e", false], "เลือกเอง (ไม่ต้องเป็นสินค้าขายดี)");
 eq([pick("d").item?.id, pick("d").fallback], ["c", true], "สินค้าหมด = ตกกลับอัตโนมัติ");
 eq([pick("zz").item?.id, pick("zz").fallback], ["c", true], "ไม่มีสินค้า = อัตโนมัติ");
+
+// หัวคอลัมน์ + แถบล่าง
+eq(MEGA_DEFAULT.groups, MEGA_GROUP_DEFAULT, "หัวคอลัมน์เดิม");
+eq(parseMegaPromo({ groups: { water: "  งานสระ<b> " } }).groups.water, "งานสระ b", "ตัดช่องว่าง/ตัด < >");
+eq(parseMegaPromo({ groups: { water: "" } }).groups.water, "งานน้ำ", "ว่าง = ชื่อเดิม");
+eq(parseMegaPromo({ groups: { water: "x".repeat(50) } }).groups.water.length, 30, "ยาวสุด 30");
+eq(megaGroupLabel(parseMegaPromo({ groups: { deco: "อุปกรณ์" } }), "DECO"), "อุปกรณ์", "คีย์ตัวใหญ่จาก DB");
+eq(parseMegaPromo({ foot: { text: "" } }).foot.text, "", "ข้อความล่างว่าง = ไม่แสดง");
+eq(parseMegaPromo({ foot: { link: "" } }).foot.link, "ดูหมวดสินค้าทั้งหมด", "ลิงก์ว่าง = เดิม");
+eq(megaFootText(MEGA_DEFAULT.foot.text, 12), "12 หมวดสินค้า · ส่งไว 2–3 วัน", "{n}");
+eq(megaError({ ...MEGA_DEFAULT, groups: { ...MEGA_GROUP_DEFAULT, outdoor: " " } })?.field, "group-outdoor", "หัวคอลัมน์ว่าง");
+eq(megaError({ ...MEGA_DEFAULT, foot: { text: "", link: "" } })?.field, "foot-link", "ลิงก์ล่างว่าง");
+eq(isMegaDefault(parseMegaPromo({ groups: { water: "งานน้ำ" } })), true, "ค่าเดิม = {}");
 
 console.log(`mega-promo: ${n} ผ่าน`);

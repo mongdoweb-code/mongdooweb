@@ -237,7 +237,10 @@ function renderCats(){
   const n = CATS.length;
   if ($('#statCats')) $('#statCats').textContent = n;
   if ($('#catCount')) $('#catCount').textContent = n;
-  const groups = Object.keys(CATEGORY_GROUPS).map(g => ({ g, label: CATEGORY_GROUPS[g], items: CATS.filter(c => c.group === g) })).filter(x => x.items.length);
+  // หัวคอลัมน์ตั้งได้ที่หลังบ้าน (เมนูหมวดสินค้า) — ไม่มี/ผิด = ชื่อเดิม
+  const MG = (SHOP_CFG.mega && typeof SHOP_CFG.mega.groups === 'object' && SHOP_CFG.mega.groups) || {};
+  const groupLabel = g => (typeof MG[g] === 'string' && MG[g].trim() ? MG[g].trim().slice(0, 30) : CATEGORY_GROUPS[g]);
+  const groups = Object.keys(CATEGORY_GROUPS).map(g => ({ g, label: groupLabel(g), items: CATS.filter(c => c.group === g) })).filter(x => x.items.length);
 
   // การ์ดหมวด: รูปสินค้าจริงของหมวด + ชื่อ + คำค้นยอดนิยม + จำนวนสินค้า
   // ทั้งการ์ดคลิกไปหน้าหมวด (ลิงก์หลักขยายเต็มการ์ด) · ชิปยอดนิยมเป็นลิงก์แยก (ตัวกรองหน้าหมวด หรือผลค้นหา)
@@ -279,6 +282,9 @@ function renderCats(){
           <div>${MB.label ? `<small>${esc(MB.label)}</small>` : ''}<b><a href="/product/${encodeURIComponent(best.id)}" data-mega-close>${esc(best.name)}</a></b>
             <div class="row"><span class="pr">${baht(best.price)}</span><button type="button" data-add="${esc(best.id)}" data-mega-close>${esc(MB.button)}</button></div></div>
         </div>` : '');
+  const FT = Object.assign({ text: '{n} หมวดสินค้า · ส่งไว 2–3 วัน', link: 'ดูหมวดสินค้าทั้งหมด' }, MEGA.foot || {});
+  const footText = String(FT.text || '').slice(0, 80).replace(/\{n\}/g, String(n));
+  const footLink = String(FT.link || '').slice(0, 40) || 'ดูหมวดสินค้าทั้งหมด';
   $('#megaPanel').innerHTML = `
     <div class="container mega-in${promo ? '' : ' no-promo'}">
       <div class="mega-cols" style="--cols:${Math.max(1, groups.length)}">
@@ -292,7 +298,7 @@ function renderCats(){
         ${promo}
       </aside>` : ''}
     </div>
-    <div class="mega-foot"><div class="container"><span>${n} หมวดสินค้า · ส่งไว 2–3 วัน</span><a href="/categories" data-mega-close>ดูหมวดสินค้าทั้งหมด →</a></div></div>`;
+    <div class="mega-foot"><div class="container"><span data-mega-foot>${esc(footText)}</span><a href="/categories" data-mega-close data-mega-all>${esc(footLink)} →</a></div></div>`;
 
   // Drawer accordion (มือถือ)
   $('#drawerCats').innerHTML = groups.map((g, k) => `<div class="acc">
