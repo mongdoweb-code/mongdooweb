@@ -115,11 +115,21 @@ export default async function ProductEditPage({ params, searchParams }: PageProp
     max: pairSet.max,
     shopOff: !pairSet.on,
   };
+  // ปุ่มย้อนกลับไปหมวดหลักของสินค้านี้ (รายการสินค้ากรองตามหมวด)
+  const backCat = v.id ? cats.find((c) => c.id === v.categoryId) : undefined;
   return (
     <main className="main">
       <div className="page-head">
         <div>
-          <p><Link className="link back-btn" href="/admin/products">← สินค้าทั้งหมด</Link></p>
+          <nav className="back-nav" aria-label="ย้อนกลับ" data-back-nav>
+            <Link className="link back-btn" href="/admin/products">← สินค้าทั้งหมด</Link>
+            {v.id && backCat && (
+              <>
+                <span className="back-sep" aria-hidden="true">›</span>
+                <Link className="link back-btn back-cat" href={`/admin/products?cat=${encodeURIComponent(backCat.id)}`} title={`ดูสินค้าทั้งหมดในหมวด ${backCat.nameTh}`} data-back-cat={backCat.id}>← {backCat.nameTh}</Link>
+              </>
+            )}
+          </nav>
           <h1>{v.id ? v.name : "เพิ่มสินค้าใหม่"}</h1>
           {v.id && <p><HistoryLink entity={`Product:${v.id}`} /></p>}
         </div>

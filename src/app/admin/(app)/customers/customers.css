@@ -98,14 +98,5 @@ a.cux-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,20,20,.
 /* โน้ตภายในร้านใต้ชื่อลูกค้า (1 บรรทัด, เต็มข้อความใน title) */
 .cux-note{max-width:min(420px,100%);margin-top:4px}
 
-/* ไอคอนเส้น (cu-icons.tsx): กล่องสีอ่อน + เส้นสีเข้มของกลุ่ม */
-.ci{background:#F4F1EC;color:#5F5650}
-.ci-all{background:#FFF0E8;color:#D2541F}
-.ci-new{background:#E3F6EE;color:#17714A}
-.ci-spend{background:#EDE8FD;color:#5A3EC8}
-.ci-owe{background:#FDE8E8;color:#B03A2E}
-.ci-vip{background:#FFF1D6;color:#A8690A}
-.ci-regular{background:#E4F0FD;color:#2563B0}
-.ci-sleep{background:#EEF0F3;color:#5B6472}
 .cux-g-ic{flex:none}
 .cux-g.g-owe{background:#FDE8E8;color:#B03A2E}

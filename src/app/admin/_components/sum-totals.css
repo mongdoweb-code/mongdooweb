@@ -109,3 +109,7 @@ html[data-adm-theme="dark"] .dsum-row-cmp.cmp-same{background:rgba(255,255,255,.
 /* ซ่อนบรรทัดคำอธิบายเล็กใต้ตัวเลข (ดูได้จาก tooltip ของการ์ดในหน้าเอกสาร) — สถิติในการ์ดยอดรวมยังแสดง */
 .main .kpis.has-sum .kpi:not(.dsum)>small,.main .kpis.has-sum .kpi.dsum .dsum-note{display:none}
 .main .kpis.has-sum .kpi:not(.dsum){display:flex;flex-direction:column;justify-content:center}
+/* การ์ดที่มีไอคอน (StatIcon): ไอคอนซ้าย ข้อความขวา · ซ่อนบรรทัดเล็กเหมือนการ์ดเดิม */
+.main .kpis.has-sum .kpi.kpi-ic{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.main .kpis.has-sum .kpi.kpi-ic > .ci{width:40px;height:40px;border-radius:11px}
+.main .kpis.has-sum .kpi.kpi-ic > div > small{display:none}
