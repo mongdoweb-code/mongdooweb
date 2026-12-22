@@ -196,6 +196,12 @@ function applyCoupon(){
 }
 $('#couponApply').addEventListener('click', applyCoupon);
 $('#coupon').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applyCoupon(); } });
+/* โค้ดจากไฮไลท์เทศกาล (ลูกค้ากดคัดลอก/ไปหน้าโปร — public/js/festival.js) → กรอกให้และตรวจโค้ดทันที (ลบได้ตามปกติ) */
+(() => {
+  let code = '';
+  try { code = localStorage.getItem('mdw_fest_coupon') || ''; localStorage.removeItem('mdw_fest_coupon'); } catch (e) {}
+  if (/^[A-Z0-9-]{1,30}$/.test(code) && !$('#coupon').value.trim()){ $('#coupon').value = code; applyCoupon(); }
+})();
 
 /* ---------- step navigation ---------- */
 function go(n){

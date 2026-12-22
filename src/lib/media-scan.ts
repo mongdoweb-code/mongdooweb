@@ -1,5 +1,6 @@
 // ตรวจรูปภาพทั้งร้าน (A15): หารูปที่หาย (ไม่มีไฟล์) / เสีย (เปิดไม่ได้) / ยังไม่มีรูปย่อ / ลิงก์ภายนอกเปิดไม่ได้
 // + สร้างรูปย่อใหม่เป็นชุด (สำหรับรูปที่อัปโหลดก่อนมีระบบรูปหลายขนาด U14)
+import { parseFestivals } from "@/lib/festival";
 import "server-only";
 import sharp from "sharp";
 import { AVIF_SUPPORTED, generateVariants, variantKey } from "@/lib/media";
@@ -26,7 +27,7 @@ export async function imageRefs(): Promise<ImageRef[]> {
   const [products, slides, shop, posts, projects, cats, posters, galleries] = await Promise.all([
     prisma.product.findMany({ where: { images: { isEmpty: false } }, select: { id: true, sku: true, name: true, images: true } }),
     prisma.heroSlide.findMany({ select: { id: true, title: true, imageKey: true, imageUrl: true } }),
-    prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { logoKey: true, popularCats: true, whyUs: true, watermark: true, brand: true, trust: true, seo: true } }),
+    prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { logoKey: true, popularCats: true, whyUs: true, watermark: true, brand: true, trust: true, seo: true, festivals: true } }),
     prisma.post.findMany({ where: { coverKey: { not: null } }, select: { id: true, title: true, coverKey: true } }),
     prisma.project.findMany({ where: { images: { isEmpty: false } }, select: { id: true, title: true, images: true } }),
     prisma.category.findMany({ where: { OR: [{ imageKey: { not: null } }, { iconKey: { not: null } }] }, select: { id: true, nameTh: true, imageKey: true, iconKey: true } }),
@@ -49,6 +50,7 @@ export async function imageRefs(): Promise<ImageRef[]> {
     ...(() => { const w = parseWhyUs(shop?.whyUs); return w.imageKey ? [{ where: "หน้าแรก", label: "ทำไมต้องมองดูเว็บ (รูปกล่องซ้าย)", href: "/admin/home/why", key: w.imageKey, external: false }] : []; })(),
     ...parsePopular(shop?.popularCats).items.flatMap((it) => (it.img ? [{ where: "หมวดยอดนิยม", label: `การ์ด ${it.cat}`, href: "/admin/home/popular", key: it.img, external: false }] : [])),
     ...parseTrust(shop?.trust).logos.map((l, i) => ({ where: "หน้าแรก", label: `โลโก้ลูกค้า ${l.name || i + 1}`, href: "/admin/home/clients", key: l.key, external: false })),
+    ...parseFestivals(shop?.festivals).list.filter((f) => f.img).map((f) => ({ where: "ไฮไลท์เทศกาล", label: `รูปการ์ตูน: ${f.name}`, href: "/admin/home/festivals", key: f.img, external: false })),
     ...(() => { const b = parseBrand(shop?.brand); return [...(b.logoKey ? [{ where: "โลโก้", label: "โลโก้หน้าร้าน", href: "/admin/home/brand", key: b.logoKey, external: false }] : []), ...(b.darkKey ? [{ where: "โลโก้", label: "โลโก้หน้าร้าน (พื้นเข้ม)", href: "/admin/home/brand", key: b.darkKey, external: false }] : []), ...(b.favKey ? [{ where: "โลโก้", label: "ไอคอนแท็บเบราว์เซอร์ (favicon)", href: "/admin/home/brand", key: b.favKey, external: false }] : [])]; })(),
     ...(() => { const k = parseSeo(shop?.seo).ogKey; return k ? [{ where: "SEO", label: "รูปตอนแชร์ลิงก์ร้าน", href: "/admin/settings/seo", key: k, external: false }] : []; })(),
     ...(shop?.logoKey ? [{ where: "โลโก้", label: "โลโก้ร้าน", href: "/admin/settings", key: shop.logoKey, external: ext(shop.logoKey) }] : []),

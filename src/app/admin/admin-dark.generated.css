@@ -6349,6 +6349,150 @@ html[data-adm-theme="dark"] .cle-bar {
 html[data-adm-theme="dark"] .cle-bar>span {
     color: #ACA9A4
 }
+/*  src/app/admin/(app)/home/festivals/festival-admin.css  */
+html[data-adm-theme="dark"] .fe-now {
+    border: 1px solid #2B2F37;
+    background: #2C2515
+}
+html[data-adm-theme="dark"] .fe-dot {
+    background: #111110
+}
+html[data-adm-theme="dark"] .fe-dot.is-live {
+    background: #1F8A4C
+}
+html[data-adm-theme="dark"] .fe-cal .sub {
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .fe-ev {
+    border: 1px solid transparent
+}
+html[data-adm-theme="dark"] .fe-ev:hover {
+    background: #231F19;
+    border-color: #2B2F37
+}
+html[data-adm-theme="dark"] .fe-ev.is-cur {
+    background: #281C13;
+    border-color: #F26B38
+}
+html[data-adm-theme="dark"] .fe-ev-b {
+    border: 0;
+    background: none;
+    color: inherit
+}
+html[data-adm-theme="dark"] .fe-ev-t small {
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .fe-tag {
+    background: #131418;
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .fe-tag.t-live {
+    background: #101914;
+    color: #69DDA3
+}
+html[data-adm-theme="dark"] .fe-tag.t-next {
+    background: #211A10;
+    color: #F1BC55
+}
+html[data-adm-theme="dark"] .fe-tag.t-nodate,
+html[data-adm-theme="dark"] .fe-tag.t-ended {
+    background: #231311;
+    color: #E56D61
+}
+html[data-adm-theme="dark"] .fe-sw span {
+    background: #121210
+}
+html[data-adm-theme="dark"] .fe-sw span::after {
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .fe-sw input:checked + span {
+    background: #1F8A4C
+}
+html[data-adm-theme="dark"] .fe-sw input:focus-visible + span {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .fe-seg {
+    background: #141519
+}
+html[data-adm-theme="dark"] .fe-seg button {
+    border: 0;
+    background: none;
+    color: #BCB8B3
+}
+html[data-adm-theme="dark"] .fe-seg button[aria-pressed="true"] {
+    background: #1E2127;
+    color: #E7E7E7
+}
+html[data-adm-theme="dark"] .fe-big-sw {
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .fe-big-sw small {
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .fe-quick .chip {
+    border: 1px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .fe-quick .chip:hover {
+    border-color: #F26B38;
+    color: #F18355
+}
+html[data-adm-theme="dark"] .fe-note {
+    background: #241F12;
+    color: #F1C155
+}
+html[data-adm-theme="dark"] .fe-n {
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .fe-main .field .bad {
+    border-color: #D92D20
+}
+html[data-adm-theme="dark"] .fe-main .hint.warn {
+    color: #E9675D
+}
+html[data-adm-theme="dark"] .fe-part {
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .fe-part.is-on {
+    border-color: #2B4034;
+    background: #18241D
+}
+html[data-adm-theme="dark"] .fe-part input:focus-visible ~ .fe-sw-ui {
+    outline: 2px solid #F26B38
+}
+html[data-adm-theme="dark"] .fe-part-t small {
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .fe-sw-ui {
+    background: #121210
+}
+html[data-adm-theme="dark"] .fe-sw-ui::after {
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .fe-part.is-on .fe-sw-ui {
+    background: #1F8A4C
+}
+html[data-adm-theme="dark"] .fe-color {
+    border: 1px solid #2B2F37
+}
+html[data-adm-theme="dark"] .fe-color input {
+    border: 0;
+    background: none
+}
+html[data-adm-theme="dark"] .fe-color small {
+    color: #9F9B93
+}
+html[data-adm-theme="dark"] .fe-own-cur img {
+    border: 1px solid #2B2F37;
+    background: #231F19
+}
+html[data-adm-theme="dark"] .fe-bar {
+    border: 1px solid #2B2F37;
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .fe-bar-t {
+    color: #AEABA4
+}
 /*  src/app/admin/(app)/customers/customer-form.css  */
 html[data-adm-theme="dark"] .cuf-sec {
     border: 1px solid var(--c-line);

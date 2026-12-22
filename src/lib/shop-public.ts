@@ -13,6 +13,8 @@ import { googleFontsUrl, parseTypography, typographyCss } from "@/lib/typography
 import { parsePairSettings } from "@/lib/pairs";
 import { parseBrand } from "@/lib/brand";
 import { parseSeo } from "@/lib/seo-settings";
+import { festivalPayload, parseFestivals } from "@/lib/festival";
+import { mediaUrl } from "@/lib/media";
 
 export type FaqItem = { q: string; a: string };
 
@@ -73,6 +75,8 @@ export async function getStorefrontExtras() {
     seo: parseSeo(s.seo),
     /** กล่องตัวช่วยเลือกไฟ + สินค้าแนะนำ ในเมนูหมวดสินค้า (หน้าแรกและความน่าเชื่อถือ → เมนูหมวดสินค้า) */
     mega: parseMegaPromo(s.megaPromo),
+    /** ไฮไลท์เทศกาล (หน้าร้าน → ไฮไลท์เทศกาล) — เทศกาลที่เปิดและใกล้ถึง/กำลังแสดง · public/js/festival.js เลือกตามเวลาของเครื่องลูกค้า */
+    fest: (() => { const now = Date.now(); return festivalPayload(parseFestivals(s.festivals, now), now, (k) => mediaUrl(k) ?? ""); })(),
     /** ซื้อคู่กัน: เตือนในตะกร้า/หน้าชำระเงินเมื่อโคมยังไม่มีหม้อแปลงแรงดันเดียวกัน */
     pairWarn: (() => { const x = parsePairSettings(s.pairs); return x.on && x.warn; })(),
     /** รูปแบบป้ายบนการ์ดสินค้า a | b | c */
