@@ -52,3 +52,9 @@ export async function openFilters(page: Page) {
   const t = page.locator(".lst-toggle");
   if ((await t.getAttribute("aria-expanded")) !== "true") await t.click();
 }
+
+/** เปิดตัวกรองแล้วเลือกแท็บ (use · color · price · stock · s-<รหัสสเปก>) — ห้องตัวกรองแสดงทีละแท็บ */
+export async function filterTab(page: Page, key: string) {
+  await openFilters(page);
+  await page.click(`[data-lf-tab="${key}"]`);
+}
