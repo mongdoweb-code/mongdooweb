@@ -15,7 +15,7 @@ export type CatValues = {
   imageUrl: string; fallbackUrl: string;
 };
 
-export function CategoryForm({ v, icons }: { v: CatValues; icons: CatIcon[] }) {
+export function CategoryForm({ v, icons, groups: groupOpts }: { v: CatValues; icons: CatIcon[]; groups: [string, string][] }) {
   const [state, onSubmit, pending] = useFormAction<CatState>(saveCategory, {});
   const [icon, setIcon] = useState(v.icon);
   const [q, setQ] = useState("");
@@ -51,10 +51,7 @@ export function CategoryForm({ v, icons }: { v: CatValues; icons: CatIcon[] }) {
         <div className="field">
           <label htmlFor="group">กลุ่มในเมนู</label>
           <select id="group" name="group" defaultValue={v.group}>
-            <option value="WATER">งานน้ำ</option>
-            <option value="OUTDOOR">สวนและภายนอก</option>
-            <option value="BUILDING">อาคารและภายใน</option>
-            <option value="DECO">อุปกรณ์และตกแต่ง</option>
+            {groupOpts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
       </div>

@@ -3,6 +3,8 @@
 import { inCategory } from "@/lib/product-cats";
 import type { Metadata } from "next";
 import { getShopData } from "@/lib/storefront";
+import { getStorefrontExtras } from "@/lib/shop-public";
+import { MEGA_GROUP_KEYS } from "@/lib/mega-promo";
 import { PageHead } from "../_components/PageHead";
 
 export const metadata: Metadata = {
@@ -11,10 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/categories" },
 };
 
-const GROUPS: [string, string][] = [["water", "งานน้ำ"], ["outdoor", "สวนและภายนอก"], ["building", "อาคารและภายใน"], ["deco", "อุปกรณ์และตกแต่ง"]];
 
 export default async function CategoriesPage() {
-  const { categories, catalog } = await getShopData();
+  const [{ categories, catalog }, { mega }] = await Promise.all([getShopData(), getStorefrontExtras()]);
+  // ชื่อกลุ่ม = หัวคอลัมน์เมนูหมวดสินค้า (ตั้งได้ที่หลังบ้าน)
+  const GROUPS: [string, string][] = MEGA_GROUP_KEYS.map((k) => [k, mega.groups[k]]);
   const cats = categories
     .map((c) => {
       const items = catalog.filter((p) => inCategory(p, c.slug));

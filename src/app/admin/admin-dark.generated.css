@@ -5003,6 +5003,22 @@ html[data-adm-theme="dark"] .mg-warn {
 html[data-adm-theme="dark"] .mg-unsaved {
     color: #F18355
 }
+html[data-adm-theme="dark"] .mg-cols-pv {
+    border: 1px solid var(--c-line);
+    background: #1E2127
+}
+html[data-adm-theme="dark"] .mg-cols-pv .mega-gh {
+    color: #AEABA4;
+    border-bottom: 1px solid #2C2F38
+}
+html[data-adm-theme="dark"] .mg-foot-pv {
+    border: 1px solid #2C2F38;
+    background: #1B1D23;
+    color: #AEABA4
+}
+html[data-adm-theme="dark"] .mg-foot-pv b {
+    color: #E7E9EC
+}
 /*  src/app/admin/(app)/slides/slide-editor.css  */
 html[data-adm-theme="dark"] .sr-head .cnt {
     color: var(--c-muted)

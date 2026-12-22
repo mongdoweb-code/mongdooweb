@@ -70,3 +70,10 @@
 .mg-pv .mp-best .pr{font-weight:700}
 .mg-pv .mp-btn{display:inline-flex;align-items:center;height:40px;padding:0 12px;background:#1A1A1A;color:#fff;font-size:13px;font-weight:600}
 @media (max-width:700px){.mg-grid,.mg-modes{grid-template-columns:1fr}}
+
+/* หัวคอลัมน์ + แถบล่าง (ตัวอย่างย่อ) */
+.mg-cols-pv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:6px 0 14px;padding:14px 16px;border:1px solid var(--c-line);border-radius:10px;background:#fff}
+.mg-cols-pv .mega-gh{font-size:12px;font-weight:700;letter-spacing:1.2px;color:#6B675F;padding-bottom:8px;border-bottom:1px solid #E8E4DC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-foot-pv{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 16px;border:1px solid #E8E4DC;border-radius:10px;background:#FBFAF7;font-size:13.5px;color:#6B675F}
+.mg-foot-pv b{color:#16181C;white-space:nowrap}
+@media (max-width:640px){.mg-cols-pv{grid-template-columns:repeat(2,minmax(0,1fr))}}

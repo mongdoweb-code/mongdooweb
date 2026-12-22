@@ -5,6 +5,7 @@ import { listVersions } from "@/lib/content-version";
 import { CATEGORY_ICON_LIST, iconPath } from "@/lib/icons";
 import { mediaUrl } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
+import { MEGA_GROUP_KEYS, parseMegaPromo } from "@/lib/mega-promo";
 import { PRODUCT_ORDER } from "@/lib/storefront";
 import { ConfirmSubmit } from "../../_components/AdminClient";
 import { DragHandle, RowActions } from "../../_components/RowActions";
@@ -15,7 +16,6 @@ import { CAT_SORT_LABEL, isCatSortKey, sortCategories, type CatSortKey } from ".
 import { CategoryForm, type CatValues } from "./CategoryForm";
 import { BoltIcon } from "../../_components/BoltIcon";
 
-const GROUP = { WATER: "งานน้ำ", OUTDOOR: "สวนและภายนอก", BUILDING: "อาคารและภายใน", DECO: "อุปกรณ์และตกแต่ง" } as const;
 /** ไอคอนหมวดในรายการ: ไอคอนที่อัปโหลดเอง (รูป) → ไอคอนเส้นจากคลัง — แสดงแบบเดียวกับเมนูหน้าร้าน */
 const Ico = ({ k, img }: { k: string | null; img?: string | null }) =>
   img ? (
@@ -29,6 +29,10 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
   const owner = (await requireAdmin()).role === "OWNER";
   const sp = await searchParams;
   const edit = typeof sp.edit === "string" ? sp.edit : null;
+  const mega = parseMegaPromo((await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { megaPromo: true } }))?.megaPromo);
+  /** ชื่อกลุ่ม (หัวคอลัมน์เมนูหมวดสินค้า — แก้ได้ที่ หน้าร้าน › เมนูหมวดสินค้า) */
+  const GROUP = Object.fromEntries(MEGA_GROUP_KEYS.map((k) => [k.toUpperCase(), mega.groups[k]])) as Record<string, string>;
+  const groupOpts = MEGA_GROUP_KEYS.map((k) => [k.toUpperCase(), mega.groups[k]] as [string, string]);
   const [cats, versions] = await Promise.all([
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: { where: { isActive: true } }, extraProducts: { where: { isActive: true } } } } } }),
     listVersions("CATEGORIES", 8),
@@ -217,7 +221,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
         </section>
         {v && (
           <div className="d-col">
-            <CategoryForm key={`${v.id || "new"}:${v.imageUrl}:${v.iconUrl}`} v={v} icons={CATEGORY_ICON_LIST} />
+            <CategoryForm key={`${v.id || "new"}:${v.imageUrl}:${v.iconUrl}`} v={v} icons={CATEGORY_ICON_LIST} groups={groupOpts} />
             {v.id && owner && (
               <form action={deleteCategory} className="box">
                 <input type="hidden" name="id" value={v.id} />
@@ -246,7 +250,7 @@ export default async function CategoriesPage({ searchParams }: PageProps<"/admin
           </ul>
         </section>
       )}
-      <QuickEditCategory action={quickSaveCategory} />
+      <QuickEditCategory action={quickSaveCategory} groups={groupOpts} />
     </main>
   );
 }
