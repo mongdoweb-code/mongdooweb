@@ -22,6 +22,7 @@ import "./shop-theme.css";
 import "@/components/select-enhancer/select-enhancer.css";
 import "./shop-dark.generated.css";
 import "@/components/brand-logo/brand-logo.css";
+import "@/components/festival/festival.css";
 
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const [data, info, extras, catExtras] = await Promise.all([getShopData(), getPublicShopInfo(), getStorefrontExtras(), getCatalogExtras()]);
@@ -57,6 +58,9 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
       />
       <Script src={assetUrl("/js/analytics.js")} strategy="afterInteractive" />
       <Script src={assetUrl("/js/shell.js")} strategy="afterInteractive" />
+      {/* ไฮไลท์เทศกาล (หลังบ้าน → ไฮไลท์เทศกาล) — ข้อมูล = เทศกาลที่เปิดและใกล้ถึง (ว่าง = ไม่แสดงอะไร) · ?festpv=1 = ตัวอย่างจากหลังบ้าน */}
+      <script id="mdw-fest" type="application/json" dangerouslySetInnerHTML={{ __html: jsonForScript(extras.fest) }} />
+      <Script src={assetUrl("/js/festival.js")} strategy="afterInteractive" />
       <SelectEnhancer variant="shop" />
     </>
   );

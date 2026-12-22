@@ -49,6 +49,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: "home-clients", href: "/admin/home/clients", label: "โลโก้ลูกค้าองค์กร", icon: "home", group: G2 },
   { key: "home-popular", href: "/admin/home/popular", label: "หมวดยอดนิยม (หน้าแรก)", icon: "cats", group: G2 },
   { key: "home-why", href: "/admin/home/why", label: "ทำไมต้องมองดูเว็บ (หน้าแรก)", icon: "home", group: G2 },
+  { key: "home-festivals", href: "/admin/home/festivals", label: "ไฮไลท์เทศกาล", icon: "home", group: G2 },
   { key: "home-brand", href: "/admin/home/brand", label: "โลโก้และชื่อร้าน", icon: "home", group: G2 },
   { key: "home-nav", href: "/admin/home/nav", label: "เมนูหน้าร้าน (Navbar)", icon: "home", group: G2 },
   { key: "home-mega", href: "/admin/home/mega", label: "เมนูหมวดสินค้า (กล่องแนะนำ)", icon: "home", group: G2 },

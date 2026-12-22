@@ -14,6 +14,7 @@ import { NAV_CUSTOM_MAX, NAV_VISIBLE_MAX, navMenuToJson, parseNavMenu, safeNavHr
 import { footerError, isFooterDefault, parseFooter } from "@/lib/footer";
 import { isMegaDefault, megaError, parseMegaPromo } from "@/lib/mega-promo";
 import { brandError, parseBrand } from "@/lib/brand";
+import { FEST_IMG_RE, compactFestivals, festivalError, parseFestivals } from "@/lib/festival";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").normalize("NFC").trim().slice(0, max);
 const done = (flag: string, msg = ""): never => redirect(`/admin/home?done=${flag}${msg ? `&msg=${encodeURIComponent(msg.slice(0, 160))}` : ""}`);
@@ -299,4 +300,43 @@ export async function saveTrustLogos(f: FormData): Promise<{ ok?: string; error?
   await logAdmin(admin.id, "HOME", `โลโก้ลูกค้าองค์กร: ${next.logos.length} รายการ (ซ่อน ${hidden})${added ? ` · เพิ่ม ${added}` : ""}${removed.length ? ` · ลบ ${removed.length}` : ""} · ${next.logoStyle.layout === "grid" ? "ตาราง" : `เลื่อน ${next.logoStyle.rows} แถว`} · ขนาด ${next.logoStyle.size.toUpperCase()}`);
   refreshStorefront();
   return { ok: "บันทึกโลโก้ลูกค้าองค์กรแล้ว — หน้าแรกอัปเดตทันที" };
+}
+
+/** ไฮไลท์เทศกาล (/admin/home/festivals) — บันทึกทั้ง 12 เทศกาล · รูปการ์ตูนอัปโหลดไว้ก่อนแล้วผ่าน /admin/home/festivals/upload
+ *  drop = รูปที่อัปโหลดในรอบนี้แต่ไม่ได้ใช้ → ลบทิ้ง · รูปเดิมที่ถูกเปลี่ยน/เอาออก → ลบทิ้ง */
+export async function saveFestivals(f: FormData): Promise<{ ok?: string; error?: string; field?: string; key?: string }> {
+  const admin = await requireAdmin();
+  const rawText = String(f.get("data") ?? "{}");
+  if (rawText.length > 60000) return { error: "ข้อมูลยาวเกินไป" };
+  let raw: unknown, drop: unknown;
+  try {
+    raw = JSON.parse(rawText);
+    drop = JSON.parse(String(f.get("drop") ?? "[]"));
+  } catch {
+    return { error: "ข้อมูลไม่ถูกต้อง ลองโหลดหน้าใหม่" };
+  }
+  const bad = festivalError(raw);
+  if (bad) return { error: bad.msg, field: bad.field, key: bad.key };
+  const now = Date.now();
+  const cfg = parseFestivals(raw, now);
+  const codes = [...new Set(cfg.list.filter((x) => x.on && x.code).map((x) => x.code))];
+  if (codes.length) {
+    const found = await prisma.coupon.findMany({ where: { code: { in: codes } }, select: { code: true } });
+    const miss = codes.find((c) => !found.some((x) => x.code === c));
+    if (miss) {
+      const fe = cfg.list.find((x) => x.code === miss)!;
+      return { error: `${fe.name}: ไม่พบคูปอง ${miss} — สร้างที่เมนูคูปองก่อน หรือเลือก "ไม่ใช้โค้ด"`, field: "fe-code", key: fe.key };
+    }
+  }
+  const old = await prisma.shopSetting.findUnique({ where: { id: "shop" }, select: { festivals: true } });
+  const oldImgs = parseFestivals(old?.festivals, now).list.map((x) => x.img).filter(Boolean);
+  const keep = new Set(cfg.list.map((x) => x.img).filter(Boolean));
+  const dropped = Array.isArray(drop) ? drop.filter((k): k is string => typeof k === "string" && FEST_IMG_RE.test(k) && !keep.has(k)) : [];
+  await prisma.shopSetting.update({ where: { id: "shop" }, data: { festivals: json(compactFestivals(cfg, now)) } });
+  const gone = [...oldImgs.filter((k) => !keep.has(k)), ...dropped];
+  await Promise.all(gone.flatMap((k) => [k, k.replace(/\.webp$/, "-sm.webp")]).map((k) => storage().delete(k).catch(() => {})));
+  const on = cfg.list.filter((x) => x.on);
+  await logAdmin(admin.id, "HOME", `ไฮไลท์เทศกาล: ${on.length ? on.map((x) => `${x.name} ${x.start.replace("T", " ")}–${x.end.replace("T", " ")}${x.code ? ` (${x.code})` : ""}`).join(" · ") : "ปิดทุกเทศกาล"}`.slice(0, 900));
+  refreshStorefront();
+  return { ok: on.length ? `บันทึกแล้ว — เปิดใช้ ${on.length} เทศกาล ระบบจะแสดงเองตามวันที่ตั้งไว้` : "บันทึกแล้ว — ปิดทุกเทศกาล" };
 }
