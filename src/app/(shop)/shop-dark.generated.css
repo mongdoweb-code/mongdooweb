@@ -107,7 +107,12 @@ html[data-theme="dark"] .nav-mega.open .nav-trigger {
 }
 html[data-theme="dark"] .mega {
     background: var(--c-white);
-    border-top: 1px solid var(--c-line)
+    border-top: 1px solid transparent
+}
+@media (forced-colors:active) {
+    html[data-theme="dark"] .mega {
+        border-top-color: CanvasText
+    }
 }
 html[data-theme="dark"] .mega-gh {
     color: var(--c-muted);
