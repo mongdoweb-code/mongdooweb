@@ -110,7 +110,7 @@
     var actions = document.querySelector('#header .header-actions');
     if (!actions) return;
     var w = document.createElement('div');
-    w.className = 'fe-pill-wrap';
+    w.className = 'fe-pill-wrap' + (f.big ? '' : ' fe-nobig');
     w.setAttribute('data-fest-node', '');
     w.innerHTML = '<button type="button" class="fe-pill" aria-expanded="false" aria-controls="fePillCard" data-fest-pill>' +
       '<span class="fe-shine" aria-hidden="true"></span><img class="fe-mas" src="' + esc(mascot(f, 0)) + '" alt="" width="40" height="40">' +

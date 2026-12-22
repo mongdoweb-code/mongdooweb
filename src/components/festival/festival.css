@@ -15,7 +15,9 @@ html:root .fe-compact .fe-pill-s{display:inline}
 html:root .fe-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1}
 html:root .fe-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-100%);animation:feShine 3s infinite}
 html:root .fe-compact .fe-pill-t{display:none}
-html:root .fe-compact .fe-pill{padding-right:12px}
+html:root .fe-compact.fe-nobig .fe-pill{width:40px;height:40px;padding:0;justify-content:center}
+html:root .fe-compact.fe-nobig .fe-pill .fe-mas{left:2px;bottom:3px;width:36px;height:36px}
+html:root .fe-compact:not(.fe-nobig) .fe-pill{padding-right:12px}
 @keyframes feBob{50%{transform:translateY(-4px) rotate(-6deg)}}
 @keyframes feShine{55%,100%{transform:translateX(100%)}}
 
