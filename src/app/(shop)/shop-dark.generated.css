@@ -1109,23 +1109,6 @@ html[data-theme="dark"] .lst-count {
 html[data-theme="dark"] .lst-count b {
     color: var(--c-ink)
 }
-html[data-theme="dark"] .lst-toggle {
-    border: 1px solid var(--c-line)
-}
-html[data-theme="dark"] .lst-toggle:hover,
-html[data-theme="dark"] .lst-toggle:focus-visible {
-    border-color: var(--c-orange)
-}
-html[data-theme="dark"] .lst-badge {
-    background: var(--c-orange);
-    color: #fff
-}
-html[data-theme="dark"] .lst-group {
-    border: 0
-}
-html[data-theme="dark"] .lst-group legend {
-    color: var(--c-muted)
-}
 html[data-theme="dark"] .chip-n {
     color: var(--c-muted)
 }
@@ -1144,11 +1127,6 @@ html[data-theme="dark"] .lst-clear {
 }
 html[data-theme="dark"] .prod-note {
     color: #F1BB55
-}
-@media (max-width:768px) {
-    html[data-theme="dark"] .lst-panel {
-        border-top: 1px solid var(--c-line)
-    }
 }
 @media (min-width:769px) {
     html[data-theme="dark"] .prod-grid[data-view="g6"] .add-btn {
@@ -1436,9 +1414,6 @@ html[data-theme="dark"] .ccar-arrow svg {
 }
 html[data-theme="dark"] .ccar-arrow:hover:not(:disabled) {
     background: #1E2127
-}
-html[data-theme="dark"] .lst-panel {
-    border-top: 1px solid var(--c-line)
 }
 html[data-theme="dark"] .prod-card {
     border: 0

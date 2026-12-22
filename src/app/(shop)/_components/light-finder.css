@@ -1,0 +1,144 @@
+/* ตัวกรองสินค้า "โชว์รูมแสงไฟ" (แบบ C, 2026-12-21) — ห้องสีเข้มทั้งโหมดกลางวัน/กลางคืน
+   ไม่อยู่ใน gen:shop-dark · ทุกกฎขึ้นต้น html:root เพื่อชนะกฎ html[data-theme=dark] .chip… ของไฟล์ generated (สีคงที่ตั้งใจให้มืดเสมอ) — ปุ่ม/ป้ายนอกห้องใช้ตัวแปรสีของร้าน */
+@property --lf-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* ปุ่ม "ตัวกรอง" */
+html:root .lf .lst-toggle{display:inline-flex;order:2;align-items:center;gap:8px;height:44px;padding:0 14px 0 16px;border:0;border-radius:10px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#F26B38,#FF9A5C);box-shadow:0 6px 18px rgba(242,107,56,.35);position:relative;overflow:hidden;isolation:isolate;transition:transform .2s,box-shadow .2s}
+html:root .lf .lst-toggle::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:lfShine 3.6s infinite}
+html:root .lf .lst-toggle:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(242,107,56,.45)}
+html:root .lf .lst-toggle:focus-visible{outline:3px solid #1C1C1C;outline-offset:2px}
+html:root .lf .lst-toggle svg{width:18px;height:18px;flex:none}
+html:root .lf .lst-toggle .lf-car{width:16px;height:16px;transition:transform .25s}
+html:root .lf[data-open] .lst-toggle .lf-car{transform:rotate(180deg)}
+html:root .lf .lst-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:#C2471C;font-size:12px;font-weight:800}
+@keyframes lfShine{60%,100%{transform:translateX(100%)}}
+
+/* ห้อง */
+html:root .lf .lf-room{display:none;order:4;flex:1 1 100%;margin-top:4px;border-radius:20px;color:#EEE;background:radial-gradient(120% 140% at 0% 0%,#2A1D16 0%,#121212 55%,#0D0F14 100%);grid-template-columns:232px minmax(0,1fr);position:relative;isolation:isolate;overflow:hidden;animation:lfIn .35s ease-out}
+html:root .lf[data-open] .lf-room{display:grid}
+html:root .lf .lf-room::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--lf-a),#F26B38,#FFCF73,#3BD5FF,#A36BFF,#F26B38);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lfRot 6s linear infinite;pointer-events:none;z-index:2}
+html:root .lf .lf-room::after{content:"";position:absolute;width:440px;height:440px;left:110px;top:-270px;background:radial-gradient(circle,rgba(242,107,56,.33),transparent 60%);z-index:-1;animation:lfGlow 5s ease-in-out infinite alternate;pointer-events:none}
+@keyframes lfRot{to{--lf-a:360deg}}
+@keyframes lfGlow{to{transform:translateX(-70px);opacity:.6}}
+@keyframes lfIn{from{opacity:0;transform:translateY(-8px)}}
+
+/* แท็บซ้าย */
+html:root .lf .lf-side{padding:16px 10px;border-right:1px solid rgba(255,255,255,.08);min-width:0}
+html:root .lf .lf-eyebrow{font-size:12px;letter-spacing:2.5px;color:#FFB48C;font-weight:800;padding:4px 12px 10px;margin:0}
+html:root .lf .lf-tabs{display:flex;flex-direction:column;gap:4px}
+html:root .lf .lf-tab{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:12px;background:none;font:inherit;font-size:14.5px;font-weight:600;color:#CFC9BF;text-align:left;cursor:pointer;position:relative;transition:background .15s,color .15s}
+html:root .lf .lf-tab svg{width:20px;height:20px;flex:none}
+html:root .lf .lf-tab .lf-tl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root .lf .lf-tab:hover{background:rgba(255,255,255,.06);color:#fff}
+html:root .lf .lf-tab:focus-visible{outline:2px solid #FFB48C;outline-offset:-2px}
+html:root .lf .lf-tab[aria-selected="true"]{background:linear-gradient(90deg,rgba(242,107,56,.28),rgba(242,107,56,.05));color:#fff}
+html:root .lf .lf-tab[aria-selected="true"]::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#F26B38;box-shadow:0 0 12px #F26B38}
+html:root .lf .lf-dot{margin-left:auto;min-width:20px;height:20px;border-radius:999px;background:#F26B38;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 10px rgba(242,107,56,.7)}
+
+/* แผงขวา */
+html:root .lf .lf-main{padding:18px 20px 16px;min-width:0;min-height:300px;display:flex;flex-direction:column}
+html:root .lf .lf-pane{display:none;animation:lfIn .3s ease-out}
+html:root .lf .lf-pane[data-cur]{display:block}
+html:root .lf .lf-pane > .lst-group + .lst-group{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+html:root .lf .lst-group{border:0;margin:0;padding:0;min-width:0}
+html:root .lf .lf-h{float:left;width:100%;padding:0;margin:0;font-size:20px;font-weight:800;color:#fff;line-height:1.4}
+html:root .lf .lf-h + .lf-sub{clear:both}
+html:root .lf .lf-sub{font-size:13px;color:#A8A196;margin:0 0 14px}
+html:root .lf .lf-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+html:root .lf .lf-tile{display:grid;justify-items:center;align-content:start;gap:8px;height:auto;min-height:132px;padding:16px 10px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#EEE;font-size:14px;font-weight:600;text-align:center;line-height:1.35;position:relative;overflow:hidden;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+html:root .lf .lf-tile:hover{transform:translateY(-3px);border-color:rgba(242,107,56,.65);background:rgba(255,255,255,.06)}
+html:root .lf .lf-tile:focus-visible{outline:2px solid #FFB48C;outline-offset:2px}
+html:root .lf .lf-tile[aria-current="true"]{border-color:#F26B38;background:rgba(242,107,56,.14);color:#fff;box-shadow:0 0 0 1px #F26B38,0 10px 30px rgba(242,107,56,.25)}
+html:root .lf .lf-tile[aria-current="true"]::after{content:"✓";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:#F26B38;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+html:root .lf .lf-nm{overflow-wrap:anywhere}
+html:root .lf .chip-n{margin:0;font-size:12px;font-weight:500;color:#A8A196}
+html:root .lf .lf-tile[aria-current="true"] .chip-n{color:#FFCFB6}
+html:root .lf .lf-vi{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#FFB48C;transition:background .25s,box-shadow .25s,color .25s}
+html:root .lf .lf-vi svg{width:26px;height:26px}
+html:root .lf .lf-tile[aria-current="true"] .lf-vi{background:#F26B38;color:#fff;box-shadow:0 0 24px rgba(242,107,56,.8)}
+/* วงแสงตามสีไฟ */
+html:root .lf .lf-glow{width:54px;height:54px;border-radius:50%}
+html:root .lf .g-white{background:radial-gradient(circle,#fff 30%,#CFE3FF 60%,transparent 72%);box-shadow:0 0 30px rgba(200,225,255,.6)}
+html:root .lf .g-warm{background:radial-gradient(circle,#FFF3D0 25%,#FFBB4D 60%,transparent 72%);box-shadow:0 0 30px rgba(255,187,77,.6)}
+html:root .lf .g-neutral{background:radial-gradient(circle,#fff 25%,#FFE6B0 60%,transparent 72%);box-shadow:0 0 30px rgba(255,230,176,.5)}
+html:root .lf .g-mono{background:conic-gradient(#FF4040 0 33%,#3BD56E 0 66%,#3B8BFF 0);box-shadow:0 0 26px rgba(120,160,255,.5);-webkit-mask:radial-gradient(circle,#000 62%,transparent 64%);mask:radial-gradient(circle,#000 62%,transparent 64%)}
+html:root .lf .g-rgb{background:conic-gradient(#FF3B3B,#FFD93B,#3BFF6E,#3BD5FF,#6E3BFF,#FF3BD2,#FF3B3B);animation:lfSpin 3s linear infinite;box-shadow:0 0 30px rgba(160,110,255,.55);-webkit-mask:radial-gradient(circle,#000 62%,transparent 64%);mask:radial-gradient(circle,#000 62%,transparent 64%)}
+@keyframes lfSpin{to{transform:rotate(360deg)}}
+/* โล่กันน้ำ IP */
+html:root .lf .lf-ip{width:50px;height:56px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(180deg,#3BD5FF,#1769C9);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%)}
+
+/* ราคา */
+html:root .lf .lf-hist{margin:4px 0 14px;padding:14px 14px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+html:root .lf .lf-bars{display:flex;align-items:flex-end;gap:3px;height:64px}
+html:root .lf .lf-bars i{flex:1;min-width:0;border-radius:3px 3px 0 0;background:rgba(242,107,56,.22)}
+html:root .lf .lf-bars i.in{background:linear-gradient(180deg,#FFB48C,#F26B38);box-shadow:0 0 10px rgba(242,107,56,.45)}
+html:root .lf .lf-axis{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#A8A196}
+html:root .lf .lf-prices{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:14px}
+html:root .lf .lf-sm{min-height:0;padding:12px 10px;grid-auto-flow:row;gap:2px}
+/* ช่วงตัวเลข (ราคาที่พิมพ์เอง / สเปกตัวเลข) */
+html:root .lf .lf-range{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+html:root .lf .lf-range label{display:grid;gap:4px;flex:1 1 140px;min-width:0}
+html:root .lf .lf-rl{font-size:12px;color:#A8A196}
+html:root .lf .lf-range.lst-range input{width:100%;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;padding:0 12px;font:inherit;font-size:15px}
+html:root .lf .lf-range.lst-range input::placeholder{color:#857E74}
+html:root .lf .lf-range.lst-range input:focus{outline:2px solid #F26B38;outline-offset:1px;border-color:transparent}
+html:root .lf .lf-dash{color:#A8A196;padding-bottom:12px}
+html:root .lf .lf-range.lst-range .lf-apply{height:44px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer}
+html:root .lf .lf-range.lst-range .lf-apply:hover{border-color:#F26B38;background:rgba(242,107,56,.2)}
+/* สวิตช์ "มีของพร้อมส่ง" */
+html:root .lf .lf-one{grid-template-columns:minmax(0,420px)}
+html:root .lf .lf-switch{min-height:0;grid-template-columns:auto 1fr auto;justify-items:start;align-items:center;text-align:left;padding:14px 16px;gap:12px}
+html:root .lf .lf-switch:hover{transform:none}
+html:root .lf .lf-switch[aria-current="true"]::after{display:none}
+html:root .lf .lf-sw{width:50px;height:28px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;transition:background .2s,box-shadow .2s}
+html:root .lf .lf-sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+html:root .lf .lf-switch[aria-current="true"] .lf-sw{background:#1F8A4C;box-shadow:0 0 14px rgba(31,138,76,.6)}
+html:root .lf .lf-switch[aria-current="true"] .lf-sw::after{left:25px}
+
+/* แถบล่าง */
+html:root .lf .lf-foot{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+html:root .lf .lf-live{margin:0;font-size:14px;color:#CFC9BF}
+html:root .lf .lf-live b{color:#FFB48C;font-size:18px}
+html:root .lf .lf-clear{font-size:14px;font-weight:600;color:#CFC9BF;text-decoration:underline;text-underline-offset:3px;padding:8px 2px}
+html:root .lf .lf-clear:hover{color:#fff}
+html:root .lf .lf-go{margin-left:auto;height:46px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#F26B38,#FF9A5C);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 0 24px rgba(242,107,56,.45);transition:transform .2s,box-shadow .2s}
+html:root .lf .lf-go:hover{transform:translateY(-1px);box-shadow:0 0 32px rgba(242,107,56,.65)}
+html:root .lf .lf-go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* แท็บเล็ต */
+@media (max-width:1024px){
+  html:root .lf .lf-room{grid-template-columns:200px minmax(0,1fr)}
+  html:root .lf .lf-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+/* มือถือ: แท็บแถวบน เลื่อนแนวนอน · การ์ด 2 คอลัมน์ */
+@media (max-width:768px){
+  html:root .lf .lst-toggle{order:2}
+  html:root .lf .lf-room{grid-template-columns:minmax(0,1fr);border-radius:16px}
+  html:root .lf .lf-side{padding:10px 10px 0;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
+  html:root .lf .lf-eyebrow{display:none}
+  html:root .lf .lf-tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding-bottom:10px;gap:6px}
+  html:root .lf .lf-tabs::-webkit-scrollbar{display:none}
+  html:root .lf .lf-tab{width:auto;flex:none;white-space:nowrap;padding:8px 12px;min-height:40px}
+  html:root .lf .lf-tab[aria-selected="true"]::before{left:12px;right:12px;top:auto;bottom:-10px;width:auto;height:3px}
+  html:root .lf .lf-main{padding:14px;min-height:0}
+  html:root .lf .lf-h{font-size:17px}
+  html:root .lf .lf-tiles,html:root .lf .lf-prices{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html:root .lf .lf-one{grid-template-columns:minmax(0,1fr)}
+  html:root .lf .lf-tile{min-height:118px;padding:14px 8px 10px}
+  html:root .lf .lf-sm,html:root .lf .lf-switch{min-height:0}
+  html:root .lf .lf-go{flex:1 1 100%;margin-left:0}
+}
+
+/* ลดการเคลื่อนไหว / โหมดสีสูง */
+@media (prefers-reduced-motion:reduce){
+  html:root .lf .lst-toggle::after,html:root .lf .lf-room::before,html:root .lf .lf-room::after,html:root .lf .g-rgb{animation:none}
+  html:root .lf .lf-room,html:root .lf .lf-pane{animation:none}
+  html:root .lf .lf-tile,html:root .lf .lst-toggle,html:root .lf .lf-go{transition:none}
+  html:root .lf .lf-tile:hover{transform:none}
+}
+@media (forced-colors:active){
+  html:root .lf .lf-room{border:1px solid CanvasText}
+  html:root .lf .lf-room::before,html:root .lf .lf-room::after{display:none}
+  html:root .lf .lf-tile[aria-current="true"]{outline:3px solid Highlight}
+  html:root .lf .lf-tab[aria-selected="true"]{outline:2px solid Highlight}
+}

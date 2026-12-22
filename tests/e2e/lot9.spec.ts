@@ -6,7 +6,7 @@ import "dotenv/config";
 import { randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import pg from "pg";
-import { V, confirmClick, login, openFilters, trackErrors } from "./helpers";
+import { V, confirmClick, filterTab, login, openFilters, trackErrors } from "./helpers";
 import { refreshStorefront } from "./storefront-fixtures";
 
 test.describe.configure({ mode: "serial" });
@@ -224,7 +224,7 @@ test("U6 สเปกแบบมีโครงสร้าง: ตาราง
   await expect(page.locator('[data-spec-table] tr[data-attr="l9watt"] td')).toHaveText("3W");
 
   await page.goto("/category/underwater-light");
-  await openFilters(page);
+  await filterTab(page, "s-l9ip");
   const ip = page.locator('fieldset[data-spec="l9ip"]');
   await expect(ip.locator("legend")).toHaveText("กันน้ำทดสอบ");
   await ip.locator('a.chip:has-text("IP67")').click();
@@ -233,12 +233,13 @@ test("U6 สเปกแบบมีโครงสร้าง: ตาราง
   // กลุ่มตัวเลือก: ตัวที่ตรงตัวกรอง (6W) แสดงแทนตัวหลัก
   await expect(page.locator(`#prod-${S.v2}`)).toBeVisible();
   // เลือกเพิ่ม IP68 = "ค่าใดค่าหนึ่ง" → ยังเป็นการ์ดเดียวของกลุ่ม
+  await filterTab(page, "s-l9ip");
   await page.locator('fieldset[data-spec="l9ip"] a.chip:has-text("IP68")').click();
   await expect(page).toHaveURL(/f_l9ip=IP67&f_l9ip=IP68|f_l9ip=IP68&f_l9ip=IP67/);
   await expect(page.locator(".lst-count")).toContainText("พบ 1 รายการ");
   // ช่วงตัวเลข: วัตต์ ≥ 5
   await page.goto("/category/underwater-light");
-  await openFilters(page);
+  await filterTab(page, "s-l9watt");
   const w = page.locator('fieldset[data-spec="l9watt"]');
   await w.locator('input[name="f_l9watt_min"]').fill("5");
   await w.locator('button[type="submit"]').click();
@@ -471,6 +472,7 @@ test("A5 สเปกต่อหมวด: ชุดมาตรฐาน, เ�
   await page.goto(`/category/${TEST_CAT_SLUG}`);
   await openFilters(page);
   await expect(page.locator('fieldset[data-spec="l9mat"] a.chip')).toContainText("แก้ว");
+  await filterTab(page, "s-ip");
   await page.locator('fieldset[data-spec="ip"] a.chip:has-text("IP68")').click();
   await expect(page.locator(".lst-count")).toContainText("พบ 1 รายการ");
   await expect(page.locator(`#prod-${S.n1}`)).toBeVisible();

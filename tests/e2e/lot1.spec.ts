@@ -3,7 +3,7 @@
 // ตั้ง LOT1_SHOTS=<โฟลเดอร์> เพื่อเก็บภาพหน้าจอเดสก์ท็อป/มือถือไว้ตรวจด้วยตา
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { V, openFilters, trackErrors } from "./helpers";
+import { V, filterTab, openFilters, trackErrors } from "./helpers";
 import { ensureStorefrontFixtures, type Fixtures } from "./storefront-fixtures";
 
 // ฐานข้อมูลใหม่ (CI: migrate + seed) ไม่มีสินค้าหลายรูป/นับสต็อก/ราคา 0/URL เดิม → สร้างให้ก่อน แล้วลบเมื่อจบ
@@ -382,16 +382,19 @@ test.describe("U10–U11 ค้นหาและหน้าหมวด", () =
 
     // กรองสี RGB → URL + จำนวน
     await openFilters(page);
+    await filterTab(page, "color");
     await page.click(".lst-group a.chip:has-text('RGB')");
     await page.waitForURL(/color=rgb/);
     const rgb = Number(await page.locator(".lst-count b").textContent());
     expect(rgb).toBeGreaterThan(0);
     expect(rgb).toBeLessThanOrEqual(total);
     // กรองช่วงราคา + มีของ
+    await filterTab(page, "price");
     await page.click(".lst-group a.chip:has-text('฿500 – 1,000')");
     await page.waitForURL(/price=500-1000/);
     const prices2 = await page.locator(".prod-price").evaluateAll((els) => els.map((e) => Number((e.childNodes[0]?.textContent ?? "").replace(/[^\d.]/g, ""))));
     for (const p of prices2) expect(p >= 500 && p < 1000).toBe(true);
+    await filterTab(page, "stock");
     await page.click(".lst-group a.chip:has-text('มีของพร้อมส่ง')");
     await page.waitForURL(/stock=in/);
     await expect(page.locator(".lst-active .chip-x")).toHaveCount(3);
@@ -404,6 +407,7 @@ test.describe("U10–U11 ค้นหาและหน้าหมวด", () =
     await expect(page).not.toHaveURL(/price=/);
     // การใช้งาน (บ่อปลา)
     await openFilters(page);
+    await filterTab(page, "use");
     await page.click(".lst-group a.chip:has-text('บ่อปลา')");
     await page.waitForURL(/use=pond/);
     // ล้างตัวกรองทั้งหมด (คงการเรียงไว้)
@@ -586,7 +590,7 @@ test.describe("U15 การเข้าถึง (axe)", () => {
     await expect(page.locator("main#main")).toBeFocused();
     // ชิปตัวกรองมีกรอบโฟกัส
     await openFilters(page);
-    const chip = page.locator(".lst-group a.chip").first();
+    const chip = page.locator(".lf-pane[data-cur] a.chip").first();
     await chip.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");

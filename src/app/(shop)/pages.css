@@ -151,13 +151,6 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 .lst-count b{color:var(--c-ink)}
 .lst-bar > .stb{order:2}
 .lst-filters{display:contents}
-.lst-toggle{display:none;order:2;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--c-line);border-radius:6px;font-weight:600;font-size:15px;transition:border-color .2s,background .2s}
-.lst-toggle:hover,.lst-toggle:focus-visible{border-color:var(--c-orange)}
-.lst-toggle svg{width:18px;height:18px}
-.lst-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--c-orange);color:#fff;font-size:12px}
-.lst-panel{order:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:16px 36px}
-.lst-group{border:0;min-width:0}
-.lst-group legend{font-size:13px;font-weight:600;color:var(--c-muted);margin-bottom:8px;padding:0}
 .lst-chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip-n{font-size:12px;color:var(--c-muted);margin-left:6px;font-weight:500}
 .chip[aria-current="true"] .chip-n{color:rgba(255,255,255,.75)}
@@ -169,11 +162,7 @@ main .btn-sm.btn-primary,.pdp-bar .btn-primary{font-size:15px;background:#B5461C
 @media (max-width:768px){
   .lst-bar{gap:10px}
   .lst-count{flex:1 1 100%;order:0;font-size:14px}
-  .lst-toggle{display:inline-flex}
   .lst-bar > .stb{order:3;flex:1 1 100%}
-  .lst-panel{order:4;display:none;padding:14px 0 4px;border-top:1px solid var(--c-line);gap:14px}
-  .lst-filters[data-open] .lst-panel{display:flex}
-  .lst-group{flex:1 1 100%}
 }
 
 /* --- มุมมองรายการสินค้า (จำไว้ในคุกกี้ mdw_shop_view): การ์ด 2/3/4/6 คอลัมน์ · แบบรายการ --- */
@@ -425,10 +414,6 @@ a.pb-nm:hover{color:var(--c-orange)}
   .ccar-name{font-size:12.5px}
 }
 
-/* ตัวกรองซ่อนไว้ในปุ่ม "ตัวกรอง" ทุกขนาดจอ (กดเพื่อเปิด) */
-.lst-toggle{display:inline-flex}
-.lst-panel{display:none;order:4;padding:14px 0 4px;border-top:1px solid var(--c-line)}
-.lst-filters[data-open] .lst-panel{display:flex}
 
 /* --- การ์ดสินค้า (ทุกหน้า): กรอบมนแบบเดียวกับแถบ "เรียงตาม" · ชี้แล้วกรอบส้ม + รูปเด่นขึ้น · ปุ่มมีไอคอนรถเข็น --- */
 /* กรอบวาดเป็นชั้น ::after ใต้ป้าย (ไม่ใช่ border จริง) — ป้ายชิดมุมจึงเต็มโค้งมุมการ์ด ไม่มีเส้นขอบ/ขอบขาวแทรกที่มุม */
