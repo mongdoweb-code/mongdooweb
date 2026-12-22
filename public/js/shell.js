@@ -396,7 +396,41 @@ const Mega = (() => {
   wrap.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !wrap.contains(e.relatedTarget)) close(); });
   panel.addEventListener('click', e => { if (e.target.closest('a, [data-mega-close]')) close(); });
   document.addEventListener('click', e => { if (isOpen() && !wrap.contains(e.target)) close(); });
-  return { open, close, isOpen };
+  const api = { open, close, isOpen };
+  /* เส้นไฟ LED ใต้หัวเว็บตอนเปิดเมนู (แบบ C ที่เจ้าของร้านเลือก 2026-12-22): เส้นบาง + เหลี่ยมชี้ขึ้นกลางปุ่ม "หมวดสินค้า"
+     + จุดไฟกะพริบที่ปลายเหลี่ยม + แสงวิ่งออกจากเหลี่ยมไปซ้าย/ขวา · วาดใหม่ทุกครั้งที่เปิด/เปลี่ยนขนาดจอ (ตามตำแหน่งปุ่มจริง)
+     อยู่นอก .mega (ที่ overflow:auto ตัดเหลี่ยมทิ้ง) · ลดการเคลื่อนไหว = เส้นนิ่ง */
+  const header = $('#header');
+  if (header && window.SVGElement){
+    const NS = 'http://www.w3.org/2000/svg', led = document.createElement('div');
+    led.className = 'mega-led'; led.setAttribute('aria-hidden', 'true'); led.setAttribute('data-mega-led', '');
+    header.appendChild(led);
+    const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let anims = [];
+    const draw = () => {
+      anims.forEach(a => a.cancel()); anims = [];
+      if (!isOpen()) return;
+      const hr = header.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const W = Math.round(hr.width), x = Math.round(br.left - hr.left + br.width / 2), y = 11, h = 10, w = 11;
+      if (!W || !br.width) return;
+      const left = `M${x} ${y - h} L${x - w} ${y} H0`, right = `M${x} ${y - h} L${x + w} ${y} H${W}`;
+      led.innerHTML = `<svg viewBox="0 0 ${W} 22" width="${W}" height="22" xmlns="${NS}">` +
+        `<path class="ml-fill" d="M${x - w - 1} ${y + 1.5} L${x} ${y - h + .5} L${x + w + 1} ${y + 1.5} Z"/>` +
+        `<path class="ml-base" d="M0 ${y} H${x - w} L${x} ${y - h} L${x + w} ${y} H${W}"/>` +
+        `<path class="ml-run" d="${left}"/><path class="ml-run" d="${right}"/>` +
+        `<circle class="ml-tip" cx="${x}" cy="${y - h}" r="3"/></svg>`;
+      if (still()) return;
+      led.querySelectorAll('.ml-run').forEach(p => {
+        const L = p.getTotalLength(), seg = 90;
+        p.style.strokeDasharray = `${seg} ${L + seg}`;
+        if (p.animate) anims.push(p.animate([{ strokeDashoffset: seg }, { strokeDashoffset: -L }], { duration: Math.max(1600, L * 2.4), iterations: Infinity, easing: 'linear' }));
+      });
+    };
+    new MutationObserver(() => { led.classList.toggle('on', isOpen()); if (isOpen()) draw(); else setTimeout(() => { if (!isOpen()) { anims.forEach(a => a.cancel()); anims = []; } }, 250); })
+      .observe(wrap, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', () => { if (isOpen()) draw(); }, { passive: true });
+  }
+  return api;
 })();
 
 /* ---------- Drawer accordion (U16) ---------- */
