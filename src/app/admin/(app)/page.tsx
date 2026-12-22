@@ -1,5 +1,6 @@
 // หน้าคำสั่งซื้อ (หน้าแรกของหลังบ้าน) — โครงและ CSS ตามต้นแบบ, ข้อมูลจากฐานข้อมูล
 // ตัวกรองทั้งหมดอยู่ใน URL (?tab=&q=&range=&page=&open=) จึงรีเฟรช/แชร์ลิงก์ได้
+import { StatIcon } from "../_components/StatIcon";
 import { Icons, RowActions } from "../_components/RowActions";
 import { Pagination } from "../_components/Pagination";
 import {
@@ -171,32 +172,47 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
 
       {sp.created === "1" && open && <div className="ok-box" role="status" style={{ marginBottom: 12 }} id="createdMsg">สร้างคำสั่งซื้อ {open} แล้ว</div>}
       <div className="kpis has-sum" style={{ "--kn": count("COD") > 0 ? 5 : 4 } as React.CSSProperties}>
-        <a className={`kpi ${pend ? "hot" : ""}`} href={href({ tab: "PENDING_VERIFICATION", page: 1 })} title={pend ? "ตรวจคิวเก่าสุดก่อน" : "ไม่มีงานค้าง"}>
+        <a className={`kpi kpi-ic ${pend ? "hot" : ""}`} href={href({ tab: "PENDING_VERIFICATION", page: 1 })} title={pend ? "ตรวจคิวเก่าสุดก่อน" : "ไม่มีงานค้าง"}>
+          <StatIcon k="slip" />
+          <div>
           <span>รอตรวจสลิป</span>
           <b className="num">{pend}</b>
           <small>{pend ? "ตรวจคิวเก่าสุดก่อน" : "ไม่มีงานค้าง"}</small>
+          </div>
         </a>
         {count("COD") > 0 && (
-          <a className="kpi hot" href={href({ tab: "COD", page: 1 })} id="kpiCod" title="โทรยืนยันก่อนจัดส่ง">
+          <a className="kpi kpi-ic hot" href={href({ tab: "COD", page: 1 })} id="kpiCod" title="โทรยืนยันก่อนจัดส่ง">
+          <StatIcon k="cod" />
+          <div>
             <span>รอยืนยัน COD</span>
             <b className="num">{count("COD")}</b>
             <small>โทรยืนยันก่อนจัดส่ง</small>
-          </a>
+          </div>
+        </a>
         )}
-        <a className="kpi" href={href({ tab: "PAID", page: 1 })} title={(count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ") + (count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : "")}>
+        <a className="kpi kpi-ic" href={href({ tab: "PAID", page: 1 })} title={(count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ") + (count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : "")}>
+          <StatIcon k="box" />
+          <div>
           <span>ชำระแล้ว รอจัดส่ง</span>
           <b className="num">{count("PAID") + count("PROCESSING")}</b>
           <small>{count("PROCESSING") ? `กำลังดำเนินการ ${count("PROCESSING")}` : "ต้องใส่เลขพัสดุ"}{count("ON_HOLD") ? ` · พักไว้ ${count("ON_HOLD")}` : ""}</small>
+          </div>
         </a>
-        <div className="kpi" title={`ยอดขายวันนี้ที่ยืนยันการชำระแล้ว · ${stats.todayOrders} คำสั่งซื้อ`}>
+        <div className="kpi kpi-ic" title={`ยอดขายวันนี้ที่ยืนยันการชำระแล้ว · ${stats.todayOrders} คำสั่งซื้อ`}>
+          <StatIcon k="sales" />
+          <div>
           <span>ยอดขายวันนี้</span>
           <b className="num">{baht(stats.todaySalesSatang)}</b>
           <small>ยืนยันแล้ว · {stats.todayOrders} คำสั่งซื้อ</small>
+          </div>
         </div>
-        <a className="kpi" href={href({ tab: "SHIPPED", page: 1 })} title="คำสั่งซื้อที่จัดส่งแล้วทั้งหมด">
+        <a className="kpi kpi-ic" href={href({ tab: "SHIPPED", page: 1 })} title="คำสั่งซื้อที่จัดส่งแล้วทั้งหมด">
+          <StatIcon k="truck" />
+          <div>
           <span>จัดส่งแล้ว</span>
           <b className="num">{count("SHIPPED")}</b>
           <small>ทั้งหมด</small>
+          </div>
         </a>
         <SumCard v={sv} />
       </div>

@@ -3413,6 +3413,61 @@ html[data-adm-theme="dark"] td.pc-val)::before {
         color: var(--c-muted)
     }
 }
+html[data-adm-theme="dark"] .ci {
+    background: #16181C;
+    color: #BBB3AE
+}
+html[data-adm-theme="dark"] .ci-all {
+    background: #251912;
+    color: #E7875F
+}
+html[data-adm-theme="dark"] .ci-new {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .ci-spend {
+    background: #161224;
+    color: #8570D6
+}
+html[data-adm-theme="dark"] .ci-owe {
+    background: #241212;
+    color: #D9776D
+}
+html[data-adm-theme="dark"] .ci-vip {
+    background: #1E190E;
+    color: #F1B355
+}
+html[data-adm-theme="dark"] .ci-regular {
+    background: #111923;
+    color: #679DDF
+}
+html[data-adm-theme="dark"] .ci-sleep {
+    background: #17181D;
+    color: #9EA6B2
+}
+html[data-adm-theme="dark"] .ci-slip {
+    background: #251912;
+    color: #E7875F
+}
+html[data-adm-theme="dark"] .ci-cod {
+    background: #1E190E;
+    color: #F1B355
+}
+html[data-adm-theme="dark"] .ci-box {
+    background: #111923;
+    color: #679DDF
+}
+html[data-adm-theme="dark"] .ci-sales {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .ci-truck {
+    background: #161224;
+    color: #8570D6
+}
+html[data-adm-theme="dark"] .back-nav .back-sep {
+    color: var(--c-muted)
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;
@@ -5591,38 +5646,6 @@ html[data-adm-theme="dark"] .cux .cux-seg-form .field :is(input,
 html[data-adm-theme="dark"] select):focus {
     outline: none;
     border-color: #F26B38
-}
-html[data-adm-theme="dark"] .ci {
-    background: #16181C;
-    color: #BBB3AE
-}
-html[data-adm-theme="dark"] .ci-all {
-    background: #251912;
-    color: #E7875F
-}
-html[data-adm-theme="dark"] .ci-new {
-    background: #121D18;
-    color: #66E0AB
-}
-html[data-adm-theme="dark"] .ci-spend {
-    background: #161224;
-    color: #8570D6
-}
-html[data-adm-theme="dark"] .ci-owe {
-    background: #241212;
-    color: #D9776D
-}
-html[data-adm-theme="dark"] .ci-vip {
-    background: #1E190E;
-    color: #F1B355
-}
-html[data-adm-theme="dark"] .ci-regular {
-    background: #111923;
-    color: #679DDF
-}
-html[data-adm-theme="dark"] .ci-sleep {
-    background: #17181D;
-    color: #9EA6B2
 }
 html[data-adm-theme="dark"] .cux-g.g-owe {
     background: #241212;

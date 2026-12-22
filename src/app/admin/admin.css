@@ -2694,3 +2694,29 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
   :is(#prodTbl,#stockTbl) td.pc-ac .row-acts{justify-content:flex-end;flex-wrap:nowrap}
 }
 @media (max-width:860px) and (hover:hover){:is(#prodTbl,#stockTbl,#catTbl) .rq-links{display:none}:is(#prodTbl,#stockTbl,#catTbl) .row-quick{min-height:0}}
+
+/* ไอคอนเส้นของการ์ดสรุป (_components/StatIcon.tsx): กล่องสีอ่อน + เส้นสีเข้ม */
+.ci{background:#F4F1EC;color:#5F5650}
+.ci-all{background:#FFF0E8;color:#D2541F}
+.ci-new{background:#E3F6EE;color:#17714A}
+.ci-spend{background:#EDE8FD;color:#5A3EC8}
+.ci-owe{background:#FDE8E8;color:#B03A2E}
+.ci-vip{background:#FFF1D6;color:#A8690A}
+.ci-regular{background:#E4F0FD;color:#2563B0}
+.ci-sleep{background:#EEF0F3;color:#5B6472}
+.ci-slip{background:#FFF0E8;color:#D2541F}
+.ci-cod{background:#FFF1D6;color:#A8690A}
+.ci-box{background:#E4F0FD;color:#2563B0}
+.ci-sales{background:#E3F6EE;color:#17714A}
+.ci-truck{background:#EDE8FD;color:#5A3EC8}
+/* การ์ด KPI ที่มีไอคอน (หน้าคำสั่งซื้อ) */
+.kpi.kpi-ic{display:flex;align-items:center;gap:14px}
+.kpi.kpi-ic > .ci{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;font-style:normal}
+.kpi.kpi-ic > div{min-width:0}
+.kpi.kpi-ic b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){.kpi.kpi-ic{gap:10px}.kpi.kpi-ic > .ci{width:36px;height:36px}.kpi.kpi-ic > .ci svg{width:18px;height:18px}}
+
+/* แถบย้อนกลับ: สินค้าทั้งหมด › หมวดของสินค้า (หน้าแก้ไขสินค้า) */
+.back-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.back-nav .back-sep{color:var(--c-muted);font-size:16px;line-height:1}
+.link.back-btn.back-cat{max-width:min(420px,100%);overflow:hidden;text-overflow:ellipsis}
