@@ -13,6 +13,7 @@ import { customerPhones, formatPhoneEntry } from "@/lib/phones";
 import { agoText, CUSTOMER_GROUPS, daysAgo, groupsOf, inGroup, initialOf, toneOf, type GroupKey } from "@/lib/customer-groups";
 import "../../lot12.css";
 import "./customers.css";
+import { CuGlyph, CuIcon } from "./cu-icons";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const day = (d: Date | null) => (d ? d.toLocaleDateString("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" }) : "—");
@@ -28,7 +29,6 @@ function monthStarts(now = new Date()) {
 /** เวลาปัจจุบัน (หน้านี้ dynamic อยู่แล้ว — อ่านคุกกี้ใน requireAdmin) */
 const clockNow = () => Date.now();
 const KIND_TABS = [["", "ทั้งหมด"], ["COMPANY", "นิติบุคคล"], ["PERSON", "บุคคลธรรมดา"]] as const;
-const GROUP_ICON: Record<GroupKey, string> = { vip: "👑", regular: "🔁", new: "✨", sleep: "💤", owe: "⏰" };
 
 export default async function CustomersPage({ searchParams }: PageProps<"/admin/customers">) {
   const owner = (await requireAdmin()).role === "OWNER";
@@ -81,31 +81,31 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
 
       <div className="cux-kpis" data-cu-kpis>
         <Link className="cux-kpi k-all" href="/admin/customers" data-kpi="all">
-          <i aria-hidden="true">👥</i>
+          <CuIcon k="all" />
           <div><span>ลูกค้าทั้งหมด</span><b>{everyone.length.toLocaleString("th-TH")} ราย</b><small>นิติบุคคล {companies} · บุคคล {everyone.length - companies}</small></div>
         </Link>
         <Link className="cux-kpi k-new" href={qs({ group: "new", page: "" })} data-kpi="new">
-          <i aria-hidden="true">✨</i>
+          <CuIcon k="new" />
           <div><span>ลูกค้าใหม่เดือนนี้ ({ms.label})</span><b>{newCur} ราย</b>
             <small className={diff > 0 ? "up" : diff < 0 ? "down" : ""}>{diff > 0 ? `▲ ${diff}` : diff < 0 ? `▼ ${-diff}` : "เท่ากับ"} จากเดือนก่อน ({newPrev})</small></div>
         </Link>
         <div className="cux-kpi k-sum" data-kpi="spend">
-          <i aria-hidden="true">💰</i>
+          <CuIcon k="spend" />
           <div><span>ยอดซื้อรวม (ลูกค้าทั้งหมด)</span><b>฿{money(allSpend)}</b><small>{buyers ? `เฉลี่ย ฿${money(Math.round(allSpend / buyers))} / รายที่ซื้อ` : "ยังไม่มียอดซื้อ"}</small></div>
         </div>
         <Link className={`cux-kpi k-owe${oweSum ? " hot" : ""}`} href={qs({ group: "owe", page: "" })} data-kpi="owe">
-          <i aria-hidden="true">⏰</i>
+          <CuIcon k="owe" />
           <div><span>ค้างชำระ</span><b>฿{money(oweSum)}</b><small>{owers.length ? `${owers.length} ราย${overdue ? ` · เกินกำหนด ${overdue}` : ""}` : "ไม่มีค้างชำระ"}</small></div>
         </Link>
       </div>
 
       <nav className="cux-segs" aria-label="กลุ่มลูกค้า" data-cu-groups>
         <Link className={`cux-seg${!f.group ? " on" : ""}`} href={qs({ group: "", page: "" })} aria-current={!f.group ? "page" : undefined} data-group="">
-          <i aria-hidden="true">👥</i><span><b>ทั้งหมด</b><small>{byKind.length} ราย</small></span>
+          <CuIcon k="all" /><span><b>ทั้งหมด</b><small>{byKind.length} ราย</small></span>
         </Link>
         {CUSTOMER_GROUPS.map((g) => (
           <Link key={g.key} className={`cux-seg g-${g.key}${f.group === g.key ? " on" : ""}`} href={qs({ group: f.group === g.key ? "" : g.key, page: "" })} aria-current={f.group === g.key ? "page" : undefined} data-group={g.key} title={g.hint}>
-            <i aria-hidden="true">{GROUP_ICON[g.key]}</i><span><b>{g.label}</b><small>{g.hint} · <em>{groupCount(g.key)}</em> ราย</small></span>
+            <CuIcon k={g.key} /><span><b>{g.label}</b><small>{g.hint} · <em>{groupCount(g.key)}</em> ราย</small></span>
           </Link>
         ))}
       </nav>
@@ -182,7 +182,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
                       </div>
                     </div>
                   </td>
-                  <td className="cux-gcell">{gs.length ? gs.map((g) => <span key={g} className={`cux-g g-${g}`}>{GROUP_ICON[g]} {CUSTOMER_GROUPS.find((x) => x.key === g)!.short}</span>) : <span className="sub">—</span>}</td>
+                  <td className="cux-gcell">{gs.length ? gs.map((g) => <span key={g} className={`cux-g g-${g}`}><CuGlyph k={g} />{CUSTOMER_GROUPS.find((x) => x.key === g)!.short}</span>) : <span className="sub">—</span>}</td>
                   <td className="sub" style={{ fontSize: 13.5 }}>{customerPhones(c).map(formatPhoneEntry).join(", ") || "—"}{c.province ? ` · ${c.province}` : ""}</td>
                   <td className="num cu-spend">
                     {c.stats.spendSatang ? <b>฿{money(c.stats.spendSatang)}</b> : <span className="sub">—</span>}

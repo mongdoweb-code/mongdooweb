@@ -2620,7 +2620,7 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 @media (max-width:860px){.slip-img{max-height:min(420px,55vh)}}
 @media (max-width:860px){#codKpis{grid-template-columns:1fr 1fr}#codKpis > :last-child{grid-column:1/-1}}
 /* ช่องค้นหาที่ไม่มีไอคอนในโค้ด: ใส่แว่นขยายด้วย CSS ให้ทุกหน้าหน้าตาเหมือนกัน */
-.search:not(:has(> svg)) input[type=search]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A857C' stroke-width='1.8'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:11px center;background-size:16px 16px;padding-left:36px}
+.search:not(:has(> svg)) input[type=search]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A857C' stroke-width='1.8'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat!important;background-position:11px center!important;background-size:16px 16px!important;padding-left:36px}
 .act-row .act-hint{flex:1 1 220px;font-size:12px;line-height:1.5;align-self:center}
 @media (max-width:860px){
   /* แท็บสถานะ = ชิปขึ้นบรรทัดใหม่ ไม่ต้องเลื่อนซ้ายขวา */

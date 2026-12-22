@@ -5466,14 +5466,8 @@ html[data-adm-theme="dark"] .cux-kpi small.down {
 html[data-adm-theme="dark"] .cux-kpi.k-all {
     border-top-color: #F26B38
 }
-html[data-adm-theme="dark"] .cux-kpi.k-all i {
-    background: #251912
-}
 html[data-adm-theme="dark"] .cux-kpi.k-new {
     border-top-color: #1E8E5A
-}
-html[data-adm-theme="dark"] .cux-kpi.k-new i {
-    background: #121D18
 }
 html[data-adm-theme="dark"] .cux-kpi.k-sum {
     background: linear-gradient(135deg,#6C4FD8,#8F6CF0);
@@ -5484,13 +5478,11 @@ html[data-adm-theme="dark"] .cux-kpi.k-sum small {
     color: #E9E2FF
 }
 html[data-adm-theme="dark"] .cux-kpi.k-sum i {
-    background: rgba(255,255,255,.18)
+    background: rgba(255,255,255,.18);
+    color: #fff
 }
 html[data-adm-theme="dark"] .cux-kpi.k-owe {
     border-top-color: #C0392B
-}
-html[data-adm-theme="dark"] .cux-kpi.k-owe i {
-    background: #241212
 }
 html[data-adm-theme="dark"] .cux-kpi.k-owe.hot b {
     color: #DD7469
@@ -5599,6 +5591,42 @@ html[data-adm-theme="dark"] .cux .cux-seg-form .field :is(input,
 html[data-adm-theme="dark"] select):focus {
     outline: none;
     border-color: #F26B38
+}
+html[data-adm-theme="dark"] .ci {
+    background: #16181C;
+    color: #BBB3AE
+}
+html[data-adm-theme="dark"] .ci-all {
+    background: #251912;
+    color: #E7875F
+}
+html[data-adm-theme="dark"] .ci-new {
+    background: #121D18;
+    color: #66E0AB
+}
+html[data-adm-theme="dark"] .ci-spend {
+    background: #161224;
+    color: #8570D6
+}
+html[data-adm-theme="dark"] .ci-owe {
+    background: #241212;
+    color: #D9776D
+}
+html[data-adm-theme="dark"] .ci-vip {
+    background: #1E190E;
+    color: #F1B355
+}
+html[data-adm-theme="dark"] .ci-regular {
+    background: #111923;
+    color: #679DDF
+}
+html[data-adm-theme="dark"] .ci-sleep {
+    background: #17181D;
+    color: #9EA6B2
+}
+html[data-adm-theme="dark"] .cux-g.g-owe {
+    background: #241212;
+    color: #D9776D
 }
 /*  src/app/admin/(app)/_lot10/lot10.css  */
 html[data-adm-theme="dark"] .l10-row {
