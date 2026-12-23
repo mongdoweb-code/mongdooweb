@@ -1,5 +1,5 @@
 // /admin/home/why — แก้ส่วน "ทำไมต้องมองดูเว็บ" บนหน้าแรก: หัวข้อ · จุดเด่น 1–6 ข้อ · รูปกล่องซ้าย (อัปโหลด/ผลงานล่าสุด/ไม่ใช้รูป) · คำบรรยาย · ลิงก์
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { getProjects } from "@/lib/blog";
 import { parseHomeSections } from "@/lib/home";

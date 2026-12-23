@@ -1,5 +1,5 @@
 // /admin/slides/new และ /admin/slides/:id — แก้ไขสไลด์
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";

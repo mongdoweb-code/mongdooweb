@@ -1,5 +1,5 @@
 // /admin/home/brand — โลโก้และชื่อร้านบนหน้าร้าน (หัวเว็บ · เมนูมือถือ · ท้ายเว็บ · หน้าชำระเงิน · หลังบ้าน)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";

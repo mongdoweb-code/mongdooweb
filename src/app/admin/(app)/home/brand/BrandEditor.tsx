@@ -2,7 +2,7 @@
 // ตัวแก้ไขโลโก้และชื่อร้าน: ชื่อ · บรรทัดเล็ก · สัญลักษณ์ (เดิม/รูปโลโก้/ไม่มี) · อัปโหลดโลโก้หลัก + โลโก้พื้นเข้ม · ความสูง · แสดงชื่อข้างโลโก้
 // ตัวอย่างสด 4 จุดใช้ HTML ชุดเดียวกับหน้าร้าน (brandHtml): หัวเว็บกลางวัน · หัวเว็บกลางคืน · มือถือ · ท้ายเว็บ
 // รูปอัปโหลดทันทีที่เลือก (POST /admin/home/brand/upload) แล้วเก็บ key ไว้ บันทึกจริงเมื่อกด "บันทึก"
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {

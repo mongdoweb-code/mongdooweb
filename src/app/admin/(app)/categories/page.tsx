@@ -1,5 +1,5 @@
 // /admin/categories — หมวดหมู่สินค้า: ลำดับ, แสดงหน้าแรก, แก้ไข, ย้อนกลับเวอร์ชัน
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { listVersions } from "@/lib/content-version";
 import { CATEGORY_ICON_LIST, iconPath } from "@/lib/icons";

@@ -1,5 +1,5 @@
 // /admin/claims/:id — รายละเอียดเคลม: คำสั่งซื้อ, สินค้า, อาการ, รูป, สิทธิ์ประกัน/คืน, เปลี่ยนสถานะ + ข้อความถึงลูกค้า
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { CLAIM_KIND, CLAIM_STATUS, claimWindows, parseClaimItems } from "@/lib/claims";

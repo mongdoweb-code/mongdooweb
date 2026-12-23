@@ -1,5 +1,5 @@
 // /admin/coupons — คูปองส่วนลด (A2): รายการ + สถานะ + ใช้ไปแล้ว/ส่วนลดรวม · สร้างใหม่ · ส่งออก CSV รายงานการใช้
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, paginate } from "../../_components/Pagination";
 import { requireAdmin } from "@/lib/auth";
 import { couponLabel, ymdOfEnd, ymdOfStart } from "@/lib/coupon-calc";

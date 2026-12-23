@@ -1,5 +1,5 @@
 // /admin/home — หน้าแรกและความน่าเชื่อถือ (A30/U30) + เวลาทำการสำหรับสถานะ "ร้านเปิดอยู่/ปิดแล้ว" (U27)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { DAY_NAMES, HOME_SECTIONS, hoursSummary, parseHomeSections, parseOpeningHours, parseTrust } from "@/lib/home";
 import { mediaUrl } from "@/lib/media";

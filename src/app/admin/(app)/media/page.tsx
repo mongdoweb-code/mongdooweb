@@ -1,5 +1,5 @@
 // /admin/media — ตรวจรูปภาพ (A15): หารูปหาย/เสีย/ลิงก์ภายนอกเปิดไม่ได้/ยังไม่มีรูปย่อ + รายการที่ต้องแก้ + สร้างรูปย่อใหม่ (U14)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { AVIF_SUPPORTED } from "@/lib/media";
 import { PROBLEM_TH, localKeys, scanImages } from "@/lib/media-scan";

@@ -1,5 +1,5 @@
 // /admin/notices — คลังข้อความแจ้งเตือนหน้าสินค้า (ใต้ปุ่มสั่งซื้อ): เพิ่ม · ตาราง (ลากเรียง · ตัวอย่าง · ใช้กับสินค้า · เปิด/ปิด · แก้ไข/ลบ)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { NoticeBox } from "@/components/notice/NoticeBox";
 import { SCOPE_LABEL, autoApplies } from "@/lib/notices";

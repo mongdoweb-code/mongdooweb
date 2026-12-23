@@ -1,6 +1,6 @@
 // /admin/pages — หน้าเนื้อหา (นโยบายความเป็นส่วนตัว, การรับประกัน, เกี่ยวกับเรา, วิธีสั่งซื้อ) + คำถามที่พบบ่อย
 // ?p=<slug>|faq · แสดงเนื้อหาที่เผยแพร่อยู่ (getPage — ตัวเดียวกับหน้าร้าน) + ประวัติเวอร์ชันพร้อมย้อนกลับ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_FAQ, PAGE_SLUGS, PAGE_TITLES, getPage, isPageSlug, renderBody, type PageSlug } from "@/lib/content";
 import { asPagesSnapshot, listVersions, parseFaq } from "@/lib/content-version";

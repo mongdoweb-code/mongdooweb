@@ -1,5 +1,5 @@
 // /admin/notices/:id — แก้ไขข้อความแจ้งเตือน (ข้อความ สี ไอคอน การใช้กับสินค้า)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

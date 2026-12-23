@@ -1,7 +1,7 @@
 "use client";
 // แถบเครื่องมือด้านบนของหลังบ้าน: ค้นหาทั้งระบบ (Ctrl+K หรือ /) + กระดิ่งแจ้งเตือน (ตัวเลขยังไม่อ่าน อัปเดตทุก 60 วินาที)
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/app/admin/_components/AdminLink";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { markAllReadAction } from "../(app)/notifications/actions";
 import { ThemeToggle } from "./ThemeToggle";
@@ -92,7 +92,6 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 }
 
 function Bell() {
-  const path = usePathname();
   const [unread, setUnread] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notif[] | null>(null);
@@ -115,7 +114,7 @@ function Bell() {
     // หน้าอื่นสั่งให้นับใหม่ทันที (NotifPing) เช่น หลังบันทึกงานใหม่
     window.addEventListener("mdw:notif", vis);
     return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); window.removeEventListener("mdw:notif", vis); };
-  }, [poll, path]);
+  }, [poll]); // ไม่ผูกกับ path — เดิมนับใหม่ทุกครั้งที่เปลี่ยนหน้า (10 query ต่อคลิก)
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };

@@ -1,5 +1,5 @@
 // /admin/projects/:id — เพิ่ม/แก้ผลงานติดตั้ง ("new" = ผลงานใหม่)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";

@@ -2,7 +2,7 @@
 import { ConfirmSubmit } from "../../_components/AdminClient";
 import { Icons } from "../../_components/RowActions";
 import { NotifPing } from "../../_components/NotifPing";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import type { Prisma } from "../../../../../generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

@@ -1,6 +1,6 @@
 // /admin/hub/front | /admin/hub/settings — หน้ารวมเมนู (เมนูซ้ายแบบ C): การ์ดของทุกเมนูในกลุ่ม แบ่งหัวข้อย่อย
 // เปิดได้ทุกรูปแบบเมนู · พนักงานเห็นเฉพาะเมนูที่มีสิทธิ์ (menuFor)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { menuFor } from "@/lib/admin-menu";

@@ -1,5 +1,5 @@
 // /admin/settings/login — ตั้งค่าหน้าเข้าสู่ระบบหลังบ้าน (เจ้าของร้านเท่านั้น): โซนการตลาด รูป ธีม ข้อความต้อนรับ หมวด/สินค้าแนะนำ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { parseLoginPage } from "@/lib/login-page";
 import { mediaUrl } from "@/lib/media";

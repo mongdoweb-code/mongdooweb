@@ -1,6 +1,6 @@
 // ยอดรวมตามตัวกรอง (ใช้ร่วมกัน: หน้ารายการเอกสารขาย + หน้าคำสั่งซื้อ)
 // การ์ดสีเด่นมุมขวาบน (อยู่ในแถว KPI) · แถวรวมท้ายตาราง (ยอดเงินอยู่ใต้คอลัมน์ยอดรวม) · ปุ่มช่วงเวลาด่วน · ลูกศรเทียบช่วงก่อนหน้า
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { QUICK_RANGES, changeText, type Change, type QuickKey } from "@/lib/date-ranges";
 import "./sum-totals.css";
 

@@ -1,5 +1,5 @@
 // /admin/docs/slips — คิวสลิปที่ลูกค้าแนบผ่านลิงก์ใบแจ้งหนี้ (A20) เรียงเก่าสุดก่อน → เปิดใบแจ้งหนี้เพื่ออนุมัติ/ปฏิเสธ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime, money } from "@/lib/doc-calc";
 import { asSnap } from "@/lib/docs";

@@ -1,7 +1,7 @@
 // /admin/customers — ลูกค้า: ค้นหา (ชื่อ/รหัส/เบอร์/เลขผู้เสียภาษี/แท็ก), ยอดค้างชำระ, จำนวนเอกสาร
 // หน้าตา (2026-12-03): หัวส้ม + การ์ดสถิติ 4 ใบ (ลูกค้าทั้งร้าน) + ปุ่มกลุ่มอัตโนมัติ (customer-groups.ts) + แถวมีรูปย่อ/ป้ายกลุ่ม/แถบยอดซื้อ
 // รอบ 3 (A23): กลุ่มลูกค้า — แท็ก, ยอดซื้อรวม, ซื้อล่าสุด, ตัวกรอง (แท็ก/ยอดซื้อ/วันที่ซื้อล่าสุด/มีเลขผู้เสียภาษี) + ส่งออกสำหรับบรอดแคสต์
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { DateRange } from "../../_components/DateRange";
 import { Pagination, readPer } from "../../_components/Pagination";
 import { Icons, RowActions } from "../../_components/RowActions";

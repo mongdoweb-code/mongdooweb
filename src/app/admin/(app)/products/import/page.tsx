@@ -1,5 +1,5 @@
 // /admin/products/import — นำเข้า/แก้สินค้าหลายรายการจาก CSV (เจ้าของร้านเท่านั้น)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { CSV_COLUMNS, CSV_HELP } from "@/lib/product-csv";
 import { ImportForm } from "./ImportForm";

@@ -1,6 +1,6 @@
 "use client";
 // นำเข้าสินค้าจาก CSV: เลือกไฟล์ → ตรวจ (แสดงสิ่งที่จะเปลี่ยน + แถวที่ผิด) → ยืนยัน
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useFormAction } from "../../../_components/useFormAction";
 import { confirmImport, previewImport, type ImportState } from "../actions";
 import { FileDrop } from "@/components/file-drop/FileDrop";

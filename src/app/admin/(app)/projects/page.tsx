@@ -1,5 +1,5 @@
 // /admin/projects — ผลงานติดตั้ง (A9)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, paginate } from "../../_components/Pagination";
 import { requireAdmin } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";

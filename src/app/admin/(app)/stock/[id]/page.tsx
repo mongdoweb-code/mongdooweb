@@ -1,5 +1,5 @@
 // /admin/stock/:id — สต็อกของสินค้าหนึ่งรายการ: ปรับสต็อก + ประวัติทั้งหมด + ตรวจว่ายอดคงเหลือ = ผลรวมการเคลื่อนไหว
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

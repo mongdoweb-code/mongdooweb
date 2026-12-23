@@ -4,7 +4,7 @@
 // B rail:      แถบไอคอนหมวด + แผงเมนูของหมวดที่เลือก (แบ่งหัวข้อย่อย) · ซ่อนแผงได้
 // C pinned:    ค้นหา + "ใช้บ่อย" (ปัก ★ ต่อผู้ใช้ บันทึกใน Admin.navPins) + กลุ่มพับได้ + หน้ารวม /admin/hub/<id>
 // สถานะย่อ/ซ่อนแผง จำในคุกกี้ mdw_admin_nav และใส่ data-nav-mini / data-nav-panel ที่ .shell เพื่อปรับความกว้าง
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { activeHref, NAV_COOKIE, navUiCookie, PIN_MAX, type NavStyle } from "@/lib/admin-nav";

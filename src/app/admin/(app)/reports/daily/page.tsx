@@ -1,5 +1,5 @@
 // /admin/reports/daily?day=YYYY-MM-DD — ปิดยอดประจำวัน: เงินรับเข้าทุกช่องทางของวันนั้น · แยกตามวิธีชำระ · ตรวจกับบัญชีแล้วกด "ปิดยอด"
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, docDateTime, fromYmd, ymdBkk } from "@/lib/doc-calc";
 import { SOURCE_LABEL, dailyReceipts } from "@/lib/finance";

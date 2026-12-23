@@ -1,5 +1,5 @@
 // /admin/home/footer — ท้ายเว็บ (Footer): ข้อความ หมวด ช่องทางชำระเงิน ลิงก์ช่วยเหลือ แถวติดต่อ กล่อง LINE นโยบายย่อ แถบล่าง + ตัวอย่างสด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseFooter } from "@/lib/footer";
 import { formatPhone } from "@/lib/format";

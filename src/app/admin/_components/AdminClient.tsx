@@ -72,7 +72,7 @@ export function IdleGuard() {
   );
 }
 
-/* ---------- ดึงคำสั่งซื้อใหม่ทุก 30 วินาที + เสียงแจ้งเตือนเมื่อมีสลิปรอตรวจเพิ่ม ---------- */
+/* ---------- เช็กคำสั่งซื้อใหม่ทุก 30 วินาที (รีเฟรชเมื่อเปลี่ยน) + เสียงแจ้งเตือนเมื่อมีสลิปรอตรวจเพิ่ม ---------- */
 export function AutoRefresh({ pending }: { pending: number }) {
   const router = useRouter();
   const prev = useRef(pending);
@@ -85,9 +85,20 @@ export function AutoRefresh({ pending }: { pending: number }) {
       removeEventListener("pointerdown", unlock);
     };
     addEventListener("pointerdown", unlock);
-    const t = setInterval(() => {
-      const busy = document.activeElement?.matches("input, textarea, select");
-      if (document.visibilityState === "visible" && !busy) router.refresh();
+    // เช็กแค่ "ลายนิ้วมือ" เล็ก ๆ ของคำสั่งซื้อ แล้วรีเฟรชทั้งหน้าเฉพาะเมื่อมีอะไรเปลี่ยน (เดิมรีเฟรชทุก 30 วิ = หน้าหน่วง)
+    let last: string | null = null;
+    const t = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const r = await fetch("/admin/orders/pulse", { cache: "no-store" });
+        if (!r.ok) return;
+        const { key } = (await r.json()) as { key: string };
+        const busy = document.activeElement?.matches("input, textarea, select");
+        if (last !== null && key !== last && !busy) router.refresh();
+        if (!busy) last = key;
+      } catch {
+        /* ออฟไลน์ชั่วคราว — ลองใหม่รอบหน้า */
+      }
     }, 30e3);
     return () => {
       clearInterval(t);

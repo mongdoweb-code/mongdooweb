@@ -1,6 +1,6 @@
 // /admin/settings/seo — SEO และการแชร์ลิงก์ (เจ้าของร้านเท่านั้น): หัวข้อ/คำอธิบายหน้าแรกบน Google · การ์ดตอนแชร์ใน Facebook/LINE (หัวข้อ คำอธิบาย รูป 1200×630)
 // · ชื่อเว็บ · หัวข้อ/คำอธิบายสำรองของทุกหน้า · รหัสยืนยัน Google Search Console / Bing Webmaster — ตัวอย่างสดแบบ Google และแบบการ์ดแชร์
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseSeo } from "@/lib/seo-settings";

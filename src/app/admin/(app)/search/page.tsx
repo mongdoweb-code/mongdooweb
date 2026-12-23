@@ -1,6 +1,6 @@
 // /admin/search — คำพ้องสำหรับค้นหา + รายงานคำที่ลูกค้าค้นแล้วไม่เจอ (A11)
 // บันทึกคำค้นไม่มีข้อมูลผู้ใช้ (ไม่มี IP/เบอร์) และไม่เก็บคำที่ดูเหมือนเบอร์โทร/อีเมล
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ConfirmSubmit } from "../../_components/AdminClient";

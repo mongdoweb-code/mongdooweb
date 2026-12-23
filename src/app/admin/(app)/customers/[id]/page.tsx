@@ -1,5 +1,5 @@
 // /admin/customers/new และ /admin/customers/:id — ข้อมูลลูกค้า + ประวัติเอกสาร/ยอดค้างชำระ + สร้างเอกสารให้ลูกค้านี้
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, money, ymdBkk } from "@/lib/doc-calc";

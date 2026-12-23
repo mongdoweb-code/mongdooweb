@@ -1,5 +1,5 @@
 // /admin/notifications — ศูนย์แจ้งเตือน (A28): ทุกเหตุการณ์ล่าสุด แยกที่ยังไม่อ่าน + "อ่านแล้วทั้งหมด"
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { NOTIF_LABEL, notificationFeed, type NotifKind } from "@/lib/notifications";
 import { markAllReadAction } from "./actions";

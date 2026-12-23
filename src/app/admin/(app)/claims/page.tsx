@@ -1,5 +1,5 @@
 // /admin/claims — คิวเคลม/คืนสินค้า (A16) แยกตามสถานะ เรียงเก่าสุดก่อนในงานค้าง · ค้นหาเลขที่/ชื่อ/เบอร์/คำสั่งซื้อ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, paginate } from "../../_components/Pagination";
 import { Icons, RowActions } from "../../_components/RowActions";
 import type { ClaimStatus, Prisma } from "../../../../../generated/prisma/client";

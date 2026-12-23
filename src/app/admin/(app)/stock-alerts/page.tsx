@@ -1,6 +1,6 @@
 // /admin/stock-alerts — รายชื่อลูกค้ารอสินค้าเข้า (A7) แยกตามสินค้า + ส่งออก CSV + ทำเครื่องหมายแจ้งแล้ว
 // สต็อกกลับมา > 0 (นับสต็อก/รับของเข้า) → ระบบแจ้ง LINE ร้านอัตโนมัติพร้อมจำนวนคนรอ (src/lib/stock-alerts.ts)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { formatPhone } from "@/lib/format";
 import { prisma } from "@/lib/prisma";

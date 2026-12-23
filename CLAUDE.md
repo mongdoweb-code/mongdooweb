@@ -313,3 +313,6 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Product edit back bar (2026-12-22)
 - `/admin/products/[id]` head = `nav.back-nav[data-back-nav]`: "← สินค้าทั้งหมด" › "← <primary category>" (`[data-back-cat]` → `/admin/products?cat=<categoryId>`; new products show only the first link). e2e `product-back-cat.spec.ts`.
+
+## Admin speed (2026-12-23)
+- Admin links never auto-prefetch: every admin file imports `Link` from `@/app/admin/_components/AdminLink` (= next/link with `prefetch={false}` default) — **never import next/link directly in admin** (auto prefetch of dynamic pages fired 10–20 background page renders per click and made menu clicks hang on live). `NavProgress` (mounted in `(app)/layout.tsx` inside Suspense) shows a top bar `.navp[data-nav-progress=on]` from the click (capture listener) until path/query changes (20 s safety). Orders `AutoRefresh` polls `GET /admin/orders/pulse` (order count + max updatedAt + last slip) and `router.refresh()`es only when it changes; the bell polls every 60 s, not on every navigation. e2e `admin-nav-speed.spec.ts`.

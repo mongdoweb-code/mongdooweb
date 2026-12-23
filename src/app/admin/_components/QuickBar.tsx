@@ -1,7 +1,7 @@
 "use client";
 // แถบเมนูด่วนด้านบนหลังบ้าน (ซ้ายของช่องค้นหา): ไอคอน + ข้อความ · ไฮไลต์หน้าปัจจุบัน · ปุ่ม ⚙ ตั้งค่าว่าจะแสดงเมนูไหน/เรียงลำดับ (แต่ละคนตั้งเอง)
 // จอเล็ก: เหลือไอคอน เลื่อนซ้ายขวาได้ · รายการ/สิทธิ์อยู่ใน src/lib/quick-menu.ts · บันทึกด้วย saveQuickMenu (ตรวจซ้ำที่เซิร์ฟเวอร์)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { QUICK_DEFAULT, QUICK_MAX, type QuickItem } from "@/lib/quick-menu";

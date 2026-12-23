@@ -1,5 +1,5 @@
 // /admin/videos/:id — แก้ไขคลิป (ชื่อ หัวข้อ แบบคลิป สินค้า รูปปก การแสดง แนะนำ · คลิปจากลิงก์เปลี่ยนลิงก์ได้)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime } from "@/lib/doc-calc";

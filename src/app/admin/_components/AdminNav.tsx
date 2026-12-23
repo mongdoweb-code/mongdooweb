@@ -2,7 +2,7 @@
 // เมนูด้านข้างหลังบ้าน — ไฮไลต์เมนูของหน้าปัจจุบัน
 // locked: บัญชีที่ต้องเปลี่ยนรหัสผ่านก่อน แสดงเฉพาะ "บัญชีของฉัน"
 // ?denied=1 (พนักงานเปิดหน้าของเจ้าของร้าน) → แสดงแถบแจ้งเตือนชั่วคราว
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";

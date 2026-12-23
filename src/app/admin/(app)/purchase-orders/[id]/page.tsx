@@ -1,5 +1,5 @@
 // /admin/purchase-orders/new และ /admin/purchase-orders/:id — สร้าง/แก้ฉบับร่าง (เจ้าของร้าน), รับของเข้า (ทุกคน), พิมพ์, ยกเลิก/ปิดใบ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin, requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

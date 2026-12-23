@@ -1,5 +1,5 @@
 // /admin/home/clients — โลโก้ลูกค้าองค์กร: รายการ (ลำดับ ชื่อ ลิงก์ แสดง/ซ่อน เปลี่ยนรูป ลบ) + รูปแบบการแสดงผลบนหน้าแรก/หน้า /clients + ตัวอย่างสด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseTrust } from "@/lib/home";
 import { mediaUrl } from "@/lib/media";

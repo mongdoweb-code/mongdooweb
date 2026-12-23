@@ -1,7 +1,7 @@
 "use client";
 // ฟอร์มเพิ่ม/แก้ไขสินค้า: ข้อมูลหลัก ราคา สต็อก รูป (เรียงลำดับ/ลบ/อัปโหลดหลายรูป) สเปก คำอธิบาย ตัวช่วยเลือกไฟ SEO
 import { ExtraCatsPicker } from "./ExtraCatsPicker";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useState } from "react";
 import { ConfirmSubmit } from "../../_components/AdminClient";
 import { RichEditor } from "../../_components/RichEditor";

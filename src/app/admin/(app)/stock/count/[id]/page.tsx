@@ -1,5 +1,5 @@
 // /admin/stock/count/:id — กรอกยอดนับของรอบ (เปิดอยู่) หรือดูผลการปรับ (ปิดแล้ว)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

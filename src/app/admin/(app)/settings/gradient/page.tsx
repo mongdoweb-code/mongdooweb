@@ -1,5 +1,5 @@
 // /admin/settings/gradient — สีไล่ระดับ (Gradient) หัวข้อ + ปุ่มหน้าร้าน (เจ้าของร้านเท่านั้น): ชุดสีสำเร็จรูป · สีเอง 2–4 สี · มุม · เลือกส่วนที่ใช้ · ตัวอย่างสด กลางวัน/กลางคืน
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseGradient } from "@/lib/gradient";

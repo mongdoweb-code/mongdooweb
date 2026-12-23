@@ -2720,3 +2720,9 @@ html[data-adm-theme] select:disabled{cursor:not-allowed;opacity:.6}
 .back-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
 .back-nav .back-sep{color:var(--c-muted);font-size:16px;line-height:1}
 .link.back-btn.back-cat{max-width:min(420px,100%);overflow:hidden;text-overflow:ellipsis}
+/* แถบโหลดเมื่อกดลิงก์ (NavProgress) — ขึ้นทันที วิ่งไป ~85% แล้วรอ · หน้าที่กดค้างอยู่จางลงเล็กน้อย */
+.navp{position:fixed;left:0;top:0;height:3px;width:0;z-index:9999;pointer-events:none;opacity:0;background:linear-gradient(90deg,#F26B3A,#FFB347);box-shadow:0 0 8px rgba(242,107,58,.6);transition:opacity .2s}
+.navp.on{opacity:1;animation:navpGrow 8s cubic-bezier(.08,.8,.2,1) forwards}
+@keyframes navpGrow{0%{width:0}10%{width:35%}100%{width:88%}}
+body:has(.navp.on) .main{opacity:.72;transition:opacity .25s .15s}
+@media (prefers-reduced-motion:reduce){.navp.on{animation:none;width:60%}body:has(.navp.on) .main{transition:none}}

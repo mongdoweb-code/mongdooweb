@@ -1,5 +1,5 @@
 // /admin/settings/fonts — ตัวอักษร (ฟอนต์) หลังบ้าน + หน้าร้าน (เจ้าของร้านเท่านั้น): ชุดสำเร็จรูป · ค่ารวม · ปรับแยกแต่ละส่วน · ตัวอย่างสด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseTypography } from "@/lib/typography";

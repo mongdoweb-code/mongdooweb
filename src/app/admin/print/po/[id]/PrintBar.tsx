@@ -1,6 +1,6 @@
 "use client";
 // แถบเครื่องมือหน้าพิมพ์ใบสั่งซื้อ — ชื่อหน้า = เลขที่ PO (บันทึก PDF ได้ชื่อไฟล์ตามเลขที่)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useEffect } from "react";
 import { SaveImageButton } from "@/components/save-image/SaveImageButton";
 

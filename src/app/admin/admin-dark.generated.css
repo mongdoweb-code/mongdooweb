@@ -3468,6 +3468,9 @@ html[data-adm-theme="dark"] .ci-truck {
 html[data-adm-theme="dark"] .back-nav .back-sep {
     color: var(--c-muted)
 }
+html[data-adm-theme="dark"] .navp {
+    background: linear-gradient(90deg,#F26B3A,#FFB347)
+}
 /*  src/app/admin/lot3.css  */
 html[data-adm-theme="dark"] .l3-kpi {
     background: #1E2127;

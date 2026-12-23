@@ -1,6 +1,6 @@
 // /admin/settings/carriers — ขนส่ง + ลิงก์ติดตามพัสดุ (เจ้าของร้านเท่านั้น)
 // แก้ชื่อ/ลิงก์/ชื่อเรียกอื่น/เปิด-ปิด/สี · ทดสอบลิงก์ด้วยเลขตัวอย่าง · ระบบตรวจลิงก์อัตโนมัติวันละครั้ง (งานประจำวัน) แจ้งเตือนเมื่อเสีย/ย้ายเว็บ + เสนอลิงก์ใหม่
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { CARRIER_PRESETS, parseCarriers, parseHealth } from "@/lib/carriers";
 import { prisma } from "@/lib/prisma";

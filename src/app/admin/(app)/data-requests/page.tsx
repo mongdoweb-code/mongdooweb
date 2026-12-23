@@ -1,5 +1,5 @@
 // /admin/data-requests — คิวคำขอข้อมูลส่วนบุคคล (A24, เจ้าของร้าน) · ต้องตอบภายใน 30 วัน (PDPA ม.30)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, paginate } from "../../_components/Pagination";
 import { RowActions } from "../../_components/RowActions";
 import type { DataRequestStatus } from "../../../../../generated/prisma/client";

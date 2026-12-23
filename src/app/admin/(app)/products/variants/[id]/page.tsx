@@ -1,5 +1,5 @@
 // /admin/products/variants/:id — แก้กลุ่มตัวเลือก: ค่าตัวเลือก ตัวหลัก เพิ่ม/เอาออก แก้ราคาพร้อมกัน ยกเลิกกลุ่ม
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { bahtText } from "@/lib/format";

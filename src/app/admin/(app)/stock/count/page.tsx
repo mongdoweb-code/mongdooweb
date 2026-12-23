@@ -1,5 +1,5 @@
 // /admin/stock/count — นับสต็อกทั้งร้าน: เปิดรอบนับใหม่ (ทั้งร้าน / ตามหมวด / เฉพาะใกล้หมด) + รายการรอบนับทั้งหมด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Pagination, paginate } from "../../../_components/Pagination";

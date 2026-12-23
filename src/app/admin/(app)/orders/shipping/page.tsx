@@ -1,6 +1,6 @@
 // /admin/orders/shipping — จัดส่งหลายรายการ: ดาวน์โหลดรายการรอจัดส่ง, อัปโหลด CSV เลขพัสดุ (ตรวจก่อนบันทึก)
 import { TO_SHIP } from "@/lib/order-status";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { activeCarrierNames } from "@/lib/carriers";
 import { getCarriers } from "@/lib/carriers-db";
 import { requireAdmin } from "@/lib/auth";

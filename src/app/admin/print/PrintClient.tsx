@@ -1,6 +1,6 @@
 "use client";
 // แถบเครื่องมือหน้าพิมพ์: ปุ่มพิมพ์/บันทึก PDF (ชื่อไฟล์ = เลขที่เอกสาร), ต้นฉบับ + สำเนา, พิมพ์อัตโนมัติเมื่อเปิดจากปุ่ม
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useEffect, useState } from "react";
 import type { DocView } from "@/lib/doc-render";
 import { markPrinted } from "../(app)/docs/actions";

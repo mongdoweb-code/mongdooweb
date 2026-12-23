@@ -1,5 +1,5 @@
 // /admin/home/mega — เมนูหมวดสินค้า (Mega menu): หัวคอลัมน์ + แถบล่าง + กล่องแนะนำด้านขวา: ตัวช่วยเลือกไฟ + สินค้าแนะนำ (อัตโนมัติ/เลือกเอง) + ตัวอย่างสด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { MEGA_GROUP_KEYS, parseMegaPromo, type MegaGroupKey } from "@/lib/mega-promo";
 import { prisma } from "@/lib/prisma";

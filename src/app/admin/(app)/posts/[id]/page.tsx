@@ -1,5 +1,5 @@
 // /admin/posts/:id — เขียน/แก้บทความ ("new" = บทความใหม่)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { mediaUrl } from "@/lib/media";

@@ -1,6 +1,6 @@
 // /admin/purchase-orders/costs — ต้นทุนสินค้า (A22, เจ้าของร้านเท่านั้น): ดู/แก้ต้นทุนล่าสุด, กำไรต่อชิ้น, สินค้าที่ยังไม่มีต้นทุน
 // ต้นทุนอัปเดตอัตโนมัติเมื่อรับของตามใบสั่งซื้อ (ต้นทุนล่าสุด) — หน้านี้ใช้ตั้งค่าเริ่มต้นหรือแก้ไขเอง
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, readPer } from "../../../_components/Pagination";
 import type { Prisma } from "../../../../../../generated/prisma/client";
 import { requireOwner } from "@/lib/auth";

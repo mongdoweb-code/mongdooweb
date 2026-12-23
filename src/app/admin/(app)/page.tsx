@@ -36,7 +36,7 @@ import { cookies } from "next/headers";
 import { HEALTH_LABEL, activeCarrierNames, carrierTrackUrl, findCarrier, healthOf, parseCarriers, parseHealth, type Carrier, type CarrierHealth } from "@/lib/carriers";
 import { OrdersViewToggles } from "./OrdersViewToggles";
 import { QuickRanges, SumCard, SumRows, type SumTone, type SumView } from "../_components/SumTotals";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { addrText as addrLine, fmtTaxId } from "@/lib/doc-calc";
 import { isValidThaiTaxId } from "@/lib/format";
