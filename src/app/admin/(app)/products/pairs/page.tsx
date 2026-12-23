@@ -1,6 +1,6 @@
 // /admin/products/pairs — "ซื้อคู่กัน" ภาพรวม: ตัวเลขสรุป · ตั้งค่าทั้งร้าน (แหล่งคู่อัตโนมัติ, เตือนในตะกร้า, สินค้าหมวดเดียวกัน)
 // · รายการสินค้า (โหมด, คู่ที่แสดงตอนนี้, ใส่ตะกร้าจากซื้อคู่กัน 30 วัน, คู่ที่ปักหมุดแต่หมด/ปิดขาย) → แก้ต่อสินค้าที่กล่อง "ซื้อคู่กัน"
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { htmlToText } from "@/lib/html";
 import { mediaUrl } from "@/lib/media";

@@ -1,6 +1,6 @@
 // /admin/reports — รายงานยอดขาย: รายวัน/รายเดือน, ตามสินค้า, ตามหมวด, ตามช่องทาง, รายการขาย · เลือกช่วงวันที่ · ส่งออก CSV
 // ใช้เฉพาะยอดที่ยืนยันชำระแล้ว (ดู src/lib/sales-report.ts)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { addDaysYmd, fromYmd } from "@/lib/doc-calc";
 import {

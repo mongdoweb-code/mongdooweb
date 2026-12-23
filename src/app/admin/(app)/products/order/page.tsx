@@ -1,6 +1,6 @@
 // /admin/products/order — จัดเรียงสินค้าหน้าร้าน: เห็นทุกชิ้นในหน้าเดียว ลากวาง/พิมพ์ลำดับ/บนสุด-ล่างสุด/ปักหมุด/เรียงอัตโนมัติ · 3 มุมมอง
 import { PAID_STATES } from "@/lib/order-status";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime } from "@/lib/doc-calc";
 import { mediaUrl } from "@/lib/media";

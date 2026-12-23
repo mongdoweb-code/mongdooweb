@@ -1,7 +1,7 @@
 // /admin/products — รายการสินค้า: ค้นหา กรองตามหมวด/สถานะ · ลากเรียงลำดับหน้าร้าน · ปักหมุด · เรียงตามคอลัมน์ · แบ่งหน้า
 import { productInCategory } from "@/lib/product-cats";
 import { PAID_STATES } from "@/lib/order-status";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { cookies } from "next/headers";
 import { SortToolbar } from "@/components/sort-toolbar/SortToolbar";
 import type { Prisma } from "../../../../../generated/prisma/client";

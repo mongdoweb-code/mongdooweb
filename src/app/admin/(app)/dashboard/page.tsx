@@ -1,7 +1,7 @@
 // /admin/dashboard — ภาพรวมร้าน: ยอดขายวันนี้/สัปดาห์/เดือน เทียบช่วงก่อน, งานค้าง, สินค้าขายดี 10 อันดับ
 // ยอดขาย = คำสั่งซื้อที่ยืนยันชำระแล้ว (ตามวันที่ยืนยัน) + ใบเสร็จจากเอกสารขายที่ไม่ผูกคำสั่งซื้อ — ยกเลิก/คืนเงินไม่นับ
 import { TO_SHIP } from "@/lib/order-status";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { addDaysYmd, fromYmd } from "@/lib/doc-calc";
 import { statusWhere } from "@/lib/docs";

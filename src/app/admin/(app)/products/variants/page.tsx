@@ -1,6 +1,6 @@
 // /admin/products/variants — กลุ่มตัวเลือกสินค้า (A1): รายการกลุ่ม, สร้างกลุ่มใหม่, กลุ่มที่แนะนำจากชื่อสินค้า (ยืนยันก่อนสร้าง)
 // สินค้าที่นำเข้าจาก WooCommerce: ตัวเลือกย่อยกลายเป็นสินค้าแยก → รวมกลับเป็นกลุ่มที่นี่
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { bahtText } from "@/lib/format";
 import { prisma } from "@/lib/prisma";

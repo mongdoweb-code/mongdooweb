@@ -1,5 +1,5 @@
 // /admin/expenses?month=YYYY-MM&cat=&q= — ค่าใช้จ่ายร้านรายเดือน: สรุปตามหมวด · ภาษีซื้อ · ภาษีที่ต้องนำส่ง · รายการ + หลักฐาน · CSV
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, fromYmd, money, ymdBkk } from "@/lib/doc-calc";
 import { EXPENSE_CATEGORIES, EXPENSE_CAT_KEYS, expenseCash, expenseCatLabel, type ExpenseCategory } from "@/lib/expense-rules";

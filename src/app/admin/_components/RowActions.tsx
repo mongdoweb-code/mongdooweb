@@ -1,5 +1,5 @@
 // ปุ่มไอคอนในคอลัมน์ "การดำเนินการ": ทำสำเนา (ม่วง) · ดู (ฟ้า) · แก้ไข (ส้ม) · ลบ (แดง) + ปุ่มจับลาก/ปักหมุด — มีป้ายชื่อเมื่อชี้ (data-tip)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { ConfirmSubmit } from "./AdminClient";
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" } as const;

@@ -1,5 +1,5 @@
 // หัวคอลัมน์ที่กดเรียงได้ (▲▼) — ใช้ร่วมกันทุกตาราง: กดคอลัมน์เดิม = สลับทิศ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 
 export function SortTh({ label, on, desc, href, title, className }: { label: string; on: boolean; desc: boolean; href: string; title?: string; className?: string }) {
   return (

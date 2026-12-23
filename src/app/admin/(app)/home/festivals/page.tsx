@@ -1,5 +1,5 @@
 // /admin/home/festivals — ไฮไลท์เทศกาล (แบบ A การ์ตูนสนุก): ปฏิทินทั้งปี เปิด/ปิดเองตามวัน · ข้อความ โค้ด สี การ์ตูน เอฟเฟกต์ · ตัวอย่างสดจากหน้าร้านจริง
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseFestivals } from "@/lib/festival";
 import { mediaUrl } from "@/lib/media";

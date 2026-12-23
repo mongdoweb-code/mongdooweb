@@ -1,6 +1,6 @@
 "use client";
 // ซ่อน/แสดงใบที่ยกเลิกในรายการเอกสาร — สวิตช์เป็นลิงก์ (?void=show|hide) + จำค่าในคุกกี้ เปิดหน้าครั้งหน้า/ประเภทเอกสารอื่นก็ใช้ค่าเดิม
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import type { ReactNode } from "react";
 
 const COOKIE = "mdw_doc_void"; // = DOC_VOID_COOKIE ใน src/lib/doc-list.ts (ไฟล์นั้นเป็น server-only)

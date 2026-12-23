@@ -1,6 +1,6 @@
 // /admin/log — บันทึกการใช้งาน: เข้าสู่ระบบ, แก้ข้อมูลร้าน/สินค้า/เนื้อหา, เอกสารขาย และประวัติคำสั่งซื้อ
 // กรองตามหมวด/ผู้ใช้/ช่วงวันที่/ข้อความ (อยู่ใน URL) · ส่งออก CSV ตามตัวกรองเดียวกัน (เจ้าของร้าน)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination } from "../../_components/Pagination";
 import { requireAdmin } from "@/lib/auth";
 import { FIELD_LABEL, visibleDiff, type Diff } from "@/lib/log-diff";

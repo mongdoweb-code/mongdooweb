@@ -1,5 +1,5 @@
 // /admin/inquiries — กล่องคำขอจากลูกค้า (ขอใบเสนอราคา/ติดต่อ/เคลม) แยกตามสถานะ + ค้นหา
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, readPer } from "../../_components/Pagination";
 import type { Prisma } from "../../../../../generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";

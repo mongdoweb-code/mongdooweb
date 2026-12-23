@@ -1,6 +1,6 @@
 // /admin/purchase-orders — ใบสั่งซื้อถึงผู้ขาย (A21): รายการตามสถานะ + ค้นหา (เลขที่ ผู้ขาย สินค้า)
 // พนักงานเห็นรายการเพื่อรับของ แต่ไม่เห็นยอดเงิน/ต้นทุน
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, readPer } from "../../_components/Pagination";
 import { Icons, RowActions } from "../../_components/RowActions";
 import { deletePo } from "./actions";

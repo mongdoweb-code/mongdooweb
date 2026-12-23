@@ -1,5 +1,5 @@
 // /admin/inquiries/:id — รายละเอียดคำขอ: ข้อมูลลูกค้า, ข้อความ, สินค้าที่สนใจ, รูปแนบ, สถานะ, โน้ตภายใน, สร้างใบเสนอราคา
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { money } from "@/lib/doc-calc";

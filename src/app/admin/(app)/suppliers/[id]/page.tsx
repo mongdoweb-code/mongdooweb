@@ -1,5 +1,5 @@
 // /admin/suppliers/new และ /admin/suppliers/:id — ข้อมูลผู้ขาย + ประวัติใบสั่งซื้อ + สินค้าที่ซื้อจากผู้ขายนี้พร้อมราคาทุน (ล่าสุด/ก่อนหน้า)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { formatPhone } from "@/lib/format";

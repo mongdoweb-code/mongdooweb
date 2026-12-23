@@ -1,5 +1,5 @@
 // /admin/suppliers — ทะเบียนผู้ขาย: ค้นหา · จำนวนใบสั่งซื้อ/ยอดสั่ง/สั่งล่าสุด · สร้างใบสั่งซื้อให้ผู้ขาย · เปิด/ปิดใช้ · ดู/แก้ไข/ลบ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { formatPhone } from "@/lib/format";
 import { prisma } from "@/lib/prisma";

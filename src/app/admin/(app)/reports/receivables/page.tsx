@@ -1,5 +1,5 @@
 // /admin/reports/receivables — ลูกหนี้ค้างชำระ (ใบแจ้งหนี้ที่ยังชำระไม่ครบ) แยกอายุหนี้ต่อรายลูกค้า + คัดลอกข้อความทวงพร้อมลิงก์ชำระ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, ymdBkk } from "@/lib/doc-calc";
 import { formatPhone } from "@/lib/format";

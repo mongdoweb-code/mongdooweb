@@ -1,5 +1,5 @@
 // /admin/data-requests/:id — รายละเอียดคำขอ PDPA: ข้อมูลที่พบ (ตามเบอร์/อีเมล), ส่งออก ZIP, ลบ/ทำให้ไม่ระบุตัวตน, ปิดคำขอพร้อมผล
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { formatPhone } from "@/lib/format";

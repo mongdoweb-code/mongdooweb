@@ -1,6 +1,6 @@
 // /admin/docs/:type/new/edit (สร้างใหม่, ?customer=id) และ /admin/docs/:type/:id/edit (แก้ฉบับร่าง)
 import { parseIssuer, parseSavedIssuers } from "@/lib/doc-issuer";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime, fromYmd, ymdBkk } from "@/lib/doc-calc";

@@ -1,5 +1,5 @@
 // /admin/slides — สไลด์หน้าแรก: ลำดับ, แสดง/ซ่อน, ตารางเวลา, คัดลอก, ลบ, ย้อนกลับเวอร์ชัน
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { listVersions } from "@/lib/content-version";
 import { mediaUrl } from "@/lib/media";

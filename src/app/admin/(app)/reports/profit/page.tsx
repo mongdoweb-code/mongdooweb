@@ -1,6 +1,6 @@
 // /admin/reports/profit — รายงานกำไร (A22): ตามสินค้า / หมวด / เดือน · เลือกช่วงวันที่ · CSV · เจ้าของร้านเท่านั้น
 // รายได้ชุดเดียวกับรายงานยอดขาย, ต้นทุน = ต้นทุนล่าสุด ณ ตอนดูรายงาน (ดู src/lib/sales-report.ts)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireOwner } from "@/lib/auth";
 import { addDaysYmd, fromYmd } from "@/lib/doc-calc";
 import { PRESETS, PROFIT_VIEWS, costsFor, marginPct, parseReportFilter, profitBy, profitTotals, salesBetween, type Preset, type ProfitView } from "@/lib/sales-report";

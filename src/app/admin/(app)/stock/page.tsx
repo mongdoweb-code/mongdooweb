@@ -1,7 +1,7 @@
 // /admin/stock — สต็อก: หน้าตา/เครื่องมือเดียวกับหน้าสินค้า (ค้นหา · หมวด · เรียง · ต่อหน้า · เลือกหลายรายการ · แก้ราคา/สต็อกในตาราง)
 // แท็บ: นับสต็อก · ใกล้หมด (เกณฑ์ตั้งได้) · หมด · ยังไม่นับสต็อก · ประวัติการเคลื่อนไหว
 import { Pagination, readPer } from "../../_components/Pagination";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { InlineCell } from "../../_components/InlineCell";
 import { Icons, RowActions } from "../../_components/RowActions";
 import { SortTh } from "../../_components/SortTh";

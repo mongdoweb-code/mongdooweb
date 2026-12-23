@@ -1,6 +1,6 @@
 // /admin/docs/QUOTATION|INVOICE|RECEIPT|CREDIT_NOTE — รายการเอกสารขาย: KPI, แท็บสถานะ, ค้นหา, ช่วงวันที่, แบ่งหน้า, ส่งออก CSV
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { ConfirmSubmit } from "../../../_components/AdminClient";
 import { Icons } from "../../../_components/RowActions";
 import { deleteDraft, duplicateDoc, reviseQuote, toggleDocPin } from "../actions";

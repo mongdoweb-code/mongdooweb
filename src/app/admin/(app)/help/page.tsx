@@ -1,5 +1,5 @@
 // /admin/help — คู่มือการใช้งานหลังบ้าน: งานแต่ละอย่างทีละขั้น + ทางลัดไปหน้าจริง + คำถามที่พบบ่อย (เนื้อหาใน guides.ts)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { FAQ, GUIDE_GROUPS } from "./guides";
 import { HelpSearch } from "./HelpSearch";

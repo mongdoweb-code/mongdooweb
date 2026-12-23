@@ -1,6 +1,6 @@
 // /admin/reports/wht?month=YYYY-MM&only=missing — ภาษีถูกหัก ณ ที่จ่าย (จากการรับชำระใบแจ้งหนี้)
 // ใช้ตอนยื่นภาษี (เครดิตภาษีที่ถูกหักไว้) + ติดตามหนังสือรับรอง 50 ทวิ ที่ลูกค้ายังไม่ส่งให้
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, ymdBkk } from "@/lib/doc-calc";
 import { monthRe, nextMonth, whtReport } from "@/lib/wht-report";

@@ -3,7 +3,7 @@
 // ยอดในหน้านี้ใช้แสดงผลเท่านั้น — server คำนวณใหม่ทุกครั้งที่บันทึก · ร่างที่พิมพ์ค้างไว้เก็บในเบราว์เซอร์กันหาย
 // เพิ่ม (2026-11-11): หน้าต่างเลือกสินค้าหลายรายการ · ส่วนลด % · ทำสำเนา/แทรกรายการ · ต้นทุน-กำไร (เจ้าของร้าน) · วันที่ด่วน
 // · ข้อความเงื่อนไขสำเร็จรูป · เตือนสต็อก · แถบยอดรวมติดล่าง · Ctrl+S บันทึกร่าง
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useEffect, useId, useRef, useState } from "react";
 import { bahtText, calcTotals, lineSatang, money, type DocTypeT, type VatModeT } from "@/lib/doc-calc";
 import { docShowsImages, type CustSnap, type DocView, type ShopHead } from "@/lib/doc-render";

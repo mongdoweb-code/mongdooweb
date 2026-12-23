@@ -1,5 +1,5 @@
 // /admin/coupons/:id — แก้คูปอง + รายงานการใช้ (คำสั่งซื้อ, ส่วนลดรวม, ยอดขายที่ชำระแล้ว)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { STATUS_LABEL } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";

@@ -1,5 +1,5 @@
 // /admin/home/popular — หมวดยอดนิยมหน้าแรก: เลือกหมวด เรียงลำดับ รูปการ์ด (อัปโหลดเอง) สีพื้นรูป และลิงก์ย่อย (สูงสุด 5 ต่อการ์ด)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseHomeSections } from "@/lib/home";
 import { parsePopular } from "@/lib/popular-cats";

@@ -3,7 +3,7 @@ import "./pairs.css";
 // กล่อง "ซื้อคู่กัน" ในหน้าแก้ไขสินค้า: โหมด (อัตโนมัติ/ผสม/กำหนดเอง/ปิด) · ปักหมุดสินค้า + ข้อความบนการ์ด · เรียงลำดับ
 // · ซ่อนคู่อัตโนมัติที่ไม่ต้องการ · "ใส่คู่กลับด้วย" · ตัวอย่างสิ่งที่หน้าร้านจะแสดง
 // ส่งค่าเป็น JSON ใน <input name="pairs"> (saveProduct ตรวจซ้ำ: id ต้องมีจริง, ≤ 8 ปักหมุด)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useMemo, useState } from "react";
 import { PAIR_MODES, PAIR_MODE_HINT, PAIR_MODE_LABEL, PIN_MAX, type PairKind, type PairMode, type ProductPairs } from "@/lib/pairs";
 

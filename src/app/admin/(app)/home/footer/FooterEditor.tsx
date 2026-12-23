@@ -1,7 +1,7 @@
 "use client";
 // ตัวแก้ไขท้ายเว็บ: แบรนด์ (ข้อความแนะนำ/QR LINE/โซเชียล) · หมวดยอดนิยม (อัตโนมัติ n หมวด หรือเลือกเอง+เรียง) · ช่องทางชำระเงิน ·
 // ลิงก์ช่วยเหลือ (เปิด/ปิด/ชื่อ/เรียง/เพิ่มเอง) · ติดต่อเรา (เลือกแถว) + กล่อง LINE · นโยบายฉบับย่อ ([ข้อความ](ลิงก์)) · แถบล่าง · ตัวอย่างสด
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {

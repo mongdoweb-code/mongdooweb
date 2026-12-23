@@ -1,7 +1,7 @@
 "use client";
 // ฟอร์มคำสั่งซื้อฝั่งเบราว์เซอร์: แก้ไขก่อนจัดส่ง, สร้างคำสั่งซื้อจากหลังร้าน, นำเข้าเลขพัสดุ CSV, เลือกหลายรายการพิมพ์ใบปะหน้า
 // ทุกยอดเงินที่แสดงเป็นแค่ตัวอย่าง — server คำนวณใหม่ทั้งหมดตอนบันทึก
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { unitPriceSatang, type Tier } from "@/lib/pricing";
 import { quoteShipping, type ShipConfig } from "@/lib/shipping";

@@ -1,6 +1,6 @@
 // /admin/orders/cod — กระทบยอดเก็บเงินปลายทาง (A17): COD ที่จัดส่งแล้วแยก "ยังไม่ได้รับเงิน / รับเงินแล้ว" + ยอดรวม + CSV
 import { SENT_STATES } from "@/lib/order-status";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import type { Prisma } from "../../../../../../generated/prisma/client";
 import { STATUS_LABEL } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";

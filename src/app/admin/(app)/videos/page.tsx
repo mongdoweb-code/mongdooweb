@@ -1,5 +1,5 @@
 // /admin/videos — วิดีโอของหน้า /videos: เพิ่ม (วางลิงก์/อัปโหลด) · ตารางคลิป (ลากเรียง · แสดง/ซ่อน · แนะนำ · ยอดดู · แก้ไข/ลบ)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDateTime } from "@/lib/doc-calc";
 import { mediaUrl } from "@/lib/media";

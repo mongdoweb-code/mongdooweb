@@ -1,6 +1,6 @@
 // /admin/products/sale — ลดราคาตามเวลา (A3): ตั้งทั้งหมวด + รายการสินค้าที่ลดอยู่/ตั้งเวลาไว้/หมดแล้ว
 // รายสินค้าตั้งในหน้าแก้ไขสินค้า (กล่อง "ลดราคาตามช่วงเวลา") หรือเลือกหลายรายการในหน้าสินค้า
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { bahtText } from "@/lib/format";
 import { bkkText } from "@/lib/product-extras";

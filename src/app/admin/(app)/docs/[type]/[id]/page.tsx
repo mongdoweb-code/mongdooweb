@@ -1,6 +1,6 @@
 // /admin/docs/:type/:id — ดูเอกสาร: ตัวอย่าง A4 จริง, สถานะ/ยอดค้าง, ปุ่มตามขั้นตอน (ออก → ตอบรับ → แปลง → รับชำระ → ใบเสร็จ), ใบปะหน้า, ประวัติ
 import { onlineQrFor } from "@/lib/public-docs";
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { custBranch, docDate, docDateTime, money, ymdBkk } from "@/lib/doc-calc";

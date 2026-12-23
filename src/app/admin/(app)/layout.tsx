@@ -10,6 +10,8 @@ import { cookies } from "next/headers";
 import { NAV_COOKIE, navSections, parseNavPins, parseNavStyle, parseNavUi } from "@/lib/admin-nav";
 import { TopTools } from "../_components/TopTools";
 import { SaveCenter } from "../_components/SaveCenter";
+import { NavProgress } from "../_components/NavProgress";
+import { Suspense } from "react";
 import { SelectEnhancer } from "@/components/select-enhancer/SelectEnhancer";
 import { Ico, type IconKey } from "../_components/admin-icons";
 import { menuFor, type MenuBadge } from "@/lib/admin-menu";
@@ -55,6 +57,9 @@ export default async function AdminAppLayout({ children }: LayoutProps<"/admin">
       data-nav-mini={navStyle === "accordion" && navUi.mini ? "" : undefined}
       data-nav-nopanel={navStyle === "rail" && !navUi.panel ? "" : undefined}
     >
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       <TypographyStyle css={typographyCss(typo, "admin")} url={googleFontsUrl([typo])} />
       <aside className="side" id="side" aria-label="เมนูหลังร้าน">
         {/* โลโก้และชื่อร้าน (หน้าแรกและความน่าเชื่อถือ → โลโก้และชื่อร้าน) — HTML ที่ escape แล้วจาก brandHtml */}

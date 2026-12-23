@@ -1,5 +1,5 @@
 // /admin/reviews — ตรวจรีวิวสินค้า (A4): รออนุมัติ / แสดงอยู่ / ซ่อน — อนุมัติ ซ่อน ตอบกลับ ลบ (เจ้าของร้าน)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, readPer } from "../../_components/Pagination";
 import type { Prisma, ReviewStatus } from "../../../../../generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";

@@ -1,5 +1,5 @@
 // /admin/home/nav — เมนูหลักหน้าร้าน (Navbar): เลือกเมนูที่แสดง เรียงลำดับ เปลี่ยนชื่อ เพิ่มลิงก์เอง เปิด/ปิดไอคอนด้านขวา
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { parseNavMenu } from "@/lib/nav-menu";
 import { prisma } from "@/lib/prisma";

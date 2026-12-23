@@ -1,5 +1,5 @@
 // /admin/expenses/new และ /admin/expenses/:id — บันทึก/แก้ไขค่าใช้จ่าย
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { ymdBkk } from "@/lib/doc-calc";

@@ -1,6 +1,6 @@
 // /admin/specs?cat=<categoryId> — กำหนดสเปกต่อหมวด (A5) · ไม่เลือกหมวด = สเปกกลาง (ใช้กับทุกหมวด)
 // สเปกที่กำหนดที่นี่: เป็นช่องกรอกในหน้าแก้ไขสินค้า, ตารางสเปกหน้าสินค้า, ตัวกรองหน้าหมวด, ตารางเปรียบเทียบ
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ConfirmSubmit } from "../../_components/AdminClient";

@@ -1,5 +1,5 @@
 // /admin/products/new และ /admin/products/:id — เพิ่ม/แก้ไขสินค้า
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { htmlToText } from "@/lib/html";

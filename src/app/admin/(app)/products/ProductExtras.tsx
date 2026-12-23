@@ -1,7 +1,7 @@
 "use client";
 // ฟิลด์ล็อต 9 ในฟอร์มสินค้า: ราคาลดตามช่วงเวลา (A3), ราคาขายส่งตามจำนวน (A6), สเปกแบบมีโครงสร้างของหมวด (A5)
 // ค่าทั้งหมดส่งไปพร้อมฟอร์มหลัก (saveProduct) และตรวจซ้ำที่ server
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { useState } from "react";
 import { ATTR_TYPES, defsFor, type SpecDef } from "@/lib/specs";
 

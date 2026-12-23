@@ -1,5 +1,5 @@
 // /admin/posts — บทความ (A10): ร่าง / เผยแพร่ / ตั้งเวลา
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { Pagination, paginate } from "../../_components/Pagination";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

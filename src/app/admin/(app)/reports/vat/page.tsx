@@ -1,5 +1,5 @@
 // /admin/reports/vat?month=YYYY-MM — รายงานภาษีขายรายเดือน (จากใบเสร็จรับเงิน/ใบกำกับภาษี) · ไม่นับใบที่ยกเลิก
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { requireAdmin } from "@/lib/auth";
 import { docDate, fmtTaxId, ymdBkk } from "@/lib/doc-calc";
 import { getSettings } from "@/lib/settings";

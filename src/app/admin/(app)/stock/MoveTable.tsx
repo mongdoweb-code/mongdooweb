@@ -1,5 +1,5 @@
 // ตารางประวัติการเคลื่อนไหวของสต็อก (ใช้ในหน้า /admin/stock และ /admin/stock/[id])
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import type { Prisma } from "../../../../../generated/prisma/client";
 import { STOCK_REASONS } from "@/lib/stock";
 

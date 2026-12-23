@@ -1,5 +1,5 @@
 // /admin/orders/new — สร้างคำสั่งซื้อให้ลูกค้าที่สั่งทางโทร/LINE/หน้าร้าน (เลือก/สร้างลูกค้า, สินค้า, ค่าส่ง, ชำระแล้วหรือรอโอน)
-import Link from "next/link";
+import Link from "@/app/admin/_components/AdminLink";
 import { ADMIN_SOURCES } from "@/lib/admin-orders";
 import { requireAdmin } from "@/lib/auth";
 import { parseTiers, unitPriceSatang } from "@/lib/pricing";
