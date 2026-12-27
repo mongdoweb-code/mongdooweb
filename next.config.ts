@@ -28,6 +28,8 @@ function assetVersion() {
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // แคชหน้าเว็บที่รองรับลิงก์ภาษาไทยยาว ๆ (ดูเหตุผลใน cache-handler.js)
+  cacheHandler: join(process.cwd(), "cache-handler.js"),
   env: { MDW_ASSET_V: assetVersion() },
   partialPrefetching: true,
   experimental: {

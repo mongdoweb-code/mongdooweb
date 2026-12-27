@@ -11,6 +11,7 @@
 // - ทุกหน้าหน้าร้านได้ header x-mdw-path (path จริงที่ลูกค้าเรียก) → หน้า "ไม่พบหน้า" ใช้บันทึก 404 (NotFoundLog)
 // ไฟล์ static (/_next, /js, /img, รูป, CSS) และ /api, /media ไม่ผ่าน proxy นี้เลย (ดู matcher)
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { isBlockedBot } from "@/lib/blocked-bots";
 import { categoryRedirect } from "@/lib/legacy-category";
 import { countRedirectHit, findLegacyPost, findRedirect } from "@/lib/redirects";
 import { checkPost, checkProduct, checkProject, datasheetExists, faqEmpty, receiptTokenOk, type RouteCheck } from "@/lib/route-checks";
@@ -68,6 +69,7 @@ async function detail(req: NextRequest, event: NextFetchEvent, r: RouteCheck) {
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;
+  if (isBlockedBot(req.headers.get("user-agent"))) return new NextResponse("Forbidden", { status: 403, headers: { "Content-Type": "text/plain" } });
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname.startsWith("/admin/login")) return;
     return req.cookies.has("mdw_admin") ? undefined : NextResponse.redirect(new URL("/admin/login", req.url));
