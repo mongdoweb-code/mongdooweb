@@ -6,6 +6,7 @@
 // 5) ตรวจลิงก์ติดตามพัสดุของขนส่ง (src/lib/carrier-health.ts) วันละครั้ง — แจ้ง LINE เมื่อย้ายเว็บ/เสียติดกัน 2 ครั้ง
 // 4) สำรองข้อมูลทุกตารางไปที่ storage "backups/YYYY-MM-DD.zip" (A26) — วันละครั้ง ลบไฟล์เก่าเกิน ShopSetting.backupRetentionDays
 // เรียกซ้ำในวันเดียวกันได้อย่างปลอดภัย: ยกเลิกซ้ำไม่ได้ (มีเงื่อนไขสถานะ) และข้อ 2–3 ส่งวันละครั้ง (เครื่องหมายใน AdminLog)
+// ?dry=1 = ดูก่อนเฉย ๆ: คืนรายการที่จะถูกยกเลิกและการตั้งค่า โดยไม่เขียนข้อมูล/ไม่ส่ง LINE
 import { TO_SHIP } from "@/lib/order-status";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { logAdmin } from "@/lib/admin-log";
@@ -44,11 +45,19 @@ async function run(req: Request) {
 
   // ---------- 1) ยกเลิกอัตโนมัติ ----------
   const cancelled: string[] = [];
-  if (s.autoCancelDays > 0) {
-    const cutoff = new Date(now.getTime() - s.autoCancelDays * 864e5);
+  const staleWhere = {
+    status: "AWAITING_SLIP" as const,
+    createdAt: { lt: new Date(now.getTime() - s.autoCancelDays * 864e5) },
     // คำสั่งซื้อที่ออกใบแจ้งหนี้แล้ว (รอชำระตามกำหนดในใบแจ้งหนี้ / ชำระบางส่วน) ไม่ยกเลิกอัตโนมัติ
+    documents: { none: { type: "INVOICE" as const, status: { in: ["ISSUED" as const, "PARTIAL" as const] } } },
+  };
+  if (new URL(req.url).searchParams.get("dry") === "1") {
+    const rows = s.autoCancelDays > 0 ? await prisma.order.findMany({ where: staleWhere, select: { orderNo: true, createdAt: true }, orderBy: { createdAt: "asc" }, take: 500 }) : [];
+    return Response.json({ ok: true, dry: true, date: today, autoCancelDays: s.autoCancelDays, wouldCancel: rows, lineDailySummary: s.lineDailySummary, lineLowStock: s.lineLowStock });
+  }
+  if (s.autoCancelDays > 0) {
     const stale = await prisma.order.findMany({
-      where: { status: "AWAITING_SLIP", createdAt: { lt: cutoff }, documents: { none: { type: "INVOICE", status: { in: ["ISSUED", "PARTIAL"] } } } },
+      where: staleWhere,
       select: { id: true, orderNo: true }, take: 500,
     });
     const why = `ไม่ชำระเงินภายใน ${s.autoCancelDays} วัน (ยกเลิกอัตโนมัติ)`;
