@@ -235,7 +235,6 @@ let CATS = [];
 function renderCats(){
   CATS = getCats();
   const n = CATS.length;
-  if ($('#statCats')) $('#statCats').textContent = n;
   if ($('#catCount')) $('#catCount').textContent = n;
   // หัวคอลัมน์ตั้งได้ที่หลังบ้าน (เมนูหมวดสินค้า) — ไม่มี/ผิด = ชื่อเดิม
   const MG = (SHOP_CFG.mega && typeof SHOP_CFG.mega.groups === 'object' && SHOP_CFG.mega.groups) || {};
