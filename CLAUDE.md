@@ -319,3 +319,8 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Home stats strip removed (2026-12-27)
 - The number strip under the hero slider (n หมวดสินค้า · IP68 · 50,000 ชม. · DC12V, `.hero-stats-band`) was removed at the owner's request — don't bring it back. e2e `home-no-stats.spec.ts`.
+
+## Server load fixes (2026-12-27, from Railway metrics)
+- `cache-handler.js` (`cacheHandler` in next.config.ts) = Next's built-in FileSystemCache with long path parts hashed (`shortenKey`, > 180 bytes → `h-<sha256>` + suffix). Without it Thai product URLs (9 bytes per letter when encoded) hit `ENAMETOOLONG` and those pages were rebuilt on every visit. It subclasses a Next internal file — recheck it after every Next upgrade (e2e `speed-guards.spec.ts`).
+- `src/lib/blocked-bots.ts`: SERankingBacklinksBot (23k filter-URL hits/day on /products) gets 403 in the proxy + `Disallow: /`; robots.txt also disallows filter/sort query URLs for everyone (`?page=` stays allowed). Never add search or link-preview bots there.
+- Railway service was renamed `mongdooweb.com` (was `mongdoweb-next`). It has a volume at `/data`, so each deploy stops the old container first (~1 min of 502s).
