@@ -316,3 +316,6 @@ Screenshots land in `tests/out/`. External images/fonts (Unsplash, Google Fonts,
 
 ## Admin speed (2026-12-23)
 - Admin links never auto-prefetch: every admin file imports `Link` from `@/app/admin/_components/AdminLink` (= next/link with `prefetch={false}` default) — **never import next/link directly in admin** (auto prefetch of dynamic pages fired 10–20 background page renders per click and made menu clicks hang on live). `NavProgress` (mounted in `(app)/layout.tsx` inside Suspense) shows a top bar `.navp[data-nav-progress=on]` from the click (capture listener) until path/query changes (20 s safety). Orders `AutoRefresh` polls `GET /admin/orders/pulse` (order count + max updatedAt + last slip) and `router.refresh()`es only when it changes; the bell polls every 60 s, not on every navigation. e2e `admin-nav-speed.spec.ts`.
+
+## Home stats strip removed (2026-12-27)
+- The number strip under the hero slider (n หมวดสินค้า · IP68 · 50,000 ชม. · DC12V, `.hero-stats-band`) was removed at the owner's request — don't bring it back. e2e `home-no-stats.spec.ts`.
