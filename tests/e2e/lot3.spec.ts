@@ -313,6 +313,13 @@ test("งานตั้งเวลา /api/cron/daily: ต้องมีร�
   const fresh = await manualOrder(page, { qty: 1, paid: false });
   await db.query(`UPDATE "Order" SET "createdAt" = now() - interval '5 days' WHERE "orderNo"=$1`, [stale]);
   await db.query(`UPDATE "ShopSetting" SET "autoCancelDays"=3 WHERE id='shop'`);
+  // ดูก่อน (?dry=1): บอกรายการที่จะยกเลิก แต่ยังไม่เปลี่ยนอะไร
+  expect((await request.get("/api/cron/daily?dry=1")).status()).toBe(401);
+  const dry = await (await request.get("/api/cron/daily?dry=1", { headers: { Authorization: `Bearer ${CRON}` } })).json();
+  const would = dry.wouldCancel.map((x: { orderNo: string }) => x.orderNo);
+  expect(would).toContain(stale);
+  expect(would).not.toContain(fresh);
+  expect((await one<{ s: string }>(`SELECT status AS s FROM "Order" WHERE "orderNo"=$1`, [stale])).s).toBe("AWAITING_SLIP");
   const res = await request.get("/api/cron/daily", { headers: { Authorization: `Bearer ${CRON}` } });
   expect(res.status()).toBe(200);
   const body = await res.json();

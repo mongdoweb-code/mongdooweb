@@ -52,10 +52,10 @@
 แจ้ง LINE สินค้าใกล้หมดที่ลดถึงเกณฑ์จากการปรับ/นำเข้า, ส่งสรุปประจำวันทาง LINE (ถ้าเปิด "สรุปรายวัน LINE") และ **สำรองข้อมูลรายวัน** (ผลอยู่ในคีย์ `backup` ของ JSON)
 1. ตั้งตัวแปร `CRON_SECRET` ในบริการเว็บ เป็นข้อความสุ่มยาว ๆ (เช่น `openssl rand -hex 32`) — ไม่ตั้ง = งานนี้ปิดอยู่ (ตอบ 503)
 2. เลือกวิธีเรียกอย่างใดอย่างหนึ่ง
-   - **Railway Cron service** (แนะนำ): New › Empty Service › Settings › Cron Schedule `0 0 * * *` (= 07:00 ไทย เพราะ Railway ใช้เวลา UTC)
+   - **Railway Cron service** (ใช้จริงตั้งแต่ 2026-12-27 — Railway Function `daily-cron`, `0 0 * * *`): New › Empty Service › Settings › Cron Schedule `0 0 * * *` (= 07:00 ไทย เพราะ Railway ใช้เวลา UTC)
      Start Command: `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<โดเมน>/api/cron/daily`
      และใส่ตัวแปร `CRON_SECRET=${{mongdoweb-next.CRON_SECRET}}` ในบริการนี้
-   - **บริการ ping ภายนอก (ฟรี — ร้านเลือกใช้วิธีนี้)** cron-job.org:
+   - **บริการ ping ภายนอก (ทางเลือกสำรอง)** cron-job.org:
      1. สมัครที่ https://console.cron-job.org/signup แล้วยืนยันอีเมล
      2. Create cronjob › Title `มองดูเว็บ งานประจำวัน`
      3. URL: `https://<โดเมน>/api/cron/daily?key=<CRON_SECRET>` (ใช้โดเมนจริง เช่น `https://mongdoweb-next-production.up.railway.app` จนกว่าจะย้าย DNS เป็น `https://www.mongdooweb.com`)
@@ -63,7 +63,8 @@
      5. Advanced › Request timeout 30 วินาที · เปิด "Notify me when the cronjob fails" (แจ้งอีเมลเมื่อเรียกไม่สำเร็จ)
      6. Save แล้วกด "Run now" หนึ่งครั้ง → History ต้องได้ 200 และหลังบ้าน › บันทึกการใช้งาน มีรายการ "งานประจำวัน"
      - ห้ามแชร์ URL นี้ (มีรหัสลับ) · ถ้าหลุด: เปลี่ยน `CRON_SECRET` ใน Railway แล้วแก้ URL ใน cron-job.org
-3. ทดสอบ: เปิด URL ข้างบนในเบราว์เซอร์ → ได้ JSON `{"ok":true,...}` (ไม่มี key = 401)
+3. ดูก่อนโดยไม่เปลี่ยนข้อมูล: เติม `&dry=1` → ได้รายการ `wouldCancel` ที่จะถูกยกเลิก
+4. ทดสอบ: เปิด URL ข้างบนในเบราว์เซอร์ → ได้ JSON `{"ok":true,...}` (ไม่มี key = 401)
 - เรียกซ้ำในวันเดียวกันได้ ไม่ยกเลิกซ้ำ และ LINE ส่งวันละครั้ง (`"summary":"already-sent-today"`) · ทุกครั้งบันทึกใน หลังบ้าน › บันทึกการใช้งาน
 
 ## ข้อจำกัดที่ควรรู้
