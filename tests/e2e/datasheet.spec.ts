@@ -81,12 +81,12 @@ test("หลังบ้าน: วางจาก Excel (กลุ่ม + ไ�
   const e2 = ed(page);
   await e2.getByRole("button", { name: /ใช้แม่แบบหมวด/ }).click();
   await expect(e2.locator(".ds-row")).toHaveCount(5);
-  await expect(e2.getByLabel("ค่า").first()).toHaveValue("");
+  await expect(e2.getByLabel("ค่า", { exact: true }).first()).toHaveValue("");
   await e2.getByRole("button", { name: "คัดลอกจากสินค้าอื่น" }).click();
   await e2.locator("#dsCopy").fill(`${A.sku} · ${A.name}`);
   await e2.getByRole("button", { name: "คัดลอก", exact: true }).click();
   await expect(e2.locator(".ds-msg")).toContainText("คัดลอก Data Sheet");
-  await e2.getByLabel("ค่า").first().fill("24W");
+  await e2.getByLabel("ค่า", { exact: true }).first().fill("24W");
   await save(page);
   await expect.poll(async () => (await ds(B.id))?.groups[0].rows[0].value).toBe("24W");
 });
