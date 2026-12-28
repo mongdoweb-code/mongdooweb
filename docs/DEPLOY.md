@@ -54,7 +54,7 @@
 2. เลือกวิธีเรียกอย่างใดอย่างหนึ่ง
    - **Railway Cron service** (ใช้จริงตั้งแต่ 2026-12-27 — Railway Function `daily-cron`, `0 0 * * *`): New › Empty Service › Settings › Cron Schedule `0 0 * * *` (= 07:00 ไทย เพราะ Railway ใช้เวลา UTC)
      Start Command: `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<โดเมน>/api/cron/daily`
-     และใส่ตัวแปร `CRON_SECRET=${{mongdoweb-next.CRON_SECRET}}` ในบริการนี้
+     และใส่ตัวแปร `CRON_SECRET=${{e3328c57-ee2a-4db0-bb27-6cf826f1e261.CRON_SECRET}}` ในบริการนี้
    - **บริการ ping ภายนอก (ทางเลือกสำรอง)** cron-job.org:
      1. สมัครที่ https://console.cron-job.org/signup แล้วยืนยันอีเมล
      2. Create cronjob › Title `มองดูเว็บ งานประจำวัน`

@@ -46,7 +46,9 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const { catalog } = await getShopData();
-  return catalog.map((p) => ({ slug: p.id })); // ทุกสินค้า — หน้าที่ไม่ได้เตรียมต้องสร้างตอนลูกค้าเปิดครั้งแรก
+  // ทุกสินค้า — หน้าที่ไม่ได้เตรียมต้องสร้างตอนลูกค้าเปิดครั้งแรก
+  // ยกเว้นชื่อลิงก์ที่ยาวเกินชื่อไฟล์ (255 ไบต์ อักษรไทยตัวละ 3 ไบต์ + ส่วนต่อท้าย) ซึ่งทำให้ build ล้ม (180 = MAX_BYTES ใน cache-handler.js) → warmPages() เตรียมให้หลังเปิดเว็บ
+  return catalog.filter((p) => Buffer.byteLength(p.id) <= 180).map((p) => ({ slug: p.id }));
 }
 
 const decode = (s: string) => {
