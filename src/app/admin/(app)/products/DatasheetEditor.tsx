@@ -29,7 +29,8 @@ export function DatasheetEditor({ init, categoryId, shopStyle, templates, produc
   const [note, setNote] = useState(init.note);
   const [style, setStyle] = useState(init.style);
   const [tpls, setTpls] = useState(templates);
-  const [tool, setTool] = useState<"" | "paste" | "copy">("");
+  // ช่องวางจาก Excel เปิดค้างไว้เสมอ (เจ้าของร้านเลือก 2026-12-28) — ปิดเองได้ด้วยปุ่ม ใช้เครื่องมืออื่นเสร็จแล้วกลับมาที่ช่องนี้
+  const [tool, setTool] = useState<"" | "paste" | "copy">("paste");
   const [paste, setPaste] = useState("");
   const [copyText, setCopyText] = useState("");
   const [msg, setMsg] = useState("");
@@ -75,7 +76,7 @@ export function DatasheetEditor({ init, categoryId, shopStyle, templates, produc
       if (r.error || !r.groups) return say(r.error ?? "คัดลอกไม่สำเร็จ");
       setGroups(toState(r.groups));
       if (r.note && !note) setNote(r.note);
-      setTool("");
+      setTool("paste");
       say(`คัดลอก Data Sheet จาก “${r.name}” แล้ว — แก้ค่าที่ต่างกันได้เลย`);
     });
   };
@@ -91,7 +92,7 @@ export function DatasheetEditor({ init, categoryId, shopStyle, templates, produc
       <div className="ds-tools" role="toolbar" aria-label="ตัวช่วยกรอก Data Sheet">
         <button type="button" className="ds-pill" disabled={!tpl.length} onClick={useTemplate} title={tpl.length ? "ใช้หัวข้อมาตรฐานของหมวดนี้" : "หมวดนี้ยังไม่มีแม่แบบ — กรอกแล้วกด “บันทึกเป็นแม่แบบหมวด”"}>ใช้แม่แบบหมวด{tpl.length ? ` (${tpl.reduce((n, g) => n + g.rows.length, 0)})` : ""}</button>
         <button type="button" className="ds-pill" disabled={pending || !rowsAll.some((r) => r.label || r.en)} onClick={saveTemplate}>บันทึกเป็นแม่แบบหมวด</button>
-        <button type="button" className={`ds-pill${tool === "copy" ? " on" : ""}`} aria-expanded={tool === "copy"} onClick={() => setTool(tool === "copy" ? "" : "copy")}>คัดลอกจากสินค้าอื่น</button>
+        <button type="button" className={`ds-pill${tool === "copy" ? " on" : ""}`} aria-expanded={tool === "copy"} onClick={() => setTool(tool === "copy" ? "paste" : "copy")}>คัดลอกจากสินค้าอื่น</button>
         <button type="button" className={`ds-pill${tool === "paste" ? " on" : ""}`} aria-expanded={tool === "paste"} onClick={() => setTool(tool === "paste" ? "" : "paste")}>วางจาก Excel / ตาราง</button>
         <button type="button" className="ds-pill" disabled={!specs.some((s) => s.value.trim())} onClick={() => addGroups(fromSpecs(specs.filter((s) => s.value.trim())), "append")}>ดึงจากสเปกสินค้า</button>
         {groups.length > 0 && <button type="button" className="ds-pill ghost" onClick={() => { if (confirm("ล้าง Data Sheet ทั้งหมด?")) { setGroups([]); say(""); } }}>ล้างทั้งหมด</button>}
@@ -102,8 +103,8 @@ export function DatasheetEditor({ init, categoryId, shopStyle, templates, produc
           <label htmlFor="dsPaste">คัดลอก 2 คอลัมน์ (หัวข้อ | ค่า) หรือ 3 คอลัมน์ (ไทย | EN | ค่า) จาก Excel / Google Sheets / ตารางใน PDF แล้ววางที่นี่ · บรรทัดที่มีแค่ข้อความเดียว = ชื่อกลุ่ม</label>
           <textarea id="dsPaste" rows={6} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={"ระบบไฟฟ้า\nPower\t10W\nInput Voltage\tAC 220V\nแสง\nBeam Angle\t15° / 25° / 35°"} />
           <div className="ds-paste-acts">
-            <button type="button" className="btn btn-primary btn-sm" disabled={!paste.trim()} onClick={() => { addGroups(parsePaste(paste), "append"); setPaste(""); setTool(""); }}>แปลงเป็นตาราง (ต่อท้าย)</button>
-            <button type="button" className="btn btn-outline btn-sm" disabled={!paste.trim()} onClick={() => { addGroups(parsePaste(paste), "replace"); setPaste(""); setTool(""); }}>แทนที่ทั้งหมด</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={!paste.trim()} onClick={() => { addGroups(parsePaste(paste), "append"); setPaste(""); }}>แปลงเป็นตาราง (ต่อท้าย)</button>
+            <button type="button" className="btn btn-outline btn-sm" disabled={!paste.trim()} onClick={() => { addGroups(parsePaste(paste), "replace"); setPaste(""); }}>แทนที่ทั้งหมด</button>
           </div>
         </div>
       )}

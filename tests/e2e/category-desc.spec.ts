@@ -64,9 +64,11 @@ test("พิมพ์คำอธิบาย + ตัวหนา → บัน
   await expect(sw).toHaveAttribute("aria-checked", "true");
   await sw.click();
   await expect.poll(async () => (await row()).descOn).toBe(false);
-  await page.goto(`/category/${CAT}`);
-  await expect(page.locator("h1")).toContainText(`หมวดคำอธิบาย ${TAG}`);
-  await expect(page.locator("[data-cat-intro]")).toHaveCount(0);
+  await expect(async () => {
+    await page.goto(`/category/${CAT}`);
+    await expect(page.locator("h1")).toContainText(`หมวดคำอธิบาย ${TAG}`);
+    await expect(page.locator("[data-cat-intro]")).toHaveCount(0, { timeout: 1500 });
+  }).toPass({ timeout: 15000 });
 });
 
 test("HTML อันตรายถูกตัด และข้อความว่าง = ไม่มีคำอธิบาย", async ({ page }) => {
@@ -81,8 +83,11 @@ test("HTML อันตรายถูกตัด และข้อควา�
   const d = (await row()).description!;
   expect(d).not.toContain("script");
   expect(d).not.toContain("onerror");
-  await page.goto(`/category/${CAT}`);
-  await expect(page.locator("[data-cat-intro]")).toContainText("สั้น ๆ");
+  // DB เปลี่ยนก่อนล้างหน้าเก่าเล็กน้อย → เปิดใหม่ได้จนหน้าอัปเดต (ถ้าหน้าเก่าค้างจริงต้องไม่ผ่าน)
+  await expect(async () => {
+    await page.goto(`/category/${CAT}`);
+    await expect(page.locator("[data-cat-intro]")).toContainText("สั้น ๆ", { timeout: 1500 });
+  }).toPass({ timeout: 15000 });
   await expect(page.locator("[data-cat-intro-more]")).toHaveCount(0);
 
   await page.goto(`/admin/categories?edit=${CAT}`);

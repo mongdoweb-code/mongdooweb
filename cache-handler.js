@@ -21,9 +21,30 @@ function shortenKey(key) {
     .join("/");
 }
 
+/**
+ * ชื่อแคชแบบเดียวกันเสมอ: ตอน build Next.js เก็บชื่อเป็นอักษรไทย แต่ตอนเปิดหน้าค้นด้วยชื่อที่เข้ารหัส (%E0%B8%81)
+ * → หาหน้าที่เตรียมไว้ไม่เจอแล้วสร้างใหม่ทุกหน้า · ถอดรหัสเฉพาะอักษรที่ไม่ใช่ ASCII (ไม่แตะ %2F, %2E, %25 จึงเปลี่ยนโฟลเดอร์ไม่ได้)
+ */
+function canonicalKey(key) {
+  return key.replace(/(?:%[89a-f][0-9a-f])+/gi, (run) => {
+    try {
+      return decodeURIComponent(run);
+    } catch {
+      return run;
+    }
+  });
+}
+
 module.exports = class LongNameCache extends FileSystemCache {
+  get(key, ctx) {
+    return super.get(canonicalKey(key), ctx);
+  }
+  set(key, data, ctx) {
+    return super.set(canonicalKey(key), data, ctx);
+  }
   getFilePath(key, kind) {
     return super.getFilePath(shortenKey(key), kind);
   }
 };
 module.exports.shortenKey = shortenKey;
+module.exports.canonicalKey = canonicalKey;

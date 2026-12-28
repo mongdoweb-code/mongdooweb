@@ -7,6 +7,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { SECRET_FIELD, type Diff } from "@/lib/log-diff";
 import { prisma } from "@/lib/prisma";
 import { STOREFRONT_TAG } from "@/lib/settings";
+import { warmPages } from "@/lib/warm-pages";
 
 export { diffOf, visibleDiff, type Diff } from "@/lib/log-diff";
 
@@ -82,4 +83,5 @@ export async function logAdminMany(adminId: string | null, type: keyof typeof LO
 /** เรียกหลังแก้สินค้า/หมวด/สไลด์/ตั้งค่า ให้หน้าร้านเห็นข้อมูลใหม่ทันที */
 export function refreshStorefront() {
   updateTag(STOREFRONT_TAG);
+  warmPages(); // เตรียมหน้าที่เพิ่งถูกล้างไว้ให้ลูกค้าคนต่อไป
 }
