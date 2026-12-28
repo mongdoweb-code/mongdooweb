@@ -20,6 +20,7 @@ import { notifyShop, siteUrl } from "@/lib/line";
 import { prisma } from "@/lib/prisma";
 import { CHANNEL_LABEL, byChannel, salesBetween, sumSales } from "@/lib/sales-report";
 import { lowStockProducts, lowStockText } from "@/lib/stock";
+import { warmPages } from "@/lib/warm-pages";
 
 const MARK = "CRON_DAILY";
 const digest = (s: string) => createHash("sha256").update(s).digest();
@@ -81,6 +82,9 @@ async function run(req: Request) {
 
   // ---------- 5) ตรวจลิงก์ติดตามพัสดุ (ข้ามถ้าตรวจแล้วภายใน 20 ชม.) ----------
   const carriers = await dailyCarrierCheck().catch((e) => ({ status: "failed" as const, error: e instanceof Error ? e.message : String(e) }));
+
+  // ---------- 6) เตรียมหน้าหน้าร้านใหม่ก่อนครบอายุ 24 ชม. (ทำเบื้องหลัง) ----------
+  warmPages();
 
   // ---------- ส่ง LINE วันละครั้ง (จองเครื่องหมายของวันนี้ใน transaction ที่ล็อกไว้ กันเรียกพร้อมกัน) ----------
   const since = fromYmd(today);

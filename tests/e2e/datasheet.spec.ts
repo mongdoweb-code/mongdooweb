@@ -52,7 +52,12 @@ test("หลังบ้าน: วางจาก Excel (กลุ่ม + ไ�
   await login(page);
   await page.goto(`/admin/products/${A.id}`);
   const e = ed(page);
-  await e.getByRole("button", { name: "วางจาก Excel / ตาราง" }).click();
+  // ช่องวางเปิดค้างไว้ตั้งแต่เข้าหน้า · สลับไปคัดลอกแล้วปิด = กลับมาที่ช่องวาง
+  await expect(e.locator("#dsPaste")).toBeVisible();
+  const copyBtn = e.getByRole("button", { name: "คัดลอกจากสินค้าอื่น" });
+  await copyBtn.click();
+  await expect(e.locator("#dsPaste")).toHaveCount(0);
+  await copyBtn.click();
   await e.locator("#dsPaste").fill(PASTE);
   await e.getByRole("button", { name: "แปลงเป็นตาราง (ต่อท้าย)" }).click();
   await expect(e.locator(".ds-grp")).toHaveCount(3);
@@ -159,7 +164,6 @@ test("วางข้อความ 3 คอลัมน์แบบ ' | ' (ช
   await login(page);
   await page.goto(`/admin/products/${B.id}`);
   const e = ed(page);
-  await e.getByRole("button", { name: "วางจาก Excel / ตาราง" }).click();
   await e.locator("#dsPaste").fill([
     "ระบบไฟฟ้า | Electrical", "กำลังไฟ | Power | 48W (High Power LED)", "จำนวนหลอด | LED Quantity | 48 ดวง",
     "แสง | Lighting", "อุณหภูมิสี | Color Temperature | 6000K–6500K",

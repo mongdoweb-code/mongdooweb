@@ -46,7 +46,7 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const { catalog } = await getShopData();
-  return catalog.slice(0, 40).map((p) => ({ slug: p.id }));
+  return catalog.map((p) => ({ slug: p.id })); // ทุกสินค้า — หน้าที่ไม่ได้เตรียมต้องสร้างตอนลูกค้าเปิดครั้งแรก
 }
 
 const decode = (s: string) => {
